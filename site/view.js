@@ -95,7 +95,8 @@ export function walkHtml(data, c) {
       <dl><dt>Compound</dt><dd>${esc(c.compound)}</dd><dt>Promises</dt><dd>${claimed ? `${esc(claimed.label)}: ${esc(claimed.text)}` : "no gain on the ladder"}</dd><dt>For</dt><dd>${esc(who)}${disease ? `<small>For a claim about a condition, any memory or thinking test counts.</small>` : ""}</dd></dl></div></div>
     <div class="wpane" data-pane="2"><div class="funnel">${funnel.map(([label, v, cls]) =>
       `<div class="${cls}"><b>${v}</b><i style="--w:${Math.max(v ? 1.5 : 0, (v / max) * 100).toFixed(1)}%"></i><span>${esc(label)}</span></div>`).join("")}</div>
-      ${c.query ? `<details class="more"><summary>The search in people, as sent to PubMed</summary><p class="q">${esc(c.query)}</p></details>` : ""}</div>
+      ${c.queries ? `<details class="more"><summary>Every search sent to PubMed</summary><p class="q">${Object.entries(c.queries).map(([k, q]) => `${esc(QUERY_LABEL[k] ?? k)}: ${esc(q)}`).join("<br>")}</p></details>`
+        : c.query ? `<details class="more"><summary>The search in people, as sent to PubMed</summary><p class="q">${esc(c.query)}</p></details>` : ""}</div>
     <div class="wpane wlistpane" data-pane="3 4"><p class="wsum"><span class="s3">${c.studies.length} abstracts read.</span><span class="s4">${kept} fit the claim, ${c.studies.length - kept} set aside.</span></p>${list}</div>
     <div class="wpane" data-pane="5"><p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
       <p class="reason">${esc(c.reason)}</p>
@@ -224,7 +225,7 @@ export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps,
 const PUBCHEM = cid => `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`;
 export const MOLECULES = {
   "Semax": { kind: "Peptide, 7 amino acids", seq: "Met-Glu-His-Phe-Pro-Gly-Pro", img: "semax", link: PUBCHEM(9811102),
-    status: "A registered medicine in Russia, not approved in the US. Since October 2026, federal regulators say they will not, for now, act against pharmacies that compound it. That is not an approval." },
+    status: "A registered medicine in Russia, not approved in the US. Since October 2026, federal regulators say they do not intend, under set conditions, to act against pharmacies that compound it. That is not an approval." },
   "Selank": { kind: "Peptide, 7 amino acids", seq: "Thr-Lys-Pro-Arg-Pro-Gly-Pro", img: "selank", link: PUBCHEM(11765600),
     status: "A registered medicine in Russia, not approved in the US." },
   "Noopept": { kind: "Small molecule built from a two-amino-acid peptide", img: "noopept", link: PUBCHEM(180496),
@@ -236,7 +237,7 @@ export const MOLECULES = {
   "Intranasal insulin": { kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
     status: "Approved in the US for diabetes, by injection. Not approved as a nasal spray, or for memory." },
   "Orexin-A": { kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
-    status: "Orexin-A itself is not approved. Drugs that act on its receptors are: blockers for insomnia and, since November 2026, an activator for narcolepsy." },
+    status: "Orexin-A itself is not approved. Drugs that act on its receptors are: blockers for insomnia and, since August 2026, an activator for narcolepsy." },
   "Semaglutide": { kind: "Peptide, 31 amino acids with a fatty-acid tail", img: "semaglutide", link: PUBCHEM(56843331),
     status: "Approved in the US for diabetes and weight loss (Ozempic, Wegovy), not for memory." },
   "Oxytocin": { kind: "Peptide hormone, 9 amino acids", img: "oxytocin", link: PUBCHEM(439302),
@@ -287,9 +288,15 @@ export function wireCards(data, root = document) {
   let touch = false;
   root.addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; }, true);
   const wanted = el => el && !(touch && el.matches(".dcol"));
-  root.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const el = e.target.closest("[data-mol],[data-claim]"); if (el) { keep(); if (el !== at) show(el); } });
-  root.addEventListener("pointerout", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && !el.contains(e.relatedTarget) && !card.contains(e.relatedTarget)) hide(); });
-  card.addEventListener("pointerenter", keep);
+  let pending = 0;
+  root.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest("[data-mol],[data-claim]"); if (!el) return;
+    keep(); clearTimeout(pending);
+    if (el !== at) pending = setTimeout(() => show(el), card.hidden ? 60 : 220);
+  });
+  root.addEventListener("pointerout", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && !el.contains(e.relatedTarget)) clearTimeout(pending); if (el && !el.contains(e.relatedTarget) && !card.contains(e.relatedTarget)) hide(); });
+  card.addEventListener("pointerenter", () => { keep(); clearTimeout(pending); });
   card.addEventListener("pointerleave", hide);
   root.addEventListener("focusin", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (wanted(el)) { keep(); show(el); } });
   root.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget)) hide(); });
@@ -298,7 +305,7 @@ export function wireCards(data, root = document) {
 }
 
 // The drop: each claim starts at what it promises and falls to what studies in people show.
-export const LANDINGS = ["What the claim promises", "A randomised trial in people supports it", "Studies in people, no clear trial result", "Only animal or lab studies", "Tested in people, no benefit"];
+export const LANDINGS = ["What the claim promises", "A randomised trial in people supports it", "Studies in people, no clear trial of the claim", "Only animal or lab studies", "Tested in people, no benefit"];
 const landing = c => ({ rct_supported: 1, human_uncontrolled: 2, contradicted: 4 })[c.verdict] ?? 3;
 
 export function dropHtml(data) {

@@ -740,7 +740,7 @@
    "source": "news",
    "verdict": "contradicted",
    "verdictText": "Human trials tested it and found no effect",
-   "reason": "1 of 1 matching trial found no effect on the claimed outcome, 0 report a benefit.",
+   "reason": "One paper reports two phase 3 trials in 3,808 people with early Alzheimer's disease, evoke and evoke+. Over two years, decline on the clinical dementia rating was no different on semaglutide than on placebo.",
    "rung": "learn",
    "population": "alzheimer",
    "tier": "patients",
@@ -864,8 +864,8 @@
    "claim": "Oxytocin nasal spray improves learning in healthy adults.",
    "source": "forum",
    "verdict": "human_uncontrolled",
-   "verdictText": "Studies in people, no clear trial result",
-   "reason": "1 human study matches, none a randomised trial with a clear result.",
+   "verdictText": "Studies in people, no clear trial of the claim",
+   "reason": "One trial in healthy people matches: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task. That is switching to a rule that has changed, not taking in new material faster, so the learning claim stays unproven.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -880,7 +880,7 @@
    },
    "caveats": [
     "192 human records are in patients. The claim is about healthy people.",
-    "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
+    "Our reader marked this trial unclear; its abstract reports the reversal-learning benefit (PMID 33821797).",
     "5 human records did not give Oxytocin as the treatment, so they do not count."
    ],
    "query": "(oxytocin) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",

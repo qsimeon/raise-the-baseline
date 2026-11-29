@@ -25,7 +25,17 @@ const slim = card => ({
       population: s.population, direction: s.direction, rung: s.rung, counted: !!s.counted, why: s.why ?? null })),
 });
 
-const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim);
+// Read by hand after review, where the automatic reading of an abstract was wrong or too thin.
+const BY_HAND = {
+  k08: { reason: "One paper reports two phase 3 trials in 3,808 people with early Alzheimer's disease, evoke and evoke+. Over two years, decline on the clinical dementia rating was no different on semaglutide than on placebo." },
+  k09: { reason: "One trial in healthy people matches: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task. That is switching to a rule that has changed, not taking in new material faster, so the learning claim stays unproven.", caveat: ["One matching trial states no clear result in its abstract. Read it before trusting this verdict.", "Our reader marked this trial unclear; its abstract reports the reversal-learning benefit (PMID 33821797)."] },
+};
+const byHand = c => {
+  const h = BY_HAND[c.id]; if (!h) return c;
+  return { ...c, reason: h.reason ?? c.reason, caveats: h.caveat ? c.caveats.map(x => x === h.caveat[0] ? h.caveat[1] : x) : c.caveats };
+};
+
+const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim).map(byHand);
 
 // How the same auditor did on the organisers' own twelve claims.
 // The organisers' repository, cloned next to this one unless PEPHACK_DIR says otherwise.
