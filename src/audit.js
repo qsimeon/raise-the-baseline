@@ -199,7 +199,30 @@ export function parsePubmedXml(xml) {
 }
 
 const escapeRe = t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// A brain scan with no task measures Signal, whatever brain regions it names.
+const IMAGING_TITLE = /\b(imaging|fmri|functional magnetic resonance|connectom\w*|cerebral blood flow|electroencephalogra\w*|eeg)\b/;
+const BEHAVIOUR = /\b(tasks?|tests?|recall\w*|retention|performance|scores?|accuracy|reaction times?)\b/;
+// Learned fear is a model for anxiety. A study of it does not speak to a claim
+// about everyday memory or learning.
+const FEAR_TITLE = /\bfear (acquisition|conditioning|generali[sz]ation|learning|extinction|memor\w*)\b|\baversive (conditioning|learning|social stimuli|stimuli)\b|\bthreat (learning|conditioning)\b/i;
+// Papers that describe how a trial will run carry no results.
+export const DESIGN_PAPER = /\b(design of|rationale and design|study design|study protocol|trial protocol|protocol for|baseline characteristics)\b/i;
+
+// A title can skip the compound's name ("Central nervous insulin signaling in
+// sleep") while the abstract says it was given against placebo.
+export function givenAgainstPlacebo(abstract, compound) {
+  if (!compound) return false;
+  const a = abstract.toLowerCase();
+  return [compound.name, ...(compound.aliases || [])].map(n => n.toLowerCase()).filter(n => n.length > 2).some(n => {
+    const e = escapeRe(n);
+    return new RegExp(`${e}\\s*(\\([^)]{0,20}\\)\\s*)?(or|versus|vs\\.?)\\s+placebo|placebo\\s+(or|versus|vs\\.?)\\s+${e}`).test(a);
+  });
+}
+
 const ANIMAL_TITLE = /\b(mice|mouse|murine|rats?|rodents?|monkeys?|non-?human primates?|macaques?|zebrafish|in vitro|cell lines?)\b/;
+
+const namesCompound = (title, compound) => !!compound && [compound.name, ...(compound.aliases || [])]
+  .map(n => n.toLowerCase()).some(n => n.length > 2 && title.toLowerCase().includes(n));
 
 // Was the compound the treatment, or only something measured or blocked?
 export function isTreatment(title, compound) {
@@ -263,7 +286,7 @@ export function describeStudy(rec, compound = null, parsed = null) {
   const population = !human ? "animals"
     : PATIENT_TEXT.test(title) ? "patients"
     : rec.mesh.includes("Healthy Volunteers") || /\bhealthy\b/.test(title)
-      || /\bhealthy (volunteers|participants|subjects|adults|men|women|young|individuals|people|humans)\b/.test(text)
+      || /\bhealthy,?\s+((normal[- ]weight|young|older|elderly|male|female|adult|lean|non-?obese)\s+)?(volunteers|participants|subjects|adults|men|women|young|individuals|people|humans|males|females)\b/.test(text)
       ? "healthy people" : "patients";
   // Read the results and conclusions, and only the sentences about the claimed
   // outcome when the abstract has any. Skip safety and blood-level sentences,
@@ -274,8 +297,10 @@ export function describeStudy(rec, compound = null, parsed = null) {
   const direction = readDirection(result.text, { lessIsBetter });
   return { pmid: rec.pmid, year: rec.year, title: rec.title, journal: rec.journal, language: rec.language,
     design, population, direction, readOnClaimedOutcome: result.onClaimedOutcome,
-    rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0,
-    treatment: isTreatment(rec.title, compound), inVitro, text, outcomeText: outcomeText(rec) };
+    rung: IMAGING_TITLE.test(title) && !BEHAVIOUR.test(outcomeText(rec)) ? "signal" : rungOf(text, "study"),
+    hasAbstract: rec.abstract.length > 0,
+    treatment: isTreatment(rec.title, compound) || (!namesCompound(rec.title, compound) && givenAgainstPlacebo(rec.abstract, compound)),
+    inVitro, text, outcomeText: outcomeText(rec) };
 }
 
 const rungIndex = id => RUNGS.findIndex(r => r.id === id);
@@ -309,11 +334,30 @@ export function mentionsOutcome(parsed, study) {
 // claimed population, measuring the claimed kind of gain or higher. A claim about
 // a disease is about slowing or repairing it, so any cognitive measure counts there.
 export function relevantStudies(parsed, studies) {
-  const rungOk = s => !parsed.rung || (isCondition(parsed.population)
+  return studies.filter(s => !whyNotCounted(parsed, s));
+}
+
+// Why a study read for this claim does not count, in words for the evidence
+// card, or null when it counts.
+export function whyNotCounted(parsed, s) {
+  if (s.population === "animals") return s.inVitro ? "cells in a dish" : "a study in animals";
+  if (s.design === "review") return "a review, which studies no one itself";
+  if (DESIGN_PAPER.test(s.title ?? "")) return "describes how a trial will run, with no results";
+  if (FEAR_TITLE.test(s.title ?? "") && !/fear|anxi|phobi|trauma/.test(plain(parsed.text ?? "")))
+    return "measured learned fear, a model for anxiety, not the claimed gain";
+  if (parsed.population === "healthy" && s.population !== "healthy people") return "in patients, and the claim is about healthy people";
+  if (!s.treatment) {
+    const name = parsed.compound?.name ?? "the compound";
+    const names = parsed.compound ? [parsed.compound.name, ...(parsed.compound.aliases || [])].map(n => n.toLowerCase()) : [];
+    return namesCompound(s.title ?? "", parsed.compound)
+      ? `${name} was measured or blocked, not given` : `the title does not name ${name} as the treatment`;
+  }
+  const rungOk = !parsed.rung || (isCondition(parsed.population)
     ? s.rung !== null : rungIndex(s.rung) >= rungIndex(parsed.rung));
-  return studies.filter(s => s.population !== "animals" && s.design !== "review" && s.treatment
-    && (parsed.population !== "healthy" || s.population === "healthy people")
-    && rungOk(s) && mentionsOutcome(parsed, s));
+  if (!rungOk) return s.rung ? `measured ${RUNGS[rungIndex(s.rung)].label}, below the claimed ${RUNGS[rungIndex(parsed.rung)].label}`
+    : "measured nothing on the ladder";
+  if (!mentionsOutcome(parsed, s)) return "measured a different outcome";
+  return null;
 }
 
 export const TIERS = [
@@ -379,7 +423,7 @@ export function caveats(parsed, counts, studies) {
   if (offOutcome) out.push(offOutcome === 1 ? "One trial read never names the claimed outcome in its results, so its direction comes from the abstract as a whole."
     : `${offOutcome} of the trials read never name the claimed outcome in their results, so their direction comes from the abstract as a whole.`);
   const offTarget = studies.filter(s => s.population !== "animals" && s.design !== "review" && !s.treatment).length;
-  if (offTarget) out.push(`${plural(offTarget, "human record", "human records")} only measured or blocked ${parsed.compound.name}, so ${offTarget === 1 ? "it does" : "they do"} not count.`);
+  if (offTarget) out.push(`${plural(offTarget, "human record", "human records")} did not give ${parsed.compound.name} as the treatment, so ${offTarget === 1 ? "it does" : "they do"} not count.`);
   const claimed = rungIndex(parsed.rung);
   const reached = Math.max(-1, ...studies.filter(s => s.population !== "animals" && s.treatment).map(s => rungIndex(s.rung)));
   if (claimed >= 0 && reached < claimed)
@@ -459,8 +503,7 @@ export async function auditClaim(text, { compounds, compoundName, client = pubme
   }
   const toRead = [...new Set([...(ids.humanRct || []), ...(ids.human || [])])].slice(0, read * 2);
   const studies = (await client.fetch(toRead)).map(r => describeStudy(r, parsed.compound, parsed));
-  const counted = new Set(relevantStudies(parsed, studies).map(s => s.pmid));
-  for (const s of studies) s.counted = counted.has(s.pmid);
+  for (const s of studies) { s.why = whyNotCounted(parsed, s); s.counted = !s.why; }
   const d = decideVerdict(parsed, counts, studies);
   const notes = caveats(parsed, counts, studies);
   if (widened) notes.unshift(`No human record mentioned ${parsed.widenedFrom.join(", ")}, so the search widened to every human study of ${parsed.compound.name}.`);

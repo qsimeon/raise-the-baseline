@@ -1,6 +1,6 @@
 // What the page and the slides both draw: the ladder, the evidence map, an
 // evidence card, the biology table, the scoreboard, and the live auditor.
-import { auditClaim, compoundsFromCsv, pubmedClient } from "../src/audit.js";
+import { auditClaim, compoundsFromCsv, pubmedClient, RUNGS } from "../src/audit.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const HIGH = new Set(["learn", "keep", "transfer"]);
@@ -41,21 +41,119 @@ const QUERY_LABEL = { humanRct: "randomised trials in people", human: "studies i
   humanAnyPopulation: "people, any population", animal: "animal studies", all: "every record",
   russian: "Russian-language records" };
 
+const pubmed = pmid => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(pmid)}/" target="_blank" rel="noopener">PMID ${esc(pmid)}</a>`;
+const popLabel = p => ({ alzheimer: "Alzheimer's", adhd: "ADHD", hiv: "HIV" })[p] ?? p;
+const whoLabel = c => c.population === "healthy" ? "healthy people" : c.population && c.population !== "any" ? `people with ${popLabel(c.population)}` : "people";
+const studyLine = s => `<span class="study${s.counted ? "" : " out"}"><b>${esc(s.title)}</b><br>${pubmed(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)}${s.counted ? " &middot; <b>counted</b>" : s.why ? ` &middot; not counted: ${esc(s.why)}` : ""}</span>`;
+
 export function cardHtml(data, c, { live = false } = {}) {
-  const studies = c.studies.map(s =>
-    `<span class="study"><b>${esc(s.title)}</b><br>PMID ${esc(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)} &middot; <b>${s.counted ? "counted" : "read, not counted"}</b></span>`).join("");
+  const kept = c.studies.filter(s => s.counted), out = c.studies.filter(s => !s.counted);
+  const studies = kept.map(studyLine).join("")
+    + (out.length ? `<details class="more"><summary>${out.length} more read, not counted, and why</summary>${out.map(studyLine).join("")}</details>` : "");
   const caveats = c.caveats?.length ? `<ul>${c.caveats.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   const counts = c.counts && c.counts.all !== undefined
-    ? `<p class="counts">${c.counts.all} records mention this compound and this outcome: ${c.counts.human} in people, ${c.counts.humanRct} randomised trials, ${c.counts.animal} animal only.</p>` : "";
+    ? `<p class="counts">${c.counts.all} records mention this compound and this outcome: ${c.counts.human} in ${esc(whoLabel(c))}, ${c.counts.humanRct} randomised trials, ${c.counts.animal} animal only.</p>` : "";
   const rung = c.rung ? ` &middot; claims <b style="color:var(--ink)">${esc(data.rungs.find(r => r.id === c.rung)?.label ?? c.rung)}</b>` : "";
-  const who = c.population && c.population !== "any" ? ` &middot; in ${esc(c.population === "healthy" ? "healthy people" : c.population)}` : "";
+  const who = c.population && c.population !== "any" ? ` &middot; in ${esc(whoLabel(c))}` : "";
   const queries = live && c.queries
-    ? `<p class="q">${Object.entries(c.queries).map(([k, q]) => `${esc(QUERY_LABEL[k] ?? k)}: ${esc(q)}`).join("<br>")}</p>`
-    : c.query ? `<p class="q">${esc(c.query)}</p>` : "";
+    ? `<details class="more"><summary>Every search it ran</summary><p class="q">${Object.entries(c.queries).map(([k, q]) => `${esc(QUERY_LABEL[k] ?? k)}: ${esc(q)}`).join("<br>")}</p></details>`
+    : c.query ? `<details class="more"><summary>The search in people</summary><p class="q">${esc(c.query)}</p></details>` : "";
   return `<h4>${esc(c.claim)}</h4>
     <p class="meta">${esc(c.compound ?? "no compound recognised")}${rung}${who}</p>
     <p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
     <p class="reason">${esc(c.reason)}</p>${counts}${caveats}${studies}${queries}`;
+}
+
+// Follow one claim through the auditor, step by step, on its real data.
+const WALK = [
+  ["Claim", "A sentence as it is sold. Three things in it decide everything after: the compound, the gain it promises, and who it is for."],
+  ["Promise", "The gain sets the rung. A study only counts if it measured that rung or higher, in the same kind of people."],
+  ["Search", "Every record that names the compound and the gain, then narrowed to people, to the claimed group, and to randomised trials."],
+  ["Read", "For each paper it pulled, the auditor reads the results sentences about the claimed gain and marks what they found."],
+  ["Keep", "A paper counts only if the compound was given, to the claimed group, measuring the claimed gain. Each one thrown out says why."],
+  ["Verdict", "Counted trials decide it. One trial with a benefit does not outvote two that found none."],
+];
+const DIRECTION = { positive: "benefit", "no effect": "no effect", worse: "worse", mixed: "mixed", unclear: "unclear" };
+const WHO = /\b(healthy (adults|people|volunteers)|alzheimer['’]s disease|older adults|after sleep loss|sleep[- ]deprived \w+|in people|in humans)\b/i;
+
+function markClaim(c) {
+  let html = esc(c.claim);
+  const wrap = (re, cls) => { html = html.replace(re, m => `<mark class="${cls}">${m}</mark>`); };
+  if (c.compound) wrap(new RegExp(c.compound.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "m-compound");
+  const r = RUNGS.find(x => x.id === c.rung);
+  if (r) wrap(new RegExp(r.claim.source, "gi"), "m-gain");
+  wrap(WHO, "m-who");
+  return html;
+}
+
+export const canWalk = c => !!(c.counts && c.counts.all !== undefined);
+
+export function walkHtml(data, c) {
+  const rungs = [...data.rungs].reverse();
+  const claimed = data.rungs.find(r => r.id === c.rung);
+  const who = c.population === "any" ? "anyone" : whoLabel(c);
+  const disease = c.population && !["any", "healthy"].includes(c.population);
+  const n = c.counts, max = Math.max(1, n.all);
+  const funnel = [
+    [`name ${c.compound} and the gain`, n.all, ""],
+    ...(c.population === "healthy" ? [["in people, any group", n.humanAnyPopulation ?? n.human, ""], ["in healthy people", n.human, ""]]
+      : [[`in ${whoLabel(c)}`, n.human, ""]]),
+    ["randomised trials in that group", n.humanRct, "rct"],
+    ["in animals only", n.animal, "animal"],
+  ];
+  const rows = c.studies.map((s, i) => `<li class="${s.counted ? "in" : "out"}" style="--i:${i}">
+      <span class="dir d-${esc((s.direction || "unclear").replace(" ", "-"))}">${esc(DIRECTION[s.direction] ?? s.direction)}</span>
+      <span class="t"><span title="${esc(s.title)}">${esc(s.title)}</span><small>${esc(s.year)} &middot; ${esc(s.design)} &middot; ${pubmed(s.pmid)}</small><em class="why">${s.counted ? "kept" : `thrown out: ${esc(s.why ?? "does not match")}`}</em></span></li>`).join("");
+  const kept = c.studies.filter(s => s.counted).length;
+  const list = c.studies.length ? `<ol class="wlist">${rows}</ol>`
+    : `<p class="empty">No paper in people matched, so there was nothing to read. ${n.animal ? `The ${n.animal} records that match are in animals.` : ""}</p>`;
+  const deciding = c.studies.find(s => s.counted && s.design === "randomised trial" && s.direction !== "unclear");
+  return `<div class="walk" data-at="0">
+  <ol class="wrail">${WALK.map(([label], i) => `<li><button type="button" data-step="${i}"><i>${i + 1}</i>${esc(label)}</button></li>`).join("")}</ol>
+  <p class="wcap"></p>
+  <div class="wstage">
+    <div class="wpane" data-pane="0"><p class="wclaim">“${markClaim(c)}”</p>
+      <p class="wkey"><mark class="m-compound">compound</mark> <mark class="m-gain">gain</mark> <mark class="m-who">who</mark></p></div>
+    <div class="wpane" data-pane="1"><div class="wpromise">
+      <div class="mini">${rungs.map(r => `<span class="${r.id === c.rung ? "hit" : ""}">${esc(r.label)}</span>`).join("")}</div>
+      <dl><dt>Compound</dt><dd>${esc(c.compound)}</dd><dt>Promises</dt><dd>${claimed ? `${esc(claimed.label)}: ${esc(claimed.text)}` : "no gain on the ladder"}</dd><dt>For</dt><dd>${esc(who)}${disease ? `<small>For a claim about a condition, any memory or thinking test counts.</small>` : ""}</dd></dl></div></div>
+    <div class="wpane" data-pane="2"><div class="funnel">${funnel.map(([label, v, cls]) =>
+      `<div class="${cls}"><b>${v}</b><i style="--w:${Math.max(v ? 1.5 : 0, (v / max) * 100).toFixed(1)}%"></i><span>${esc(label)}</span></div>`).join("")}</div>
+      ${c.query ? `<details class="more"><summary>The search in people, as sent to PubMed</summary><p class="q">${esc(c.query)}</p></details>` : ""}</div>
+    <div class="wpane wlistpane" data-pane="3 4"><p class="wsum"><span class="s3">${c.studies.length} abstracts read.</span><span class="s4">${kept} kept, ${c.studies.length - kept} thrown out.</span></p>${list}</div>
+    <div class="wpane" data-pane="5"><p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
+      <p class="reason">${esc(c.reason)}</p>
+      ${deciding ? `<p class="wdecide">Read this one first: ${esc(deciding.title)} (${esc(deciding.year)}), ${pubmed(deciding.pmid)}.</p>` : ""}
+      ${c.caveats?.length ? `<ul>${c.caveats.slice(0, 3).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+  </div>
+  <div class="wnav"><button type="button" class="ghost" data-go="-1">Back</button><button type="button" data-go="1">Next</button></div>
+</div>`;
+}
+
+// Returns a controller so the slides can step through it with the arrow keys.
+export function wireWalk(root, start = 0) {
+  const w = root.querySelector(".walk");
+  const cap = w.querySelector(".wcap"), next = w.querySelector('[data-go="1"]'), back = w.querySelector('[data-go="-1"]');
+  const ctl = {
+    at: 0, count: WALK.length,
+    go(i) {
+      ctl.at = Math.max(0, Math.min(WALK.length - 1, i));
+      w.dataset.at = String(ctl.at);
+      w.querySelectorAll(".wrail button").forEach((b, j) => { b.classList.toggle("on", j === ctl.at); b.classList.toggle("done", j < ctl.at); });
+      w.querySelectorAll(".wpane").forEach(p => p.classList.toggle("on", p.dataset.pane.split(" ").includes(String(ctl.at))));
+      cap.textContent = WALK[ctl.at][1];
+      back.disabled = ctl.at === 0;
+      next.disabled = ctl.at === WALK.length - 1;
+      next.textContent = ctl.at < WALK.length - 1 ? `Next: ${WALK[ctl.at + 1][0].toLowerCase()}` : "Done";
+    },
+  };
+  w.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.step) ctl.go(Number(b.dataset.step));
+    if (b.dataset.go) ctl.go(ctl.at + Number(b.dataset.go));
+  });
+  ctl.go(start);
+  return ctl;
 }
 
 // Clicking a chip on the map shows that claim's card.
@@ -77,7 +175,7 @@ const mark = (v, scope = "") => ({ yes: '<span class="y">yes</span>', no: '<span
 
 export function plausHtml(p, { notes = true } = {}) {
   return `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}${notes ? "<th>Note</th>" : ""}<th>From</th></tr></thead><tbody>`
-    + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${esc(r.by)}</td></tr>`).join("")
+    + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${esc(r.by)}${notes && r.sources?.length ? `<br>${r.sources.map(id => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(id)}/" target="_blank" rel="noopener">${esc(id)}</a>`).join(" ")}` : ""}</td></tr>`).join("")
     + `</tbody></table></div>`;
 }
 
@@ -138,8 +236,12 @@ export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps,
     try {
       const client = pubmedClient(url => fetch(url, { signal: mine.signal }));
       const card = await auditClaim(text, { compounds, client });
-      say(`<b>Read ${card.studies.length} abstracts.</b> ${card.studies.filter(s => s.counted).length} of them count towards this verdict: given to people, in the claimed population, measuring the claimed kind of gain.`);
-      detail.innerHTML = cardHtml(data, { ...card, standing: STANDING[card.verdict] ?? "unproven" }, { live: true });
+      say(card.studies.length ? `<b>Read ${card.studies.length} abstracts.</b> ${card.studies.filter(s => s.counted).length} of them count. Click the steps to see how it got there.`
+        : canWalk(card) ? "<b>No paper in people matched.</b> Click the steps to see the searches." : "");
+      const shown = { ...card, standing: STANDING[card.verdict] ?? "unproven", query: card.queries?.human ?? "" };
+      detail.classList.toggle("detail", !canWalk(shown));
+      if (canWalk(shown)) { detail.innerHTML = walkHtml(data, shown); wireWalk(detail, 5); }
+      else detail.innerHTML = cardHtml(data, shown, { live: true });
       detail.hidden = false;
     } catch (err) {
       say(err.name === "AbortError" ? "Stopped. Nothing was read, so there is no verdict."

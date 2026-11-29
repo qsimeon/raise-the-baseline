@@ -3,9 +3,11 @@
 <title>Raise the Baseline</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
+<script>if(!/[?&]still\b/.test(location.search)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 
 <main>
 <section class="hero">
+  <nav class="top"><a href="slides.html">Slides</a><a href="raise-the-baseline-slides.pdf">Slides as PDF</a><a href="https://github.com/qsimeon/raise-the-baseline">Code</a></nav>
   <h1>Raise the Baseline</h1>
   <p class="lede">Machines get smarter every year. The brain steering them is the one humans have had for tens of thousands of years. Neuralink works on bandwidth, the width of the connection between a brain and a machine. We work on the other end of it: how fast a person learns, how long they stay sharp, how much they keep.</p>
   <p class="ask">A lot of people are already betting on peptides to do exactly this, mostly on themselves. So we checked: has any of these molecules ever made a healthy person learn faster?</p>
@@ -36,6 +38,14 @@
 </section>
 
 <section>
+  <h3>How the auditor decides</h3>
+  <h2>Follow one claim from the sentence to the verdict</h2>
+  <p>This is a real run, kept from today. Pick a claim and step through what the auditor did with it: the search it sent, the abstracts it read, the ones it threw out and why.</p>
+  <div class="picker" id="walkPick"></div>
+  <div id="walk"></div>
+</section>
+
+<section>
   <h3>What the evidence says</h3>
   <h2>Twelve claims about brain peptides, each placed where its own studies land</h2>
   <p>Each claim was audited against PubMed: find the studies, keep the ones that gave this compound to people and measured this kind of gain, read whether the result was positive or null. Click any claim to see what it rests on.</p>
@@ -62,18 +72,18 @@
 
 <section>
   <h3>Three results worth saying out loud</h3>
-  <h2>What this pass found</h2>
+  <h2>What we found</h2>
   <div class="cols">
-    <div class="col"><b>One claim held up in healthy people</b><span>Intranasal insulin: 38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay against 2.9 on placebo. Mood improved too, so which one did the work is still open.</span><cite>Psychoneuroendocrinology, 2004</cite></div>
-    <div class="col"><b>The famous brain peptides are animal results</b><span>Semax, Selank, Noopept and Dihexa are sold for focus and learning. Across those four claims, no randomised trial in people measured the gain being claimed.</span><cite>Audited today, see the table above</cite></div>
-    <div class="col"><b>Nothing reached the top of the ladder</b><span>One of the twelve claims a gain that outlasts the drug, and these searches found only animal studies behind it. None claims transfer to new problems. So the two things a higher baseline would actually mean went untested here.</span><cite>12 claims: one Keep, no Transfer</cite></div>
+    <div class="col"><b>One claim held up in healthy people</b><span>Intranasal insulin: 38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay against 2.9 on placebo. Mood improved too, so which one did the work is still open. A 2016 study found that one dose before sleep made the next day's new learning worse.</span><cite>Psychoneuroendocrinology, 2004 &middot; Neuropsychopharmacology, 2016</cite></div>
+    <div class="col"><b>The famous brain peptides are animal results</b><span>Semax, Selank, Noopept and Dihexa are sold for focus and learning. For those four claims our searches found no randomised trial in people that measured the gain being claimed.</span><cite>Audited today, see the map above</cite></div>
+    <div class="col"><b>Nothing was supported at the top of the ladder</b><span>Only one of the twelve promised a gain that outlasts the drug, and our searches found only animal studies behind it. None promised transfer to new problems. So the two things a higher baseline would actually mean went untested here.</span><cite>12 claims: one Keep, no Transfer</cite></div>
   </div>
 </section>
 
 <section>
   <h3>The other half of the question</h3>
   <h2>Could the molecule even get there?</h2>
-  <p>Evidence is not the only way a claim fails. Before any study counts, a peptide has to survive the body, reach the brain, and bind what the claim says it binds. A claim is only as strong as its weakest step. Houlin is scoring each compound on these five steps from its sequence and biochemistry. Below is that frame with the public facts filled in. Every cell still reading <i>unknown</i> is one his pass answers, and no cell here is a measurement of a particular vendor's vial.</p>
+  <p>Evidence is not the only way a claim fails. A peptide also has to be what the vial says, last long enough in the body, and reach whatever it acts on, which is usually the brain. Houlin set out these five steps. Where no trial in people exists, they are the best guide to whether one would work, and a weak step is a reason to doubt the claim. A trial in people outranks them all, because it can show an effect before anyone knows how it works. Each row is filled from public drug labels and the papers linked beside it, and the Person column is the audit's own verdict, so the two halves of the page cannot disagree. Unknown means we found no paper that measured it. No cell is a measurement of a particular seller's vial.</p>
   <div id="plaus"></div>
 </section>
 
@@ -95,7 +105,7 @@
 </main>
 
 <script type="module">
-import { loadData, ladderHtml, mapHtml, LEGEND, wireMap, plausHtml, scoreHtml, disagreeHtml, esc, mountAuditor } from "./view.js";
+import { loadData, ladderHtml, mapHtml, LEGEND, wireMap, plausHtml, scoreHtml, disagreeHtml, esc, mountAuditor, walkHtml, wireWalk, canWalk } from "./view.js";
 
 const data = await loadData();
 const el = id => document.getElementById(id);
@@ -103,7 +113,16 @@ el("ladder").innerHTML = ladderHtml(data);
 el("map").innerHTML = mapHtml(data);
 el("legend").innerHTML = LEGEND;
 wireMap(data, el("map"), el("detail"));
-el("plaus").innerHTML = `<p style="color:var(--mid)">${esc(data.plausibility.state)}</p>` + plausHtml(data.plausibility)
+const walkable = data.claims.filter(canWalk);
+const pickWalk = id => {
+  el("walkPick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  el("walk").innerHTML = walkHtml(data, data.claims.find(c => c.id === id));
+  wireWalk(el("walk"));
+};
+el("walkPick").innerHTML = walkable.map(c => `<button type="button" class="ghost" data-id="${c.id}">${esc(c.compound)}${c.rung === "keep" ? " (lasting)" : ""}</button>`).join("");
+el("walkPick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickWalk(b.dataset.id); });
+pickWalk("k06");
+el("plaus").innerHTML = plausHtml(data.plausibility)
   + `<p class="foot">${data.plausibility.steps.map(s => `<b>${esc(s.label)}</b> ${esc(s.ask)}`).join(" &nbsp; ")}</p>`;
 el("score").innerHTML = scoreHtml(data.gold);
 el("disagree").innerHTML = disagreeHtml(data.gold);

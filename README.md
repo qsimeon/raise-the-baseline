@@ -8,13 +8,14 @@ Two things make the answer sharper than "is there evidence".
 
 **The ladder.** "Smarter" hides six different claims: a marker moves, you feel alert, you score higher on a task you already know, you take in new material faster, you still have it weeks later off the drug, it carries to problems you have never seen. A claim is scored on which rung it asserts, and its studies on which rung they measured. A study one rung down cannot support the claim above it.
 
-**The reading.** Searching is not reading. The auditor keeps only the studies that gave the compound to people, in the population the claim is about, and measured the claimed outcome; then it reads whether the result on that outcome was positive, null or the other way. Every card says what was searched, what was read, and what was discarded.
+**The reading.** Searching is not reading. The auditor keeps only the studies that gave the compound to people, in the population the claim is about, and measured the claimed outcome. Then it reads whether the result on that outcome was positive, null or the other way. Every card says what was searched, what was read, and what was discarded.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `site/index.html` | The demo: the argument, the evidence map, and a live auditor you can type a claim into |
+| `site/index.html` | The demo: the argument, a step-by-step walk through one claim, the evidence map, and a live auditor you can type a claim into |
+| `site/slides.html` | Fifteen slides on the same data ([live](https://qsimeon.github.io/raise-the-baseline/site/slides.html), [PDF](site/raise-the-baseline-slides.pdf)) |
 | `src/audit.js` | The auditor. A claim goes in, an evidence card comes out: verdict, studies read, caveats |
 | `src/cli.js` | Audit one claim, or a whole labelled file in the official scorer's format |
 | `scripts/baseline.js` | The same auditor deciding from record counts instead of reading abstracts |
@@ -53,4 +54,4 @@ The scoreboard on the page is read from those two scorer files, so it cannot dri
 
 ## What it does not do
 
-It reads abstracts, not papers, with keyword rules rather than a language model, which is why every card shows its work. It searches PubMed only, so trials that were never published there (AOD-9604) read as no evidence; a registry lookup is the next thing to add. The biology table is provisional: the cells still reading unknown are Houlin's pass, and no cell is a measurement of a particular vendor's vial.
+It reads abstracts, not papers, with keyword rules rather than a language model, which is why every card shows its work. It searches PubMed only, so trials that were never published there (AOD-9604) read as no evidence. A registry lookup is the next thing to add. The biology table is filled from drug labels and the papers listed in each row. Unknown means no paper we found measured it. No cell is a measurement of a particular vendor's vial.

@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { parsePubmedXml, describeStudy, parseClaim, buildQueries, decideVerdict, caveats,
   auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier,
-  readDirection, mentionsOutcome } from "../src/audit.js";
+  readDirection, mentionsOutcome, whyNotCounted } from "../src/audit.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const compounds = compoundsFromCsv(await Bun.file(`${root}evidence/compounds.csv`).text());
@@ -341,4 +341,53 @@ test("the count-only baseline refuses what the auditor refuses", async () => {
   expect(vague.verdict).toBe("not_a_factual_claim");
   const counted = await auditClaim("Semax improves memory in healthy adults.", { compounds, client: stub, countOnly: true });
   expect(counted.verdict).toBe("rct_supported");
+});
+
+test("every study the auditor throws out comes with a reason", () => {
+  const parsed = parseClaim("Intranasal insulin improves memory in healthy adults.", compounds);
+  const base = { design: "randomised trial", population: "healthy people", treatment: true, rung: "learn",
+    text: "recall memory", outcomeText: "recall memory" };
+  expect(whyNotCounted(parsed, base)).toBe(null);
+  expect(whyNotCounted(parsed, { ...base, population: "patients" })).toContain("healthy people");
+  expect(whyNotCounted(parsed, { ...base, population: "animals" })).toContain("animals");
+  expect(whyNotCounted(parsed, { ...base, treatment: false, title: "Serum intranasal insulin levels" })).toContain("not given");
+  expect(whyNotCounted(parsed, { ...base, treatment: false, title: "Sleep and memory" })).toContain("does not name");
+  expect(whyNotCounted(parsed, { ...base, rung: "alert" })).toContain("below the claimed Learn");
+  expect(whyNotCounted(parsed, { ...base, outcomeText: "taste sensitivity" })).toBe("measured a different outcome");
+});
+
+test("a study in 'healthy, normal-weight subjects' is in healthy people", () => {
+  const rec = { ...trialRec("18230654", "Differential sensitivity of men and women to memory-improving effects of intranasal insulin",
+    "Insulin acts on memory. A total of 32 healthy, normal-weight subjects were given insulin or vehicle. Memory improved in women."),
+    pubTypes: ["Journal Article"], mesh: ["Humans"] };
+  expect(describeStudy(rec, find("Intranasal insulin")).population).toBe("healthy people");
+});
+
+test("a paper whose title omits the compound still counts when the abstract gives it against placebo", () => {
+  const parsed = parseClaim("Intranasal insulin improves memory in healthy adults.", compounds);
+  const rec = trialRec("26448203", "Central Nervous Insulin Signaling in Sleep-Associated Memory Formation",
+    "Sleep helps memory. Healthy participants learned word pairs before intranasal insulin (160 IU) or placebo administration. "
+    + "Insulin impaired the acquisition of new contents on the next day, whereas retrieval of original memories was unchanged.");
+  const s = describeStudy(rec, find("Intranasal insulin"), parsed);
+  expect(s.treatment).toBe(true);
+  expect(whyNotCounted(parsed, s)).toBeNull();
+});
+
+test("a brain scan with no task measures Signal, and a trial design paper has no results", () => {
+  const parsed = parseClaim("Intranasal insulin improves memory in healthy adults.", compounds);
+  const scan = describeStudy(trialRec("33026175", "Intranasal insulin administration decreases cerebral blood flow: an imaging study",
+    "Insulin reaches the brain. Healthy men received insulin. Changes were seen in regions involved in memory and reward."), find("Intranasal insulin"), parsed);
+  expect(scan.rung).toBe("signal");
+  expect(whyNotCounted(parsed, scan)).toMatch(/below the claimed Learn/);
+  const slow = parseClaim("Semaglutide slows memory decline in Alzheimer's disease.", compounds);
+  const plan = describeStudy({ ...trialRec("39780249", "evoke and evoke+: design of two phase 3 studies of semaglutide in Alzheimer's disease",
+    "These trials will test whether semaglutide slows cognitive decline."), mesh: ["Humans"] }, find("Semaglutide"), slow);
+  expect(whyNotCounted(slow, plan)).toMatch(/no results/);
+});
+
+test("learned fear does not count for a claim about everyday learning", () => {
+  const parsed = parseClaim("Oxytocin nasal spray improves learning in healthy adults.", compounds);
+  const fear = describeStudy(trialRec("40073548", "The complex role of oxytocin in fear acquisition and generalization.",
+    "Fear learning matters. Healthy men received oxytocin or placebo. Oxytocin enhanced fear learning and generalization."), find("Oxytocin"), parsed);
+  expect(whyNotCounted(parsed, fear)).toMatch(/learned fear/);
 });
