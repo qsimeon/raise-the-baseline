@@ -247,3 +247,11 @@ td.cmp{white-space:nowrap}
 .thumb{display:inline-block;width:56px;height:56px;vertical-align:middle;margin-right:10px;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain}
 .thumb.none{background:var(--bg);display:inline-grid;place-items:center;font-size:10.5px;color:var(--faint)}
 @media (max-width:640px){.thumb{display:none}}
+
+/* Which compounds are not single peptides. */
+.dname small{display:block;font-size:11px;font-weight:600;color:var(--warn);letter-spacing:.02em}
+.cname{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.25}
+.cname small{font-size:12px;color:var(--faint)}
+.cname small.np{color:var(--warn);font-weight:600}
+.float .np{display:inline-block;margin:4px 0 2px;padding:1px 7px;border-radius:5px;background:#f6ecd8;color:var(--warn);font-weight:700;font-size:12px}
+@media (prefers-color-scheme:dark){.float .np{background:#33280f}}
