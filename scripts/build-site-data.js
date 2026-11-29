@@ -17,15 +17,19 @@ const slim = card => ({
   verdict: card.verdict, verdictText: VERDICT_TEXT[card.verdict], reason: card.reason,
   rung: card.rung, population: card.population, tier: card.tier ?? "none", standing: STANDING[card.verdict],
   counts: card.counts, caveats: card.caveats, query: card.queries?.human ?? "",
-  studies: card.studies.filter(s => s.treatment).slice(0, 4).map(s => ({
-    pmid: s.pmid, year: s.year, title: s.title, journal: s.journal,
-    design: s.design, population: s.population, direction: s.direction, rung: s.rung })),
+  studies: card.studies.filter(s => s.treatment)
+    .sort((a, b) => Number(b.counted ?? 0) - Number(a.counted ?? 0))
+    .slice(0, 4).map(s => ({
+      pmid: s.pmid, year: s.year, title: s.title, journal: s.journal, design: s.design,
+      population: s.population, direction: s.direction, rung: s.rung, counted: !!s.counted })),
 });
 
 const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim);
 
 // How the same auditor did on the organisers' own twelve claims.
-const goldPath = "/Users/qsimeon/.aki/tmp/pephack/peptide-evidence-hack/data/gold/claims.jsonl";
+// The organisers' repository, cloned next to this one unless PEPHACK_DIR says otherwise.
+const pephack = process.env.PEPHACK_DIR || `${root}../peptide-evidence-hack`;
+const goldPath = `${pephack}/data/gold/claims.jsonl`;
 const gold = (await Bun.file(goldPath).text()).split("\n").filter(Boolean).map(JSON.parse);
 const ours = Object.fromEntries((await lines("out/official.jsonl")).map(o => [o.id, o]));
 const officialCards = Object.fromEntries((await read("out/official-cards.json")).cards.map(c => [c.id, slim(c)]));
@@ -35,6 +39,25 @@ const compare = gold.map(g => ({
   goldReason: g.verdict_rationale, studies: officialCards[g.id].studies,
 }));
 
+// Every number below comes from the organisers' own scorer, run twice: once on
+// the auditor's answers, once on the same searches decided from counts alone.
+const scoreOurs = await read("out/score-ours.json");
+const scoreCounting = await read("out/score-baseline.json");
+const CONTROL_GROUPS = new Set(["approved", "approved_withdrawn", "approved_elsewhere",
+  "failed", "investigational", "research_only"]);
+const byGroup = {};
+for (const g of gold) {
+  if (!CONTROL_GROUPS.has(g.status_group)) continue;
+  const row = byGroup[g.status_group] ??= { right: 0, total: 0 };
+  row.total++;
+  if (ours[g.id].verdict === g.verdict) row.right++;
+}
+const controls = {
+  right: Object.values(byGroup).reduce((n, r) => n + r.right, 0),
+  total: Object.values(byGroup).reduce((n, r) => n + r.total, 0),
+  byGroup,
+};
+
 const data = {
   generatedAt: new Date().toISOString(),
   rungs: RUNGS.map(({ id, label, text }) => ({ id, label, text })),
@@ -42,7 +65,12 @@ const data = {
   claims: cognitive,
   gold: {
     agree: compare.filter(c => c.agree).length, total: compare.length,
-    macroF1: 0.610, baselineMacroF1: 0.067, controlAccuracy: 0.75,
+    accuracy: scoreOurs.accuracy,
+    macroF1: scoreOurs.macro_f1,
+    countingMacroF1: scoreCounting.macro_f1,
+    constantMacroF1: scoreOurs.majority_baseline.macro_f1,
+    constantAnswer: scoreOurs.majority_baseline.always_answers,
+    controls,
     items: compare,
   },
   plausibility: await read("evidence/plausibility.json"),

@@ -17,6 +17,10 @@ export const VERDICT_TEXT = {
   not_a_factual_claim: "Too vague to check",
 };
 
+// A claim this auditor refuses to score keeps its own wording, because "too
+// vague" is not why it was refused.
+const NOT_SCOREABLE = "Not scoreable as written";
+
 // The ladder: what kind of gain a study actually measured, lowest first.
 export const RUNGS = [
   { id: "signal", label: "Signal", text: "a scan or blood marker changes",
@@ -28,7 +32,7 @@ export const RUNGS = [
   { id: "perform", label: "Perform", text: "score higher on a task you already know",
     claim: /\b(focus|attention|sharp\w*|cognit\w*|smarter|iq|clarity|nootropic|brain power|mental performance)\b/,
     study: /\b(attention|reaction time|working memory|cognitive (function|performance)|mmse|adas-cog|cdr-sb|stroop)\b/ },
-  { id: "learn", label: "Learn", text: "master something new, faster",
+  { id: "learn", label: "Learn", text: "take in new material faster, and recall it later",
     claim: /\b(learn\w*|memory|remember\w*|recall|study\w*)\b/,
     study: /\b(learning|recall|declarative memory|verbal memory|episodic memory|maze|novel object|word lists?)\b|(?<!working )\bmemory\b/ },
   { id: "keep", label: "Keep", text: "still have it weeks later, off the drug",
@@ -36,7 +40,7 @@ export const RUNGS = [
     study: /\b(memory retention|retention (test|interval)|retained (after|at)|washout|treatment-free|after (the )?(end|cessation|discontinuation|withdrawal) of (treatment|administration|dosing|the drug)|after (treatment|dosing) (ended|stopped|was stopped))\b/ },
   { id: "transfer", label: "Transfer", text: "solve problems you have never seen",
     claim: /\b(transfer|problem[- ]solving|creativ\w*|reasoning|intelligen\w*|genius)\b/,
-    study: /\b(transfer|generali[sz]\w*|novel problems?|fluid intelligence)\b/ },
+    study: /\b(transfer (of|to)|transferred to|generali[sz]ation|generali[sz]ed to|novel problems?|fluid intelligence)\b/ },
 ];
 
 const SEARCH_TERMS = {
@@ -69,26 +73,46 @@ const SAFETY_CLAIM = /\b(safe|safety|harm\w*|side effects?|toxic\w*|adverse|tole
 const SAFETY_TERMS = ["adverse", "safety", "side effect", "toxicity", "tolerability", "case report", "poisoning"];
 
 const VAGUE = /\b(supports?|overall|wellness|vitality|optimi[sz]e\w*)\b/;
+// A denial ("does not improve memory") is a claim about the same evidence read
+// the other way round. The verdicts below cannot express it, so it is refused.
+const DENIAL = /\b(does not|does ?n't|do not|do ?n't|cannot|can ?not|can ?'t|is not|is ?n't|are not|are ?n't|was not|were not|no better than|has no effect|have no effect|fails? to|failed to|never|without any)\b/;
 const HEALTHY_CLAIM = /\b(healthy|normal|everyone|anyone)\b/;
 const STOP = new Set(("a an and are as at be been by can could for from has have in into is it its of on or " +
   "than that the their this to was were will with without who people humans human adults adult patients " +
   "healthy produces produce clinically meaningful significant significantly causes caused naturally occurring " +
   "found used using users use improves improve speeds speed").split(" "));
 
-const NEGATIVE = /\b(no (statistically )?significant|no (clinically )?meaningful|no (effect|difference|benefit|improvement)|did not (significantly )?(improve|differ|slow|reduce|change|affect|show)|not efficacious|was not (effective|efficacious)|were not (effective|different)|failed to|no evidence of)\b/;
-const SIDE_NOTE = /\b(adverse|side effects?|safety|tolerab\w*|blood glucose|plasma (insulin|glucose)|baseline|fatalit\w*)\b/;
-const POSITIVE = /\b(significantly (improved|enhanced|increased|reduced|decreased|better|higher|lower)|improved|improves|improvement in|enhanced|enhances|beneficial effect|was effective|were effective|reversed|rescued|restored)\b/;
+const NEGATIVE = /\b(no (statistically )?significant|no (clinically )?meaningful|no (effect|difference|benefit|improvement)|did not (significantly )?(improve|differ|slow|reduce|change|affect|show)|not efficacious|was not (effective|efficacious)|were not (effective|different)|failed to|no evidence of)\b/g;
+// Sentences where a null is good news or beside the point: harms, blood levels,
+// and the line that says the groups matched before treatment started.
+const SIDE_NOTE = /\b(adverse|side effects?|safety|tolerab\w*|blood glucose|plasma (insulin|glucose)|fatalit\w*)\b|\b(did not differ|were similar|were comparable|no differences?)\b[^.;]{0,40}baseline|baseline[^.;]{0,40}\b(did not differ|were similar|were comparable|no differences?)\b/;
+// Better, worse, and smaller. Smaller is only good news when the claim is about
+// something you want less of: fatigue, or a disease getting worse.
+const BETTER = /\b(significantly (improved|enhanced|increased|better|higher|greater|faster|more)|improved|improves|improvements? in|enhanced|enhances|beneficial effect|was effective|were effective|reversed|rescued|restored|facilitated|outperformed|superior|greater with|greater (improvement|reduction)s?)\b/;
+const WORSE = /\b(significantly (decreased|reduced|lower|worse|slower|fewer)|impair\w*|worsen\w*|deteriorat\w*|detriment\w*|declined (significantly|further))\b/;
+const SMALLER = /\b(significantly (decreased|reduced|lower|lowered|shorter|fewer|less)|reductions? in|decreases? in|reduced|lowered|lowering|slowed|attenuated)\b/;
 
-export function findCompound(text, compounds) {
+// Every compound the claim names. A shorter name swallowed by a longer one
+// ("insulin" inside "intranasal insulin") is one compound, not two.
+export function findCompounds(text, compounds) {
   const t = text.toLowerCase();
-  let best = null;
+  const hits = [];
   for (const c of compounds) {
+    let best = "";
     for (const name of [c.name, ...(c.aliases || [])]) {
       const n = name.toLowerCase().trim();
-      if (n.length > 2 && t.includes(n) && (!best || n.length > best.hit.length)) best = { compound: c, hit: n };
+      if (n.length > 2 && t.includes(n) && n.length > best.length) best = n;
     }
+    if (best) hits.push({ compound: c, hit: best });
   }
-  return best && best.compound;
+  return hits
+    .filter(h => !hits.some(o => o !== h && o.hit.length > h.hit.length && o.hit.includes(h.hit)))
+    .sort((a, b) => b.hit.length - a.hit.length)
+    .map(h => h.compound);
+}
+
+export function findCompound(text, compounds) {
+  return findCompounds(text, compounds)[0] || null;
 }
 
 // Highest rung a piece of text mentions, using either the claim or the study patterns.
@@ -100,10 +124,13 @@ export function rungOf(text, kind = "claim") {
 }
 
 export function parseClaim(text, compounds, compoundName) {
+  const named = compoundName ? [] : findCompounds(text, compounds);
   const compound = compoundName
     ? compounds.find(c => c.name.toLowerCase() === compoundName.toLowerCase()) || { name: compoundName, aliases: [], query: compoundName }
-    : findCompound(text, compounds);
+    : named[0] || null;
   const lower = text.toLowerCase();
+  const denied = DENIAL.test(lower);
+  const extraCompounds = named.slice(1).map(c => c.name);
   const rung = rungOf(lower, "claim");
   const vague = VAGUE.test(lower) && !rung;
   const condition = CONDITIONS.find(([, re]) => re.test(lower));
@@ -114,7 +141,8 @@ export function parseClaim(text, compounds, compoundName) {
   const safety = SAFETY_CLAIM.test(lower);
   const terms = rung ? [...new Set([...SEARCH_TERMS[rung], ...(condition ? clinical : [])])]
     : safety ? SAFETY_TERMS : keywords(lower, compound, condition);
-  return { text, compound, rung, population, vague, terms, conditionQuery: condition ? condition[2] : "" };
+  return { text, compound, rung, population, vague, denied, extraCompounds, terms,
+    conditionQuery: condition ? condition[2] : "" };
 }
 
 function keywords(lower, compound, condition) {
@@ -171,12 +199,46 @@ export function isTreatment(title, compound) {
     .sort((a, b) => b.length - a.length).find(n => t.includes(n));
   if (!hit) return false;
   const n = escapeRe(hit);
-  const measured = new RegExp(`(serum|plasma|circulating|csf|cerebrospinal|blood|levels? of|concentrations? of|associated with|predicts?|via|through|induc\\w*|upregulat\\w*|restor\\w*|elevat\\w*|increas\\w*|decreas\\w*|reduc\\w*|lower\\w*|rais\\w*)\\W+(\\S+\\W+){0,2}${n}|${n}\\W+(\\S+\\W+){0,2}(levels?|concentrations?|polymorphisms?|genes?|genotypes?|expression|deficiency|signaling)`);
+  const measured = new RegExp(`(serum|plasma|circulating|csf|cerebrospinal|blood|levels? of|concentrations? of|associated with|predicts?|via|through|induc\\w*|upregulat\\w*|restor\\w*|elevat\\w*|increas\\w*|decreas\\w*|reduc\\w*|lower\\w*|rais\\w*)\\W+(\\S+\\W+){0,2}${n}`
+    + `|${n}\\W+(\\S+\\W+){0,2}(levels?|concentrations?|polymorphisms?|genes?|genotypes?|expression|deficiency|signaling)`
+    + `|\\b(gene|genotypes?|alleles?|polymorphisms?|variants?|haplotypes?|status)\\W+(\\S+\\W+){0,2}${n}`
+    + `|${n}\\W+(\\S+\\W+){0,3}(associated with|correlat\\w*|predict\\w*|allele|genotype)`);
   const blocked = new RegExp(`${n}[\\w\\s-]{0,25}(antagonists?|blockers?|agonists?)`);
   return !measured.test(t) && !blocked.test(t);
 }
 
-export function describeStudy(rec, compound = null) {
+// Words that name a patient group. A trial "in multiple sclerosis" is not a
+// trial in healthy people, however often the abstract says "healthy controls".
+const PATIENT_TEXT = /\b(patients?|multiple sclerosis|alzheimer\w*|parkinson\w*|schizophren\w*|depressi\w*|diabet\w*|obes\w*|stroke|epileps\w*|dementia|impairment|injury|cancer|\bhiv\b|autis\w*|adhd|insomnia|narcoleps\w*|apn(o|)ea|encephalopath\w*|syndrome|disease|disorder|deficiency)\b/;
+
+// The sentences that speak to the claimed outcome. A study can report a null on
+// the claimed outcome and a win on something else in the same abstract.
+export function resultSentences(abstract, outcomeTerms = []) {
+  // Split first, then keep the back half: cutting the abstract by character
+  // count can cut a sentence in half and lose the "did not" in front of it.
+  const sentences = abstract.toLowerCase().split(/(?<=[.;])\s+/).filter(Boolean);
+  const all = sentences.slice(Math.floor(sentences.length * 0.45))
+    .filter(sentence => !SIDE_NOTE.test(sentence));
+  const onOutcome = outcomeTerms.length
+    ? all.filter(sentence => outcomeTerms.some(term => term.includes(" ")
+        ? sentence.includes(term.toLowerCase()) : sentence.includes(stem(term))))
+    : [];
+  return { text: (onOutcome.length ? onOutcome : all).join(" "), onClaimedOutcome: onOutcome.length > 0 };
+}
+
+export function readDirection(text, { lessIsBetter = false } = {}) {
+  const neg = NEGATIVE.test(text);
+  const said = text.replace(NEGATIVE, " ");
+  const better = BETTER.test(said) || (lessIsBetter && SMALLER.test(said));
+  const worse = !lessIsBetter && WORSE.test(said);
+  if (better && (neg || worse)) return "mixed";
+  if (better) return "positive";
+  if (worse) return "worse";
+  if (neg) return "no effect";
+  return "unclear";
+}
+
+export function describeStudy(rec, compound = null, parsed = null) {
   const text = `${rec.title} ${rec.abstract}`.toLowerCase();
   // A study tagged both Humans and Animals, or one done in cultured cells, is not
   // evidence in people. Human tissue in a dish is still a dish.
@@ -187,22 +249,28 @@ export function describeStudy(rec, compound = null) {
   const rct = rec.pubTypes.includes("Randomized Controlled Trial");
   const review = rec.pubTypes.some(p => /Review|Meta-Analysis/.test(p));
   const design = rct ? "randomised trial" : review ? "review" : human ? "human study" : rec.mesh.includes("Animals") ? "animal study" : "other";
+  const title = rec.title.toLowerCase();
   const population = !human ? "animals"
-    : rec.mesh.includes("Healthy Volunteers") || /\bhealthy\b/.test(rec.title.toLowerCase())
+    : PATIENT_TEXT.test(title) ? "patients"
+    : rec.mesh.includes("Healthy Volunteers") || /\bhealthy\b/.test(title)
       || /\bhealthy (volunteers|participants|subjects|adults|men|women|young|individuals|people|humans)\b/.test(text)
       ? "healthy people" : "patients";
-  // Read the second half of the abstract (results and conclusions), skipping
-  // sentences about safety or blood levels, where "did not differ" is good news.
-  const tail = rec.abstract.slice(Math.floor(rec.abstract.length * 0.55)).toLowerCase()
-    .split(/(?<=[.;])\s+/).filter(sentence => !SIDE_NOTE.test(sentence)).join(" ");
-  const neg = NEGATIVE.test(tail), pos = POSITIVE.test(tail.replace(NEGATIVE, ""));
-  const direction = neg && !pos ? "no effect" : pos && !neg ? "positive" : neg && pos ? "mixed" : "unclear";
+  // Read the results and conclusions, and only the sentences about the claimed
+  // outcome when the abstract has any. Skip safety and blood-level sentences,
+  // where "did not differ" is good news.
+  const outcomeTerms = parsed ? (parsed.widenedFrom ?? parsed.terms ?? []) : [];
+  const result = resultSentences(rec.abstract, outcomeTerms);
+  const lessIsBetter = !!parsed && (parsed.rung === "alert" || isCondition(parsed.population));
+  const direction = readDirection(result.text, { lessIsBetter });
   return { pmid: rec.pmid, year: rec.year, title: rec.title, journal: rec.journal, language: rec.language,
-    design, population, direction, rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0,
+    design, population, direction, readOnClaimedOutcome: result.onClaimedOutcome,
+    rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0,
     treatment: isTreatment(rec.title, compound), inVitro, text };
 }
 
 const rungIndex = id => RUNGS.findIndex(r => r.id === id);
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const isCondition = population => population !== "healthy" && population !== "any";
 
@@ -249,17 +317,27 @@ export function evidenceTier(parsed, counts, studies) {
 
 // Pure decision: counts and read studies in, verdict and reasons out.
 export function decideVerdict(parsed, counts, studies) {
+  if (parsed.denied) return { verdict: "not_a_factual_claim", verdictText: NOT_SCOREABLE,
+    reason: "The claim is phrased as a denial. These verdicts say what the evidence supports, not what it rules out, so rewrite it as the positive claim." };
+  if (parsed.extraCompounds?.length) return { verdict: "not_a_factual_claim", verdictText: NOT_SCOREABLE,
+    reason: `The claim names more than one compound (${parsed.compound.name} and ${parsed.extraCompounds.join(", ")}). Audit one at a time.` };
   if (parsed.vague) return { verdict: "not_a_factual_claim", reason: "The claim names no measurable outcome." };
   if (!parsed.compound) return { verdict: "no_evidence_found", reason: "No known compound named in the claim." };
   const relevant = relevantStudies(parsed, studies);
   const trials = relevant.filter(s => s.design === "randomised trial");
-  const pos = trials.filter(s => s.direction === "positive" || s.direction === "mixed").length;
-  const neg = trials.filter(s => s.direction === "no effect").length;
-  if (pos > neg) return { verdict: "rct_supported", reason: `${pos} of ${trials.length} matching trials report a benefit, ${neg} found none.` };
-  if (neg > 0 && pos === neg) return { verdict: "contradicted", mixed: true, reason: `Trials disagree: ${neg} found no effect and ${pos} report a benefit, so the claim is not established.` };
-  if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${trials.length} matching trials found no effect, ${pos} report a benefit.` };
-  if (relevant.length) return { verdict: "human_uncontrolled", reason: `${relevant.length} human studies match, none a randomised trial with a clear result.` };
-  if (counts.animal > 0) return { verdict: "animal_only", reason: `${counts.animal} animal records. No human study read tested this compound on this outcome.` };
+  // Only a clear win counts as support. A trial that reports a benefit on one
+  // outcome and a null on the claimed one is a disagreement with itself.
+  const pos = trials.filter(s => s.direction === "positive").length;
+  const neg = trials.filter(s => s.direction === "no effect" || s.direction === "worse").length;
+  const mixed = trials.filter(s => s.direction === "mixed").length;
+  const also = mixed ? ` ${mixed} report a benefit on another outcome and no effect on this one.` : "";
+  if (pos > neg) return { verdict: "rct_supported", reason: `${pos} of ${plural(trials.length, "matching trial", "matching trials")} ${pos === 1 ? "reports" : "report"} a benefit on the claimed outcome, ${neg} found none.${also}` };
+  if (neg > 0 && pos === neg) return { verdict: "contradicted", mixed: true, reason: `Trials disagree: ${neg} found no effect and ${pos} report a benefit, so the claim is not established.${also}` };
+  if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${plural(trials.length, "matching trial", "matching trials")} found no effect on the claimed outcome, ${pos} report a benefit.${also}` };
+  if (mixed > 0 && relevant.length) return { verdict: "human_uncontrolled",
+    reason: `${mixed} of ${plural(trials.length, "matching trial", "matching trials")} ${mixed === 1 ? "reports" : "report"} a benefit on another outcome but not on the claimed one, so nothing supports the claim as written.` };
+  if (relevant.length) return { verdict: "human_uncontrolled", reason: `${plural(relevant.length, "human study matches", "human studies match")}, none a randomised trial with a clear result.` };
+  if (counts.animal > 0) return { verdict: "animal_only", reason: `${plural(counts.animal, "animal record", "animal records")}. No human study read tested this compound on this outcome.` };
   return { verdict: "no_evidence_found", reason: "Nothing matched the compound and the outcome." };
 }
 
@@ -269,10 +347,18 @@ export function caveats(parsed, counts, studies) {
     out.push(`${counts.humanAnyPopulation - counts.human} human records are in patients. The claim is about healthy people.`);
   if (counts.all > 0 && counts.russian / counts.all >= 0.2)
     out.push(`${counts.russian} of ${counts.all} matching records are in Russian, so English abstracts may be missing.`);
-  const unclear = relevantStudies(parsed, studies).filter(s => s.design === "randomised trial" && s.direction === "unclear").length;
-  if (unclear) out.push(`${unclear} matching trials state no clear result in the abstract. Read them before trusting this verdict.`);
+  const relevant = relevantStudies(parsed, studies);
+  const trials = relevant.filter(s => s.design === "randomised trial");
+  const unclear = trials.filter(s => s.direction === "unclear").length;
+  if (unclear) out.push(unclear === 1 ? "One matching trial states no clear result in its abstract. Read it before trusting this verdict."
+    : `${unclear} matching trials state no clear result in their abstracts. Read them before trusting this verdict.`);
+  const decisive = trials.filter(s => s.direction !== "unclear");
+  if (decisive.length === 1) out.push(`One trial carries this verdict: PMID ${decisive[0].pmid}, "${decisive[0].title}". Read it before repeating the claim either way.`);
+  const offOutcome = decisive.filter(s => !s.readOnClaimedOutcome).length;
+  if (offOutcome) out.push(offOutcome === 1 ? "One trial read never names the claimed outcome in its results, so its direction comes from the abstract as a whole."
+    : `${offOutcome} of the trials read never name the claimed outcome in their results, so their direction comes from the abstract as a whole.`);
   const offTarget = studies.filter(s => s.population !== "animals" && s.design !== "review" && !s.treatment).length;
-  if (offTarget) out.push(`${offTarget} human records only measured or blocked ${parsed.compound.name}, so they do not count.`);
+  if (offTarget) out.push(`${plural(offTarget, "human record", "human records")} only measured or blocked ${parsed.compound.name}, so ${offTarget === 1 ? "it does" : "they do"} not count.`);
   const claimed = rungIndex(parsed.rung);
   const reached = Math.max(-1, ...studies.filter(s => s.population !== "animals" && s.treatment).map(s => rungIndex(s.rung)));
   if (claimed >= 0 && reached < claimed)
@@ -313,10 +399,10 @@ export function pubmedClient(fetchFn = fetch, gapMs = 400) {
 
 export async function auditClaim(text, { compounds, compoundName, client = pubmedClient(), read = 8 } = {}) {
   let parsed = parseClaim(text, compounds, compoundName);
-  if (parsed.vague || !parsed.compound) {
+  if (parsed.vague || parsed.denied || parsed.extraCompounds?.length || !parsed.compound) {
     const d = decideVerdict(parsed, {}, []);
     return { claim: text, compound: parsed.compound?.name || null, rung: parsed.rung, population: parsed.population,
-      ...d, verdictText: VERDICT_TEXT[d.verdict], tier: "none", counts: {}, studies: [], caveats: [], queries: {} };
+      ...d, verdictText: d.verdictText ?? VERDICT_TEXT[d.verdict], tier: "none", counts: {}, studies: [], caveats: [], queries: {} };
   }
   async function run(queries) {
     const counts = {}, ids = {};
@@ -339,12 +425,15 @@ export async function auditClaim(text, { compounds, compoundName, client = pubme
     ({ counts, ids } = await run(q));
   }
   const toRead = [...new Set([...(ids.humanRct || []), ...(ids.human || [])])].slice(0, read * 2);
-  const studies = (await client.fetch(toRead)).map(r => describeStudy(r, parsed.compound));
+  const studies = (await client.fetch(toRead)).map(r => describeStudy(r, parsed.compound, parsed));
+  const counted = new Set(relevantStudies(parsed, studies).map(s => s.pmid));
+  for (const s of studies) s.counted = counted.has(s.pmid);
   const d = decideVerdict(parsed, counts, studies);
   const notes = caveats(parsed, counts, studies);
   if (widened) notes.unshift(`No human record mentioned ${parsed.widenedFrom.join(", ")}, so the search widened to every human study of ${parsed.compound.name}.`);
   return { claim: text, compound: parsed.compound.name, rung: parsed.rung, population: parsed.population,
-    ...d, verdictText: VERDICT_TEXT[d.verdict], tier: evidenceTier(parsed, counts, studies), counts, studies, caveats: notes, queries: q, widened };
+    ...d, verdictText: d.verdictText ?? VERDICT_TEXT[d.verdict], tier: evidenceTier(parsed, counts, studies),
+    counts, studies, caveats: notes, queries: q, widened };
 }
 
 export function parseCsv(text) {

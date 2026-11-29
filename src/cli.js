@@ -30,8 +30,10 @@ if (gold) {
     show(card);
     allCards.push({ id: item.id, source: item.claim_source ?? null,
       ...card, studies: card.studies.map(({ text, ...keep }) => keep) });
+    // Cite the studies the verdict actually rests on, not the first three read.
+    const cited = card.studies.filter(s => s.counted).concat(card.studies.filter(s => !s.counted));
     lines.push(JSON.stringify({ id: item.id, verdict: card.verdict,
-      cited_ids: card.studies.slice(0, 3).map(s => `PMID:${s.pmid}`), note: card.reason }));
+      cited_ids: cited.slice(0, 3).map(s => `PMID:${s.pmid}`), note: card.reason }));
   }
   const out = opt("--out") || "out/submission.jsonl";
   await Bun.write(out, lines.join("\n") + "\n");

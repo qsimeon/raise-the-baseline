@@ -83,11 +83,15 @@ table.plain td.c{text-align:center;font-weight:600}
 .disagree li{margin-bottom:10px;color:var(--mid)}
 .disagree b{color:var(--ink)}
 .foot{color:var(--faint);font-size:13.5px;margin-top:40px}
+.scroller{overflow-x:auto}
 @media (max-width:640px){
   .rung{grid-template-columns:1fr;gap:2px}
   .map{padding:14px}
   .map table,.map thead{display:none}
   .map .mobile{display:block}
+  form{flex-direction:column;align-items:stretch}
+  input[type=text]{min-width:0;width:100%}
+  .score{gap:22px}
 }
 .mobile{display:none}
 @media (prefers-color-scheme:dark){
@@ -125,17 +129,17 @@ table.plain td.c{text-align:center;font-weight:600}
 
 <section>
   <h3>The question nobody asks precisely</h3>
-  <h2>Five different things get called “smarter”</h2>
+  <h2>Six different things get called “smarter”</h2>
   <p>Vendors, forums and most papers slide between them. The top three are what a higher baseline would actually mean. Almost everything sold for your brain is measured on the bottom two, or on nothing at all.</p>
   <div class="ladder" id="ladder"></div>
-  <p class="rung-note">We score every claim on which of these five it asserts, and which one its studies actually measured.</p>
+  <p class="rung-note">We score every claim on which of these six it asserts, and which one its studies actually measured. A study only reaches a rung if it measured that rung. Delayed recall of a word list is the usual stand-in for Learn, and it is a stand-in: nobody has tested whether a person masters a new skill faster.</p>
 </section>
 
 <section>
   <h3>What the evidence says</h3>
   <h2>Twelve claims about brain peptides, each placed where its own studies land</h2>
   <p>Each claim was audited against PubMed: find the studies, keep the ones that gave this compound to people and measured this kind of gain, read whether the result was positive or null. Click any claim to see what it rests on.</p>
-  <p>Read the columns as a question: how far right does a claim get? One claim asserted a gain that lasts after you stop taking it, and its evidence is in animals. Nothing in the two rows above has been measured in a person at all.</p>
+  <p>Read the columns as a question: how far right does a claim get? Of the twelve, one asserts a gain that lasts after you stop taking it, and the studies behind it are in animals. None of the twelve asserts transfer, so that row is empty because no vendor or forum claimed it, not because a search came back empty.</p>
   <div class="map" id="map"></div>
   <div class="legend">
     <span><i style="background:var(--good)"></i>supported in people</span>
@@ -167,21 +171,21 @@ table.plain td.c{text-align:center;font-weight:600}
   <div class="cols">
     <div class="col"><b>One claim held up in healthy people</b><span>Intranasal insulin: 38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay against 2.9 on placebo. Mood improved too, so which one did the work is still open.</span><cite>Psychoneuroendocrinology, 2004</cite></div>
     <div class="col"><b>The famous brain peptides are animal results</b><span>Semax, Selank, Noopept and Dihexa are sold for focus and learning. Across those four claims, no randomised trial in people measured the gain being claimed.</span><cite>Audited today, see the table above</cite></div>
-    <div class="col"><b>Nothing reached the top of the ladder</b><span>Not one claim had evidence in people that a gain survives after you stop, or carries to problems you have never seen. That is the whole point of a higher baseline, and it is unmeasured.</span><cite>12 of 12 claims</cite></div>
+    <div class="col"><b>Nothing reached the top of the ladder</b><span>One of the twelve claims a gain that outlasts the drug, and these searches found only animal studies behind it. None claims transfer to new problems. So the two things a higher baseline would actually mean went untested here.</span><cite>12 claims: one Keep, no Transfer</cite></div>
   </div>
 </section>
 
 <section>
   <h3>The other half of the question</h3>
   <h2>Could the molecule even get there?</h2>
-  <p>Evidence is not the only way a claim fails. Before any study counts, a peptide has to survive the body, reach the brain, and bind what the claim says it binds. Houlin scores each compound on five steps from its sequence and biochemistry. A claim is only as strong as its weakest step.</p>
+  <p>Evidence is not the only way a claim fails. Before any study counts, a peptide has to survive the body, reach the brain, and bind what the claim says it binds. A claim is only as strong as its weakest step. Houlin is scoring each compound on these five steps from its sequence and biochemistry. Below is that frame with the public facts filled in. Every cell still reading <i>unknown</i> is one his pass answers, and no cell here is a measurement of a particular vendor's vial.</p>
   <div id="plaus"></div>
 </section>
 
 <section>
   <h3>Does the auditor work?</h3>
   <h2>Scored against the hack's own twelve labelled claims</h2>
-  <p>The organisers ship twelve claims with expected answers and a scorer. Their own baseline counts papers without reading any. Ours reads abstracts and keeps only the studies that match the claim.</p>
+  <p>The organisers ship twelve claims with expected answers and a scorer. We score twice: once reading abstracts, and once from record counts alone, with the same searches and the same claim parsing. The gap between the two is what reading buys.</p>
   <div class="score" id="score"></div>
   <p>The three disagreements are not all losses. The gold labels ship unconfirmed, and checking them is part of the task.</p>
   <ul class="disagree" id="disagree"></ul>
@@ -190,13 +194,13 @@ table.plain td.c{text-align:center;font-weight:600}
 <section>
   <h3>Where this goes</h3>
   <h2>If we want to steer what we are building, we have to raise the people doing the steering</h2>
-  <p>Next we build the missing measurement: how fast someone masters something genuinely new, what they still have a week later, and whether it carries to problems they have never seen. Any intervention can be scored on it, a peptide, a tutor, a new way to study. Today's result is that nobody has that number yet, including the people selling the molecules.</p>
+  <p>Next we build the missing measurement: how fast someone masters something genuinely new, what they still have a week later, and whether it carries to problems they have never seen. Any intervention can be scored on it, a peptide, a tutor, a new way to study. Today's result is that these searches found that number for none of the twelve claims, the licensed drugs included.</p>
   <p class="foot" id="foot"></p>
 </section>
 </main>
 
 <script type="module">
-import { auditClaim, compoundsFromCsv } from "../src/audit.js";
+import { auditClaim, compoundsFromCsv, pubmedClient } from "../src/audit.js";
 
 const data = await (await fetch("data.json")).json();
 const el = id => document.getElementById(id);
@@ -211,20 +215,28 @@ const tierIds = data.tiers.map(t => t.id);
 const cell = (rungId, tierId) => data.claims.filter(c => (c.rung ?? "none") === rungId && c.tier === tierId);
 const chip = c => `<button class="chip ${c.standing}" data-claim="${c.id}" aria-pressed="false"><span class="dot"></span>${esc(c.compound)}</button>`;
 const rowsTop = [...data.rungs].reverse();
-el("map").innerHTML = `<table><thead><tr><th>Claimed gain</th>${data.tiers.map(t => `<th>${esc(t.label)}</th>`).join("")}</tr></thead><tbody>` +
+el("map").innerHTML = `<div class="scroller"><table><thead><tr><th>Claimed gain</th>${data.tiers.map(t => `<th>${esc(t.label)}</th>`).join("")}</tr></thead><tbody>` +
   rowsTop.map(r => {
     const cells = tierIds.map(t => cell(r.id, t));
     const empty = cells.every(c => !c.length);
     return `<tr class="${empty ? "empty" : ""}"><td class="rung-label">${esc(r.label)}</td>` +
-      cells.map((cs, i) => `<td>${cs.length ? cs.map(chip).join("") : (empty && i === 2 ? "no claim asserted this" : "")}</td>`).join("") + "</tr>";
+      (empty ? `<td colspan="${tierIds.length}">no claim asserted this</td>`
+        : cells.map(cs => `<td>${cs.map(chip).join("")}</td>`).join("")) + "</tr>";
   }).join("") +
-  (cell("none", "none").length ? `<tr><td class="rung-label">No gain named</td><td></td><td></td><td></td><td></td><td>${cell("none", "none").map(chip).join("")}</td></tr>` : "") +
-  `</tbody></table>
+  (cell("none", "none").length
+    ? `<tr><td class="rung-label">No gain named</td>` +
+      tierIds.map(t => `<td>${cell("none", t).map(chip).join("")}</td>`).join("") + `</tr>`
+    : "") +
+  `</tbody></table></div>
   <div class="mobile">${data.claims.map(chip).join("")}</div>`;
+
+const QUERY_LABEL = { humanRct: "randomised trials in people", human: "studies in people",
+  humanAnyPopulation: "people, any population", animal: "animal studies", all: "every record",
+  russian: "Russian-language records" };
 
 function cardHtml(c, { live = false } = {}) {
   const studies = c.studies.length ? c.studies.map(s =>
-    `<span class="study"><b>${esc(s.title)}</b><br>PMID ${esc(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)}</span>`).join("") : "";
+    `<span class="study"><b>${esc(s.title)}</b><br>PMID ${esc(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)} &middot; <b>${s.counted ? "counted" : "read, not counted"}</b></span>`).join("") : "";
   const caveats = c.caveats?.length ? `<ul>${c.caveats.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   const counts = c.counts && c.counts.all !== undefined
     ? `<p style="color:var(--mid);margin:10px 0 0">${c.counts.all} records mention this compound and this outcome: ${c.counts.human} in people, ${c.counts.humanRct} randomised trials, ${c.counts.animal} animal only.</p>` : "";
@@ -233,7 +245,9 @@ function cardHtml(c, { live = false } = {}) {
     <p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
     <p style="margin:6px 0 0">${esc(c.reason)}</p>
     ${counts}${caveats}${studies}
-    ${live && c.query ? `<p class="q">${esc(c.query)}</p>` : ""}`;
+    ${live && c.queries ? `<p class="q">${Object.entries(c.queries).map(([k, q]) =>
+        `${esc(QUERY_LABEL[k] ?? k)}: ${esc(q)}`).join("<br>")}</p>`
+      : c.query ? `<p class="q">${esc(c.query)}</p>` : ""}`;
 }
 
 const byId = Object.fromEntries(data.claims.map(c => [c.id, c]));
@@ -247,18 +261,26 @@ select(data.claims.find(c => c.standing === "supported")?.id ?? data.claims[0].i
 // Biology table
 const p = data.plausibility;
 const mark = v => ({ yes: '<span class="y">yes</span>', no: '<span class="n">no</span>', partly: '<span class="pp">partly</span>' }[v] ?? '<span class="u">unknown</span>');
-el("plaus").innerHTML = `<table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}<th>Note</th></tr></thead><tbody>` +
-  p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id])}</td>`).join("")}<td style="color:var(--mid)">${esc(r.note)}</td></tr>`).join("") +
-  `</tbody></table><p class="foot">${p.steps.map(s => `<b>${esc(s.label)}</b> ${esc(s.ask)}`).join(" &nbsp; ")}</p>`;
+el("plaus").innerHTML = `<p style="color:var(--mid)">${esc(p.state)}</p>`
+  + `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}<th>Note</th><th>From</th></tr></thead><tbody>`
+  + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id])}</td>`).join("")}<td style="color:var(--mid)">${esc(r.note)}</td><td style="color:var(--faint);font-size:13px">${esc(r.by)}</td></tr>`).join("")
+  + `</tbody></table></div><p class="foot">${p.steps.map(s => `<b>${esc(s.label)}</b> ${esc(s.ask)}`).join(" &nbsp; ")}</p>`;
 
 // Scoreboard
 const g = data.gold;
+const groupNote = Object.entries(g.controls.byGroup)
+  .map(([group, c]) => `${c.right} of ${c.total} ${group.replace(/_/g, " ")}`).join(", ");
 el("score").innerHTML = `
-  <div><b>${g.agree}/${g.total}</b><span>agree with the gold labels</span></div>
-  <div><b>${g.macroF1.toFixed(2)}</b><span>macro F1, against ${g.baselineMacroF1.toFixed(2)} for counting papers</span></div>
-  <div><b>${Math.round(g.controlAccuracy * 100)}%</b><span>on the approved-drug controls</span></div>`;
-el("disagree").innerHTML = g.items.filter(i => !i.agree).map(i =>
-  `<li><b>${esc(i.compound)}</b>: they expect <i>${esc(i.gold)}</i>, we answer <i>${esc(i.ours)}</i>. ${esc(i.note)}${i.studies[0] ? ` Our strongest citation: PMID ${esc(i.studies[0].pmid)}, ${esc(i.studies[0].title)}` : ""}</li>`).join("");
+  <div><b>${g.agree}/${g.total}</b><span>agree with the organisers' labels</span></div>
+  <div><b>${g.macroF1.toFixed(2)}</b><span>macro F1 reading abstracts, against ${g.countingMacroF1.toFixed(2)} from record counts alone and ${g.constantMacroF1.toFixed(2)} for always answering &ldquo;${esc(g.constantAnswer)}&rdquo;</span></div>
+  <div><b>${g.controls.right}/${g.controls.total}</b><span>control claims, where the answer is known: ${esc(groupNote)}</span></div>`;
+el("disagree").innerHTML = g.items.filter(i => !i.agree).map(i => {
+  const s = i.studies[0];
+  const cite = !s ? " We found nothing to cite."
+    : s.counted ? ` The record our answer rests on: PMID ${esc(s.pmid)}, ${esc(s.title)}`
+    : ` Nothing we read counted towards the claim. The closest record: PMID ${esc(s.pmid)}, ${esc(s.title)}`;
+  return `<li><b>${esc(i.compound)}</b>: they expect <i>${esc(i.gold)}</i>, we answer <i>${esc(i.ours)}</i>. ${esc(i.note)}${cite}</li>`;
+}).join("");
 
 el("foot").textContent = `Evidence audited ${new Date(data.generatedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })} against PubMed. Every verdict above is reproducible from this repository.`;
 
@@ -269,30 +291,39 @@ const examples = [
   "Dihexa gives lasting long-term memory gains after you stop taking it",
   "BPC-157 supports gut health and overall recovery",
   "Cerebrolysin improves cognition",
+  "Intranasal insulin does not improve memory in healthy adults",
 ];
 el("examples").innerHTML = "Try: " + examples.map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join("");
 el("examples").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   el("claimInput").value = b.dataset.ex; el("auditForm").requestSubmit();
 });
-el("clearBtn").onclick = () => { el("claimInput").value = ""; el("liveDetail").hidden = true; el("steps").textContent = ""; el("claimInput").focus(); };
+el("clearBtn").onclick = () => { if (run) run.abort(); el("claimInput").value = ""; el("liveDetail").hidden = true; el("liveDetail").innerHTML = ""; el("steps").textContent = ""; el("claimInput").focus(); };
 
-let running = false;
+let run = null;
+const say = html => { el("steps").innerHTML = html; };
+el("runBtn").addEventListener("click", () => { if (run) run.abort(); });
+
 el("auditForm").addEventListener("submit", async e => {
   e.preventDefault();
   const text = el("claimInput").value.trim();
-  if (!text || running) return;
-  running = true; el("runBtn").disabled = true;
-  const say = html => { el("steps").innerHTML = html; };
+  if (!text || run) return;
+  run = new AbortController();
+  // PubMed is sometimes slow and sometimes silent. Give up after 25 seconds.
+  const limit = setTimeout(() => run && run.abort(), 25000);
+  el("runBtn").textContent = "Stop";
+  el("liveDetail").hidden = true; el("liveDetail").innerHTML = "";
   say("<b>Searching PubMed.</b> Counting records in people, in animals, and randomised trials.");
   try {
-    const card = await auditClaim(text, { compounds });
-    say(`<b>Read ${card.studies.length} abstracts.</b> Kept the ${card.studies.filter(s => s.treatment).length} that gave this compound to people or animals and measured a relevant outcome.`);
+    const client = pubmedClient(url => fetch(url, { signal: run.signal }));
+    const card = await auditClaim(text, { compounds, client });
+    say(`<b>Read ${card.studies.length} abstracts.</b> ${card.studies.filter(s => s.counted).length} of them count towards this verdict: given to people, in the claimed population, measuring the claimed kind of gain.`);
     el("liveDetail").innerHTML = cardHtml({ ...card, standing: { rct_supported: "supported", contradicted: "failed", not_a_factual_claim: "uncheckable" }[card.verdict] ?? "unproven",
-      verdictText: card.verdictText ?? null, query: card.queries?.human }, { live: true });
+      verdictText: card.verdictText ?? null }, { live: true });
     el("liveDetail").hidden = false;
   } catch (err) {
-    say(`PubMed did not answer: ${esc(err.message)}. Try again in a moment.`);
-  } finally { running = false; el("runBtn").disabled = false; }
+    say(err.name === "AbortError" ? "Stopped. Nothing was read, so there is no verdict."
+      : `PubMed did not answer: ${esc(err.message)}. Try again in a moment.`);
+  } finally { clearTimeout(limit); run = null; el("runBtn").textContent = "Audit"; }
 });
 </script>

@@ -193,3 +193,88 @@ test("the evidence tier matches the verdict's own studies", () => {
   const q = parseClaim("Semax improves memory in healthy adults", compounds);
   expect(evidenceTier(q, { animal: 21 }, [])).toBe("animals");
 });
+
+// --- Round two: what the adversarial review broke -------------------------
+
+test("a claim phrased as a denial is refused, not answered", async () => {
+  const parsed = parseClaim("Intranasal insulin does not improve memory in healthy adults.", compounds);
+  expect(parsed.denied).toBe(true);
+  const card = await auditClaim("Intranasal insulin does not improve memory in healthy adults.",
+    { compounds, client: { search: () => { throw new Error("must not search"); }, fetch: () => [] } });
+  expect(card.verdict).toBe("not_a_factual_claim");
+  expect(card.verdictText).toBe("Not scoreable as written");
+});
+
+test("a claim naming two compounds is refused, and a longer name is not two compounds", () => {
+  const two = parseClaim("Semax and Selank improve memory in healthy adults.", compounds);
+  expect([two.compound.name, ...two.extraCompounds].sort()).toEqual(["Selank", "Semax"]);
+  expect(decideVerdict(two, {}, []).verdict).toBe("not_a_factual_claim");
+  const one = parseClaim("Intranasal insulin improves memory in healthy adults.", compounds);
+  expect(one.compound.name).toBe("Intranasal insulin");
+  expect(one.extraCompounds).toEqual([]);
+});
+
+test("a win on another outcome is not a win on the claimed one", () => {
+  const abstract = "Participants received the spray for eight weeks. Delayed recall of word lists did not improve "
+    + "compared with placebo. Mood significantly improved over the same period.";
+  const rec = { pmid: "1", title: "Trial", abstract, year: "2020", journal: "J", language: "eng",
+    pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans", "Healthy Volunteers"] };
+  const parsed = parseClaim("Semax improves memory in healthy adults.", compounds);
+  expect(describeStudy(rec, find("Semax"), parsed).direction).toBe("no effect");
+  expect(describeStudy(rec, find("Semax"), null).direction).toBe("mixed");
+});
+
+test("a result in the wrong direction is not support", () => {
+  const rec = { pmid: "2", title: "Trial", abstract: "Thirty adults were randomised. Delayed recall significantly decreased "
+    + "in the treated group. Memory worsened at eight weeks.", year: "2020", journal: "J", language: "eng",
+    pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans", "Healthy Volunteers"] };
+  const parsed = parseClaim("Semax improves memory in healthy adults.", compounds);
+  const study = { ...describeStudy(rec, find("Semax"), parsed), treatment: true, counted: true };
+  expect(study.direction).toBe("worse");
+  expect(decideVerdict(parsed, { animal: 0 }, [study]).verdict).toBe("contradicted");
+});
+
+test("a mixed trial alone does not support the claim", () => {
+  const parsed = parseClaim("Semax improves memory in healthy adults.", compounds);
+  const study = { pmid: "3", title: "Trial", design: "randomised trial", population: "healthy people",
+    direction: "mixed", rung: "learn", treatment: true, text: "memory recall learning" };
+  expect(decideVerdict(parsed, { animal: 4 }, [study]).verdict).toBe("human_uncontrolled");
+});
+
+test("a gene-association study is not a study of giving the compound", () => {
+  const klotho = find("Klotho");
+  expect(isTreatment("The longevity gene Klotho is differentially associated with cognition in subtypes of schizophrenia", klotho)).toBe(false);
+  expect(isTreatment("Klotho allele status is not associated with cognitive decline", klotho)).toBe(false);
+});
+
+test("a trial in a patient group is not a trial in healthy people", () => {
+  const rec = { pmid: "4", title: "Intranasal insulin for improving cognitive function in multiple sclerosis.",
+    abstract: "Randomised participants and healthy controls completed memory testing. Recall improved.",
+    year: "2025", journal: "J", language: "eng", pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans"] };
+  expect(describeStudy(rec, find("Intranasal insulin")).population).toBe("patients");
+});
+
+test("a verdict carried by a single trial says so", () => {
+  const parsed = parseClaim("Oxytocin improves learning in healthy adults.", compounds);
+  const study = { pmid: "36739422", title: "Oxytocin vs. placebo on intrusive memory consolidation",
+    design: "randomised trial", population: "healthy people", direction: "no effect", rung: "learn",
+    treatment: true, readOnClaimedOutcome: true, text: "memory recall learning" };
+  const notes = caveats(parsed, { all: 1, human: 1, humanAnyPopulation: 1, russian: 0, animal: 0 }, [study]);
+  expect(notes.some(n => n.includes("One trial carries this verdict: PMID 36739422"))).toBe(true);
+});
+
+test("generalised anxiety is not evidence of transfer", () => {
+  expect(rungOf("patients with generalized anxiety disorder improved", "study")).not.toBe("transfer");
+  expect(rungOf("the gain generalized to untrained tasks", "study")).toBe("transfer");
+});
+
+test("a trial that reports an improvement in the claimed outcome reads as positive", () => {
+  const claim = parseClaim("Tirzepatide lowers HbA1c in type 2 diabetes.", compounds, "Tirzepatide");
+  expect(claim.population).toBe("diabetes");
+  const abstract = "Patients were randomised to tirzepatide or placebo for 40 weeks. Groups did not differ at baseline. "
+    + "The addition of tirzepatide resulted in statistically significant improvements in glycemic control. "
+    + "Reductions in HbA1c were greater with tirzepatide than with placebo.";
+  const rec = { pmid: "5", title: "Effect of tirzepatide vs placebo in type 2 diabetes", abstract, year: "2022",
+    journal: "JAMA", language: "eng", pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans"] };
+  expect(describeStudy(rec, { name: "Tirzepatide", aliases: [] }, claim).direction).toBe("positive");
+});
