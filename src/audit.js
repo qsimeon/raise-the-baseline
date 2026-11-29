@@ -122,6 +122,12 @@ export function parsePubmedXml(xml) {
       pmid: one(/<PMID[^>]*>(\d+)<\/PMID>/),
       title: one(/<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/),
       abstract: all(/<AbstractText[^>]*>([\s\S]*?)<\/AbstractText>/g).join(" "),
+      // Structured abstracts label their parts. Keep the labels: the conclusion is the
+      // only part that states what the authors think the study showed.
+      sections: [...art.matchAll(/<AbstractText([^>]*)>([\s\S]*?)<\/AbstractText>/g)].map(m => ({
+        label: (m[1].match(/Label="([^"]*)"/) || ["", ""])[1],
+        text: strip(m[2]),
+      })),
       year: one(/<PubDate>[\s\S]*?<Year>(\d{4})<\/Year>/) || one(/<PubDate>[\s\S]*?<MedlineDate>(\d{4})/),
       journal: one(/<ISOAbbreviation>([\s\S]*?)<\/ISOAbbreviation>/),
       language: one(/<Language>(\w+)<\/Language>/),
@@ -131,33 +137,163 @@ export function parsePubmedXml(xml) {
   });
 }
 
-export function describeStudy(rec) {
+// Which labelled part of a structured abstract states the finding.
+const CONCLUSION_LABEL = /conclusion|interpretation|summary/i;
+
+// Sentences about things that are not the claimed gain. A trial that reports
+// "blood glucose did not differ" is reporting a control variable, not a null result,
+// so reading direction off the whole tail of the abstract gets it backwards.
+const CONTROL_TOPIC = /\b(blood glucose|plasma (insulin|glucose|concentration|level)|serum (level|concentration)|adverse events?|treatment-emergent|tolerability|safety profile|side effects?|baseline (characteristic|score|demographic)|demographics|body weight|heart rate|blood pressure|dropout|adherence|withdrew|discontinuation rate)\b/i;
+
+const POSTHOC = /\b(post[- ]?hoc|secondary analys\w*|exploratory analys\w*|subgroup analys\w*|re-?analys\w*)\b/i;
+
+// Words that mean the study gave the compound to someone, rather than measuring it.
+const INTERVENTION = /\b(administ\w*|treated with|treatment with|received|supplement\w*|infusion|injected|injection|dosed?|dosing|randomi[sz]ed to|assigned to|intranasal\w*|subcutaneous\w*|intravenous\w*|orally|per os)\b/i;
+
+// Did this study give the compound, or just measure it? Trials that measure a molecule
+// as a biomarker mention it constantly and test nothing about taking it, so counting
+// them as trials of the compound is how an auditor talks itself into "rct_supported".
+export function testsCompound(rec, names) {
+  if (!names || !names.length) return true;
+  const text = `${rec.title} ${rec.abstract || ""}`.toLowerCase();
+  for (const name of names) {
+    let i = text.indexOf(name);
+    while (i >= 0) {
+      if (INTERVENTION.test(text.slice(Math.max(0, i - 140), i + name.length + 140))) return true;
+      i = text.indexOf(name, i + 1);
+    }
+  }
+  return false;
+}
+
+export function compoundNames(compound) {
+  if (!compound) return [];
+  return [compound.name, ...(compound.aliases || [])]
+    .map(n => String(n).toLowerCase().trim()).filter(n => n.length > 2);
+}
+
+// The conclusion if the abstract is structured, otherwise the tail as before.
+export function conclusionText(rec) {
+  const labelled = (rec.sections || []).filter(s => CONCLUSION_LABEL.test(s.label || ""));
+  if (labelled.length) return labelled.map(s => s.text).join(" ").trim();
+  const ab = rec.abstract || "";
+  return ab.slice(Math.floor(ab.length * 0.55));
+}
+
+// Direction, sentence by sentence. Sentences that are about the claimed outcome
+// decide it; sentences about control variables are skipped.
+export function readDirection(text, outcome) {
+  const sentences = String(text).split(/(?<=[.!?])\s+/).filter(s => s.trim().length > 12);
+  let pos = 0, neg = 0, posOut = 0, negOut = 0;
+  for (const raw of sentences) {
+    const s = raw.toLowerCase();
+    const onOutcome = outcome ? outcome.test(s) : false;
+    if (CONTROL_TOPIC.test(s) && !onOutcome) continue;
+    const n = NEGATIVE.test(s);
+    const p = POSITIVE.test(s.replace(NEGATIVE, " "));
+    if (n) { neg++; if (onOutcome) negOut++; }
+    if (p) { pos++; if (onOutcome) posOut++; }
+  }
+  if (posOut || negOut) { pos = posOut; neg = negOut; }
+  if (neg && !pos) return "no effect";
+  if (pos && !neg) return "positive";
+  if (pos && neg) return "mixed";
+  return "unclear";
+}
+
+// How many people were in it. Used to weigh one trial against another.
+// The number randomised is what counts, so prefer it when the abstract says it:
+// trials also report how many they screened, which is much larger.
+export function sampleSize(text) {
+  const s = String(text);
+  const ok = ns => ns.filter(n => n >= 4 && n < 200000);
+  const nearby = i => s.slice(Math.max(0, i - 70), i + 95).toLowerCase();
+  const screening = i => /screen|eligib|assessed for|invited|approached/.test(nearby(i));
+
+  const assigned = [];
+  for (const m of s.matchAll(/\b(\d{2,6})\s+(?:\w+\s+){0,3}?(?:were\s+|was\s+)?(?:randomly assigned|randomi[sz]ed|enrolled|allocated)\b/gi))
+    assigned.push(Number(m[1]));
+  for (const m of s.matchAll(/\b(?:randomly assigned|randomi[sz]ed|enrolled|allocated)\s+(\d{2,6})\b/gi))
+    assigned.push(Number(m[1]));
+  const firm = ok(assigned);
+  if (firm.length) return Math.max(...firm);
+
+  const found = [];
+  for (const m of s.matchAll(/\bn\s*=\s*(\d{1,6})/gi)) if (!screening(m.index)) found.push(Number(m[1]));
+  for (const m of s.matchAll(/\b(\d{2,6})\s+(?:\w+\s+){0,2}(?:participants|patients|subjects|volunteers|adults|men|women|males|females|individuals|children)\b/gi))
+    if (!screening(m.index)) found.push(Number(m[1]));
+  const pool = ok(found);
+  return pool.length ? Math.max(...pool) : null;
+}
+
+export function describeStudy(rec, { outcome, names } = {}) {
   const text = `${rec.title} ${rec.abstract}`.toLowerCase();
-  const human = rec.mesh.includes("Humans");
+  const meshHuman = rec.mesh.includes("Humans");
+  const meshAnimal = rec.mesh.includes("Animals");
+  // MeSH indexing lags, so new and non-MEDLINE records carry none. Without a text
+  // fallback every freshly published human trial reads as an animal study and is dropped.
+  const looksAnimal = /\b(rats?|mice|mouse|rodents?|rabbits?|macaques?|monkeys?|zebrafish|canine|porcine|in vitro|cell culture|cell line)\b/.test(text);
+  const looksHuman = /\b(patients|participants|volunteers|subjects|men|women|children|adults)\b/.test(text);
+  const human = meshHuman || (!meshAnimal && !looksAnimal && looksHuman);
   const rct = rec.pubTypes.includes("Randomized Controlled Trial");
+  const meta = rec.pubTypes.includes("Meta-Analysis");
   const review = rec.pubTypes.some(p => /Review|Meta-Analysis/.test(p));
-  const design = rct ? "randomised trial" : review ? "review" : human ? "human study" : rec.mesh.includes("Animals") ? "animal study" : "other";
+  const design = rct ? "randomised trial" : review ? "review" : human ? "human study"
+    : (meshAnimal || looksAnimal) ? "animal study" : "other";
+  // "Healthy controls" in a patient study does not make it a study of healthy people.
+  const patientish = /\b(patients|disorder|disease|syndrome|impairment|dementia|stroke|schizophreni\w*|depress\w*|narcoleps\w*)\b/
+    .test(String(rec.title).toLowerCase());
   const population = !human ? "animals"
-    : rec.mesh.includes("Healthy Volunteers") || /\bhealthy\b/.test(text) ? "healthy people" : "patients";
-  const tail = rec.abstract.slice(Math.floor(rec.abstract.length * 0.55)).toLowerCase();
-  const neg = NEGATIVE.test(tail), pos = POSITIVE.test(tail.replace(NEGATIVE, ""));
-  const direction = neg && !pos ? "no effect" : pos && !neg ? "positive" : neg && pos ? "mixed" : "unclear";
+    : rec.mesh.includes("Healthy Volunteers") || (/\bhealthy\b/.test(text) && !patientish) ? "healthy people" : "patients";
+  const conclusion = conclusionText(rec);
   return { pmid: rec.pmid, year: rec.year, title: rec.title, journal: rec.journal, language: rec.language,
-    design, population, direction, rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0 };
+    design, population, direction: readDirection(conclusion, outcome), meta, postHoc: POSTHOC.test(text),
+    testsCompound: testsCompound(rec, names), n: sampleSize(rec.abstract), conclusion: conclusion.slice(0, 300),
+    rung: rungOf(text, "study"), hasAbstract: (rec.abstract || "").length > 0 };
+}
+
+// A trial's pull: bigger counts for more, a planned result counts for more than a
+// subgroup found afterwards, a meta-analysis counts for several trials.
+// log10 keeps it gentle: n=10 scores 1, n=100 scores 2, n=1000 scores 3.
+export function studyWeight(s) {
+  let w = Math.log10(Math.max(s.n || 20, 10));
+  if (s.postHoc) w *= 0.5;
+  if (s.meta) w *= 2;
+  return w;
 }
 
 // Pure decision: counts and read studies in, verdict and reasons out.
 export function decideVerdict(parsed, counts, studies) {
   if (parsed.vague) return { verdict: "not_a_factual_claim", reason: "The claim names no measurable outcome." };
   if (!parsed.compound) return { verdict: "no_evidence_found", reason: "No known compound named in the claim." };
-  const trials = studies.filter(s => s.design === "randomised trial" && s.population !== "animals"
+  const gave = s => s.testsCompound !== false;
+  const trials = studies.filter(s => s.design === "randomised trial" && s.population !== "animals" && gave(s)
     && (parsed.population !== "healthy" || s.population === "healthy people"));
-  const pos = trials.filter(s => s.direction === "positive" || s.direction === "mixed").length;
-  const neg = trials.filter(s => s.direction === "no effect").length;
+  const weigh = ss => ss.reduce((t, s) => t + studyWeight(s), 0);
+  const pos = trials.filter(s => s.direction === "positive");
+  const neg = trials.filter(s => s.direction === "no effect");
+  const mixed = trials.filter(s => s.direction === "mixed");
+  // Mixed pulls both ways, so it can never break a tie on its own.
+  const posW = weigh(pos) + 0.5 * weigh(mixed);
+  const negW = weigh(neg) + 0.5 * weigh(mixed);
+  const sizes = ss => ss.map(s => s.n).filter(Boolean).sort((a, b) => b - a).slice(0, 2).join(", ");
   if (counts.humanRct > 0 && trials.length > 0) {
-    if (pos > 0) return { verdict: "rct_supported", reason: `${pos} of ${trials.length} trials read report a benefit.` };
-    if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${trials.length} trials read found no effect.` };
-    return { verdict: "rct_supported", reason: "Trials exist but their abstracts do not state a direction. Read them." };
+    if (posW > negW) return { verdict: "rct_supported",
+      reason: `${pos.length} of ${trials.length} trials read report a benefit, and they outweigh the null ones (${posW.toFixed(1)} vs ${negW.toFixed(1)} by size).` };
+    if (negW > posW) return { verdict: "contradicted",
+      reason: `${neg.length} of ${trials.length} trials read found no effect and outweigh the positive ones (${negW.toFixed(1)} vs ${posW.toFixed(1)} by size${sizes(neg) ? `; largest n=${sizes(neg)}` : ""}).` };
+    return { verdict: "rct_supported",
+      reason: `${trials.length} matching trials read, but their conclusions state no clear direction. Read them before trusting this.` };
+  }
+  // Human records can all turn out to be studies that measured the compound rather than
+  // gave it. Reporting human evidence then would credit the claim with studies that
+  // never tested it, so fall through to whatever did test it.
+  const humanRead = studies.filter(s => s.population !== "animals");
+  if (humanRead.length > 0 && !humanRead.some(gave)) {
+    if (counts.animal > 0) return { verdict: "animal_only",
+      reason: `${counts.animal} animal records. Of ${humanRead.length} human records read, none gave the compound to anyone; they measure it.` };
+    return { verdict: "no_evidence_found",
+      reason: `Of ${humanRead.length} human records read, none gave the compound to anyone; they measure it. No study tests this claim.` };
   }
   if (counts.human > 0) return { verdict: "human_uncontrolled", reason: `${counts.human} human records, none a randomised trial that matches.` };
   if (counts.animal > 0) return { verdict: "animal_only", reason: `${counts.animal} animal records and no matching human record.` };
@@ -181,15 +317,33 @@ export function caveats(parsed, counts, studies) {
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-export function pubmedClient(fetchFn = fetch, gapMs = 360) {
+// PubMed allows 3 requests a second without a key and 10 with one, and answers 429
+// when you go over. A whole gold file is hundreds of requests, so one refusal must not
+// end the run: back off and try again. Set NCBI_API_KEY to go faster.
+export function pubmedClient(fetchFn = fetch, gapMs, { apiKey = process?.env?.NCBI_API_KEY, retries = 4 } = {}) {
+  const gap = gapMs ?? (apiKey ? 120 : 400);
   let last = 0;
   async function get(path, params) {
-    const wait = last + gapMs - Date.now();
-    if (wait > 0) await pause(wait);
-    last = Date.now();
-    const res = await fetchFn(`${EUTILS}${path}?${new URLSearchParams({ db: "pubmed", ...params })}`);
-    if (!res.ok) throw new Error(`PubMed ${res.status}`);
-    return res;
+    let backoff = 800;
+    for (let attempt = 0; ; attempt++) {
+      const wait = last + gap - Date.now();
+      if (wait > 0) await pause(wait);
+      last = Date.now();
+      const query = new URLSearchParams({ db: "pubmed", ...params, ...(apiKey ? { api_key: apiKey } : {}) });
+      let res;
+      try {
+        res = await fetchFn(`${EUTILS}${path}?${query}`);
+      } catch (err) {
+        if (attempt >= retries) throw err;
+        await pause(backoff); backoff *= 2; continue;
+      }
+      if (res.ok) return res;
+      // 429 is rate limiting and 5xx is NCBI having a moment; both are worth retrying.
+      if ((res.status === 429 || res.status >= 500) && attempt < retries) {
+        await pause(backoff); backoff *= 2; continue;
+      }
+      throw new Error(`PubMed ${res.status}`);
+    }
   }
   return {
     async search(term, retmax = 0) {
@@ -218,7 +372,10 @@ export async function auditClaim(text, { compounds, compoundName, client = pubme
     counts[k] = r.count; ids[k] = r.ids;
   }
   const toRead = [...new Set([...(ids.humanRct || []), ...(ids.human || [])])].slice(0, read * 2);
-  const studies = (await client.fetch(toRead)).map(describeStudy);
+  // Judge each abstract against the gain the claim is about, not against any sentence in it.
+  const outcome = parsed.rung ? RUNGS.find(r => r.id === parsed.rung).study : null;
+  const names = compoundNames(parsed.compound);
+  const studies = (await client.fetch(toRead)).map(rec => describeStudy(rec, { outcome, names }));
   const d = decideVerdict(parsed, counts, studies);
   return { claim: text, compound: parsed.compound.name, rung: parsed.rung, population: parsed.population,
     ...d, counts, studies, caveats: caveats(parsed, counts, studies), queries: q };
