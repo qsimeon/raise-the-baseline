@@ -4,10 +4,10 @@ Everything a teammate or an agent needs to work on this. Read this file first.
 
 ## The hack
 
-Sundai Hack 151, Sunday November 29, 2026, at the Harvard Innovation Labs, run with Autolab. Two tracks:
+Sundai Boston's Biohacking hack ("Peptides: Claims vs Evidence"), Sunday November 29, 2026, at MIT IHQ, run with AGI House SF. Event page: https://www.sundai.club/events/boston/sf-mit-hack-day-peptides-claims-vs-evidence. Two tracks:
 
-- **Track 1, blood tests.** Turn a 160-test blood panel into the clinical note a doctor would write, scored on a leaderboard built from a US NIH cohort (2007 to 2020). Autolab provides free GPUs.
-- **Track 2, peptides, which is ours.** Build something that checks a peptide claim against public data and says how good the evidence really is. Starter repository: `github.com/sergeicu/peptide-evidence-hack`. Four sub-tracks: an evidence graph for one compound, claim to original source, the safety record, and prediction checks on peptide sequences. We are doing claim to source, extended.
+- **Track 1, peptides, which is ours.** Build something that checks a peptide claim against public data and says how good the evidence really is. Starter repository: `github.com/sergeicu/peptide-evidence-hack`. Four sub-tracks: an evidence graph for one compound, claim to original source, the safety record, and prediction checks on peptide sequences. We are doing claim to source, extended.
+- **Track 2, blood tests.** Turn a 160-test blood panel into the clinical note a doctor would write, scored on a leaderboard built from a US NIH cohort (2007 to 2020). Autolab provides free GPUs.
 
 Why the organisers chose it: in San Francisco a community around the California Peptide Club experiments with peptides outside any regulator. Most of these compounds are imported as research chemicals, so purity, dose and the manufacturer's claims are all unverified. The approved GLP-1 drugs are the counter-example, peptides with real trials behind them.
 

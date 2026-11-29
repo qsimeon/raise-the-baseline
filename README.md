@@ -2,7 +2,7 @@
 
 **Can peptides make us learn faster?** A Sundai hack (Peptides: Claims vs Evidence, November 29, 2026) by Quilee Simeon and Houlin Yu.
 
-Today's hack is called RSI, for recursive self-improvement. For AI it is already happening; for people, one of the most popular attempts right now is peptides, bought online and chosen from videos. So we asked: do peptides sold for learning help healthy people learn faster? We took twelve public claims, checked each against the studies indexed in PubMed, and checked whether each molecule could even reach the brain. Six of the ten compounds are single peptides; Noopept and Dihexa are small molecules, Cerebrolysin is a peptide mixture and klotho is a protein, and the page marks each.
+AI is already improving itself, with each model helping to build the next. People want to improve too, and one of the most popular attempts right now is peptides, bought online and chosen from videos. So we asked: do peptides sold for learning help healthy people learn faster? We took twelve public claims, checked each against the studies indexed in PubMed, and checked whether each molecule could even reach the brain. Six of the ten compounds are single peptides; Noopept and Dihexa are small molecules, Cerebrolysin is a peptide mixture and klotho is a protein, and the page marks each.
 
 Two things make the answer sharper than "is there evidence".
 
