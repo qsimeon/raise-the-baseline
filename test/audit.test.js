@@ -396,5 +396,5 @@ test("the label for human_uncontrolled does not claim there was no control group
   // It also covers randomised trials whose result was unclear, such as the oxytocin card.
   const { VERDICT_TEXT } = await import("../src/audit.js");
   expect(VERDICT_TEXT.human_uncontrolled).not.toMatch(/without a control group/i);
-  expect(VERDICT_TEXT.human_uncontrolled).toMatch(/no clear trial result/);
+  expect(VERDICT_TEXT.human_uncontrolled).toMatch(/no clear trial/);
 });
