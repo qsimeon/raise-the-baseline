@@ -44,7 +44,7 @@ The guide's own checklist ("Do peptides work?", from the California Peptide Club
 - `src/cli.js`, one claim or a whole file. Writes verdicts in the official scorer's format plus full cards.
 - `site/index.html`, the demo page, in this order: the question; four facts on who is already taking these (wiki citations, registered trials, one author group, the October 2026 compounding policy); the six kinds of smarter; the drop, a column per claim from its promise down to what studies in people show; a six-step walk through any claim (claim, promise, search, read, which papers fit, what it shows), opened by clicking a column; the molecule table, with structure cards on hover; a live checker that calls PubMed from the browser; the score against the organisers' answers; the unpublished Oxford semaglutide trial and the learning-rate test; the guide's five questions.
 - `site/structure.html`, Houlin's page: for each molecule, whether the Protein Data Bank holds a solved structure of it bound to what it acts on, with 3D viewers that load the files from the archive. The data is `evidence/structures.json`; the molecule table's hover cards repeat the one-line answer.
-- `site/slides.html`, fifteen slides on the same data, with the drop, the walk and the live checker inside them. `site/raise-the-baseline-slides.pdf` is the printed copy. Demos allow no slides, so these are for reading afterwards.
+- `site/slides.html`, ten slides on the same data, with the drop and the walk inside them. `site/raise-the-baseline-slides.pdf` is the printed copy. Demos allow no slides, so these are for reading afterwards.
 - `evidence/compounds.csv`, fourteen brain and fatigue compounds with their PubMed queries.
 - `evidence/cognitive-claims.jsonl`, twelve claims as a vendor or forum would write them.
 - `scripts/baseline.js`, the same searches decided from record counts alone, so the page's comparison is a real ablation rather than a claim.
@@ -127,12 +127,10 @@ bun src/cli.js --gold <their-repo>/data/gold/claims.jsonl \
 python -m pephack.scoring.claims --submission out/official.jsonl --allow-unconfirmed
 ```
 
-## Card text for the vote
+## The card
 
-Approved text:
+The project card is https://www.sundai.club/projects/b9113c95-7ff3-4db1-80fc-a03565adddd0, in the Biohacking event's pitch queue. Title "Raise the Baseline" (the field holds 32 characters). One-line description (100 characters): "AI gets smarter every year. Can peptides help our minds keep up? We found where the evidence ends." The card links the code, the site and the slides, and its picture is `site/img/card.png`, the drop chart. Its full description lives on the card and repeats the results above.
 
-**Raise the Baseline: can peptides make us learn faster?**
+## Status
 
-AI gets smarter every year. We asked which peptides could help human minds keep up, checked every claim against the studies and against the biology, and found where the real evidence ends.
-
-The card's description field holds 100 characters, so it carries the short form: "AI gets smarter every year. Can peptides help our minds keep up? We found where the evidence ends." The title field holds 32: "Raise the Baseline".
+Closed on November 29, 2026, the day of the hack. Two calls are open with Quilee: whether Noopept moves from animal-only to "studies in people, no clear trial" on the 2009 patient study our search missed (PMID 19234797, noted on its card), and whether PR #3 merges, which moves the organisers' score from 9/12 to 8/12. Resume from the open threads above. Houlin's `structure-page` branch is an earlier copy of the structure page that is already in main.
