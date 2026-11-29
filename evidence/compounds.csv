@@ -5,7 +5,7 @@ Noopept,omberacetam;GVS-111,noopept OR omberacetam,Dipeptide-derived nootropic
 Dihexa,PNB-0408,dihexa,Angiotensin IV analog
 Cerebrolysin,,cerebrolysin,Pig-brain peptide mixture given by infusion
 Intranasal insulin,nasal insulin;insulin spray,"""intranasal insulin"" OR (insulin[tiab] AND intranasal[tiab])",Insulin sprayed into the nose to reach the brain
-Orexin-A,hypocretin-1;orexin,"""orexin-a"" OR hypocretin-1",The brain's wakefulness peptide
+Orexin-A,hypocretin-1;hypocretin 1,"""orexin-a"" OR hypocretin-1",The brain's wakefulness peptide
 Oveporexton,TAK-861,oveporexton OR TAK-861,Pill that switches on the orexin 2 receptor; approved for narcolepsy type 1
 Semaglutide,Ozempic;Wegovy;Rybelsus,semaglutide,GLP-1 peptide; tested in early Alzheimer's disease
 Klotho,alpha-klotho;α-klotho,klotho,Longevity protein; much larger than a peptide

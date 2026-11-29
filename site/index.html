@@ -1,0 +1,298 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raise the Baseline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --ink:#16181d; --mid:#5c6370; --faint:#8b93a1; --line:#dfe3ea; --bg:#fbfbfc; --card:#fff;
+  --accent:#1f5fd0; --accent-soft:#eaf0fc; --good:#1b7a4b; --bad:#b4342b; --warn:#9a6a10;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:1060px;margin:0 auto;padding:0 24px 96px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+h1{font-size:clamp(34px,6.4vw,68px);line-height:1.02;letter-spacing:-.025em;margin:0 0 20px;font-weight:680}
+h2{font-size:clamp(22px,3vw,32px);line-height:1.15;letter-spacing:-.015em;margin:0 0 10px;font-weight:650}
+h3{font-size:15px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin:0 0 18px;font-weight:600}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:clamp(17px,2vw,21px);color:var(--mid);max-width:60ch}
+a{color:var(--accent)}
+.hero{padding:clamp(56px,9vw,104px) 0 72px}
+.hero .by{color:var(--faint);font-size:14px;margin-top:28px}
+.ask{display:inline-block;margin-top:22px;padding:12px 18px;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:17px;max-width:62ch}
+figure{margin:28px 0 0}
+figcaption{font-size:13px;color:var(--faint);margin-top:10px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.gap-chart{max-width:760px}
+.ladder{display:grid;gap:6px;max-width:760px;margin:26px 0 0}
+.rung{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:baseline;padding:13px 16px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.rung.high{border-color:#bcd0f2;background:var(--accent-soft)}
+.rung b{font-size:17px}
+.rung span{color:var(--mid);font-size:15px}
+.rung-note{margin-top:14px;font-size:14px;color:var(--faint)}
+.map{margin-top:26px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:20px 22px 12px}
+.map table{border-collapse:collapse;width:100%;font-size:14px}
+.map th{font-weight:600;color:var(--faint);text-align:left;padding:0 8px 10px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;vertical-align:bottom}
+.map td{border-top:1px solid var(--line);padding:9px 8px;vertical-align:top}
+.map tr.empty td{color:var(--faint);font-style:italic}
+.map td.rung-label{font-weight:600;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:7px;margin:2px 6px 2px 0;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;color:inherit}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.chip .dot{width:9px;height:9px;border-radius:99px;flex:none}
+.supported .dot{background:var(--good)}.failed .dot{background:var(--bad)}.unproven .dot{background:#c9ced8;border:1px solid #aeb5c2}.uncheckable .dot{background:#fff;border:1px dashed var(--faint)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mid);margin-top:14px}
+.legend i{width:9px;height:9px;border-radius:99px;display:inline-block;margin-right:6px}
+.detail{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:18px 20px;font-size:15px}
+.detail h4{margin:0 0 4px;font-size:18px;font-weight:650}
+.detail .verdict{font-weight:650;margin:10px 0 2px}
+.detail ul{margin:10px 0 0;padding-left:20px;color:var(--mid)}
+.detail li{margin-bottom:5px}
+.detail .study{display:block;padding:7px 0;border-top:1px solid var(--line);font-size:14px;color:var(--mid)}
+.detail .study b{color:var(--ink);font-weight:600}
+.detail .q{font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint);margin-top:12px;word-break:break-word}
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:600;letter-spacing:.02em}
+.tag.supported{background:#e4f3ea;color:var(--good)}.tag.failed{background:#fbe9e7;color:var(--bad)}.tag.unproven{background:#eef0f4;color:var(--mid)}.tag.uncheckable{background:#fff;border:1px dashed var(--line);color:var(--faint)}
+form{margin:24px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:300px;padding:13px 15px;font:16px var(--sans);border:1px solid #c9ced8;border-radius:9px;background:#fff;color:var(--ink)}
+input[type=text]:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+button{padding:13px 20px;font:600 16px var(--sans);border:1px solid var(--accent);border-radius:9px;background:var(--accent);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+.examples{margin-top:12px;font-size:14px;color:var(--faint)}
+.examples button{all:unset;color:var(--accent);cursor:pointer;border-bottom:1px solid #c3d4f1;margin-right:14px;font-size:14px}
+.steps{margin-top:18px;font-size:14.5px;color:var(--mid);min-height:1.6em}
+.steps b{color:var(--ink);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:26px}
+.col{border-top:2px solid var(--accent);padding-top:14px}
+.col b{display:block;font-size:17px;margin-bottom:6px}
+.col span{color:var(--mid);font-size:15px}
+.col cite{display:block;font-style:normal;color:var(--faint);font-size:13px;margin-top:8px}
+table.plain{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:22px}
+table.plain th,table.plain td{border-bottom:1px solid var(--line);padding:10px 10px;text-align:left;vertical-align:top}
+table.plain th{color:var(--faint);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+table.plain td.c{text-align:center;font-weight:600}
+.y{color:var(--good)}.n{color:var(--bad)}.u{color:var(--faint)}.pp{color:var(--warn)}
+.score{display:flex;gap:40px;flex-wrap:wrap;margin:24px 0 6px}
+.score div b{display:block;font-size:40px;line-height:1.05;letter-spacing:-.02em}
+.score div span{color:var(--faint);font-size:13.5px}
+.disagree{margin-top:8px}
+.disagree li{margin-bottom:10px;color:var(--mid)}
+.disagree b{color:var(--ink)}
+.foot{color:var(--faint);font-size:13.5px;margin-top:40px}
+@media (max-width:640px){
+  .rung{grid-template-columns:1fr;gap:2px}
+  .map{padding:14px}
+  .map table,.map thead{display:none}
+  .map .mobile{display:block}
+}
+.mobile{display:none}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#edeff3;--mid:#a8b0bd;--faint:#7c8595;--line:#2b2f38;--bg:#101215;--card:#171a1f;--accent:#6fa0f5;--accent-soft:#1a2334;--good:#4cc183;--bad:#f0837a;--warn:#d9a94a}
+  .chip{background:var(--card)}.rung{background:var(--card)}
+  .tag.supported{background:#16301f}.tag.failed{background:#331a18}.tag.unproven{background:#22262e}
+  input[type=text]{background:var(--card);border-color:#394050}
+  button{color:#0d1013}button.ghost{background:var(--card)}
+  .unproven .dot{background:#4a5260;border-color:#5b6373}
+}
+</style>
+
+<main>
+<section class="hero">
+  <h1>Raise the Baseline</h1>
+  <p class="lede">Machines get smarter every year. The brain steering them is the one humans have had for tens of thousands of years. Neuralink works on bandwidth, the width of the connection between a brain and a machine. We work on the other end of it: how fast a person learns, how long they stay sharp, how much they keep.</p>
+  <p class="ask">A lot of people are already betting on peptides to do exactly this, mostly on themselves. So we checked: has any of these molecules ever made a healthy person learn faster?</p>
+  <figure class="gap-chart">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Machine capability rises steeply while human capability stays flat. The space between them is the steering gap.">
+      <defs><clipPath id="clipAbove"><rect x="0" y="0" width="800" height="214"/></clipPath></defs>
+      <path d="M60,262 C380,258 600,224 780,32 L780,214 L60,214 Z" fill="var(--accent-soft)" clip-path="url(#clipAbove)"/>
+      <line x1="60" y1="270" x2="780" y2="270" stroke="var(--line)" stroke-width="2"/>
+      <line x1="60" y1="20" x2="60" y2="270" stroke="var(--line)" stroke-width="2"/>
+      <line x1="60" y1="214" x2="780" y2="214" stroke="currentColor" stroke-width="4"/>
+      <path d="M60,262 C380,258 600,224 780,32" fill="none" stroke="var(--accent)" stroke-width="5"/>
+      <text x="70" y="201" font-size="19" font-weight="600" fill="currentColor">Human capability</text>
+      <text x="548" y="72" font-size="19" font-weight="600" fill="var(--accent)">Machine capability</text>
+      <text x="772" y="197" font-size="16" text-anchor="end" fill="var(--mid)">the steering gap</text>
+      <text x="780" y="293" font-size="13" text-anchor="end" fill="var(--faint)">time</text>
+    </svg>
+    <figcaption>Illustrative. The shape of the argument, not measured data.</figcaption>
+  </figure>
+  <p class="by">A Sundai hack project. Quilee Simeon and Houlin Yu, November 29, 2026.</p>
+</section>
+
+<section>
+  <h3>The question nobody asks precisely</h3>
+  <h2>Five different things get called “smarter”</h2>
+  <p>Vendors, forums and most papers slide between them. The top three are what a higher baseline would actually mean. Almost everything sold for your brain is measured on the bottom two, or on nothing at all.</p>
+  <div class="ladder" id="ladder"></div>
+  <p class="rung-note">We score every claim on which of these five it asserts, and which one its studies actually measured.</p>
+</section>
+
+<section>
+  <h3>What the evidence says</h3>
+  <h2>Twelve claims about brain peptides, each placed where its own studies land</h2>
+  <p>Each claim was audited against PubMed: find the studies, keep the ones that gave this compound to people and measured this kind of gain, read whether the result was positive or null. Click any claim to see what it rests on.</p>
+  <p>Read the columns as a question: how far right does a claim get? One claim asserted a gain that lasts after you stop taking it, and its evidence is in animals. Nothing in the two rows above has been measured in a person at all.</p>
+  <div class="map" id="map"></div>
+  <div class="legend">
+    <span><i style="background:var(--good)"></i>supported in people</span>
+    <span><i style="background:var(--bad)"></i>tested in people and failed</span>
+    <span><i style="background:#c9ced8"></i>not established in people</span>
+    <span><i style="background:transparent;border:1px dashed var(--faint)"></i>too vague to check</span>
+  </div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section>
+  <h3>Try it</h3>
+  <h2>Audit a claim now</h2>
+  <p>Paste what a vendor or a forum actually says. This runs live against PubMed in your browser, so it takes a few seconds and shows every search it ran.</p>
+  <form id="auditForm">
+    <input type="text" id="claimInput" autocomplete="off" aria-label="A claim about a peptide"
+      value="Semax sharpens focus and speeds up learning in healthy adults">
+    <button type="submit" id="runBtn">Audit</button>
+    <button type="button" class="ghost" id="clearBtn">Clear</button>
+  </form>
+  <p class="examples" id="examples"></p>
+  <p class="steps" id="steps"></p>
+  <div class="detail" id="liveDetail" hidden></div>
+</section>
+
+<section>
+  <h3>Three results worth saying out loud</h3>
+  <h2>What this pass found</h2>
+  <div class="cols">
+    <div class="col"><b>One claim held up in healthy people</b><span>Intranasal insulin: 38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay against 2.9 on placebo. Mood improved too, so which one did the work is still open.</span><cite>Psychoneuroendocrinology, 2004</cite></div>
+    <div class="col"><b>The famous brain peptides are animal results</b><span>Semax, Selank, Noopept and Dihexa are sold for focus and learning. Across those four claims, no randomised trial in people measured the gain being claimed.</span><cite>Audited today, see the table above</cite></div>
+    <div class="col"><b>Nothing reached the top of the ladder</b><span>Not one claim had evidence in people that a gain survives after you stop, or carries to problems you have never seen. That is the whole point of a higher baseline, and it is unmeasured.</span><cite>12 of 12 claims</cite></div>
+  </div>
+</section>
+
+<section>
+  <h3>The other half of the question</h3>
+  <h2>Could the molecule even get there?</h2>
+  <p>Evidence is not the only way a claim fails. Before any study counts, a peptide has to survive the body, reach the brain, and bind what the claim says it binds. Houlin scores each compound on five steps from its sequence and biochemistry. A claim is only as strong as its weakest step.</p>
+  <div id="plaus"></div>
+</section>
+
+<section>
+  <h3>Does the auditor work?</h3>
+  <h2>Scored against the hack's own twelve labelled claims</h2>
+  <p>The organisers ship twelve claims with expected answers and a scorer. Their own baseline counts papers without reading any. Ours reads abstracts and keeps only the studies that match the claim.</p>
+  <div class="score" id="score"></div>
+  <p>The three disagreements are not all losses. The gold labels ship unconfirmed, and checking them is part of the task.</p>
+  <ul class="disagree" id="disagree"></ul>
+</section>
+
+<section>
+  <h3>Where this goes</h3>
+  <h2>If we want to steer what we are building, we have to raise the people doing the steering</h2>
+  <p>Next we build the missing measurement: how fast someone masters something genuinely new, what they still have a week later, and whether it carries to problems they have never seen. Any intervention can be scored on it, a peptide, a tutor, a new way to study. Today's result is that nobody has that number yet, including the people selling the molecules.</p>
+  <p class="foot" id="foot"></p>
+</section>
+</main>
+
+<script type="module">
+import { auditClaim, compoundsFromCsv } from "../src/audit.js";
+
+const data = await (await fetch("data.json")).json();
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const HIGH = new Set(["learn", "keep", "transfer"]);
+
+el("ladder").innerHTML = [...data.rungs].reverse().map(r =>
+  `<div class="rung${HIGH.has(r.id) ? " high" : ""}"><b>${esc(r.label)}</b><span>${esc(r.text)}</span></div>`).join("");
+
+// Evidence map: rungs down the side, strength of evidence across the top.
+const tierIds = data.tiers.map(t => t.id);
+const cell = (rungId, tierId) => data.claims.filter(c => (c.rung ?? "none") === rungId && c.tier === tierId);
+const chip = c => `<button class="chip ${c.standing}" data-claim="${c.id}" aria-pressed="false"><span class="dot"></span>${esc(c.compound)}</button>`;
+const rowsTop = [...data.rungs].reverse();
+el("map").innerHTML = `<table><thead><tr><th>Claimed gain</th>${data.tiers.map(t => `<th>${esc(t.label)}</th>`).join("")}</tr></thead><tbody>` +
+  rowsTop.map(r => {
+    const cells = tierIds.map(t => cell(r.id, t));
+    const empty = cells.every(c => !c.length);
+    return `<tr class="${empty ? "empty" : ""}"><td class="rung-label">${esc(r.label)}</td>` +
+      cells.map((cs, i) => `<td>${cs.length ? cs.map(chip).join("") : (empty && i === 2 ? "no claim asserted this" : "")}</td>`).join("") + "</tr>";
+  }).join("") +
+  (cell("none", "none").length ? `<tr><td class="rung-label">No gain named</td><td></td><td></td><td></td><td></td><td>${cell("none", "none").map(chip).join("")}</td></tr>` : "") +
+  `</tbody></table>
+  <div class="mobile">${data.claims.map(chip).join("")}</div>`;
+
+function cardHtml(c, { live = false } = {}) {
+  const studies = c.studies.length ? c.studies.map(s =>
+    `<span class="study"><b>${esc(s.title)}</b><br>PMID ${esc(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)}</span>`).join("") : "";
+  const caveats = c.caveats?.length ? `<ul>${c.caveats.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const counts = c.counts && c.counts.all !== undefined
+    ? `<p style="color:var(--mid);margin:10px 0 0">${c.counts.all} records mention this compound and this outcome: ${c.counts.human} in people, ${c.counts.humanRct} randomised trials, ${c.counts.animal} animal only.</p>` : "";
+  return `<h4>${esc(c.claim)}</h4>
+    <p style="color:var(--faint);margin:0">${esc(c.compound ?? "no compound recognised")}${c.rung ? ` &middot; claims <b style="color:var(--ink)">${esc(data.rungs.find(r => r.id === c.rung)?.label ?? c.rung)}</b>` : ""}${c.population && c.population !== "any" ? ` &middot; in ${esc(c.population)}` : ""}</p>
+    <p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
+    <p style="margin:6px 0 0">${esc(c.reason)}</p>
+    ${counts}${caveats}${studies}
+    ${live && c.query ? `<p class="q">${esc(c.query)}</p>` : ""}`;
+}
+
+const byId = Object.fromEntries(data.claims.map(c => [c.id, c]));
+function select(id) {
+  document.querySelectorAll("#map .chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.claim === id)));
+  el("detail").innerHTML = cardHtml(byId[id]);
+}
+el("map").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) select(b.dataset.claim); });
+select(data.claims.find(c => c.standing === "supported")?.id ?? data.claims[0].id);
+
+// Biology table
+const p = data.plausibility;
+const mark = v => ({ yes: '<span class="y">yes</span>', no: '<span class="n">no</span>', partly: '<span class="pp">partly</span>' }[v] ?? '<span class="u">unknown</span>');
+el("plaus").innerHTML = `<table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}<th>Note</th></tr></thead><tbody>` +
+  p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id])}</td>`).join("")}<td style="color:var(--mid)">${esc(r.note)}</td></tr>`).join("") +
+  `</tbody></table><p class="foot">${p.steps.map(s => `<b>${esc(s.label)}</b> ${esc(s.ask)}`).join(" &nbsp; ")}</p>`;
+
+// Scoreboard
+const g = data.gold;
+el("score").innerHTML = `
+  <div><b>${g.agree}/${g.total}</b><span>agree with the gold labels</span></div>
+  <div><b>${g.macroF1.toFixed(2)}</b><span>macro F1, against ${g.baselineMacroF1.toFixed(2)} for counting papers</span></div>
+  <div><b>${Math.round(g.controlAccuracy * 100)}%</b><span>on the approved-drug controls</span></div>`;
+el("disagree").innerHTML = g.items.filter(i => !i.agree).map(i =>
+  `<li><b>${esc(i.compound)}</b>: they expect <i>${esc(i.gold)}</i>, we answer <i>${esc(i.ours)}</i>. ${esc(i.note)}${i.studies[0] ? ` Our strongest citation: PMID ${esc(i.studies[0].pmid)}, ${esc(i.studies[0].title)}` : ""}</li>`).join("");
+
+el("foot").textContent = `Evidence audited ${new Date(data.generatedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })} against PubMed. Every verdict above is reproducible from this repository.`;
+
+// Live auditor
+const compounds = compoundsFromCsv(await (await fetch("../evidence/compounds.csv")).text());
+const examples = [
+  "Semax sharpens focus and speeds up learning in healthy adults",
+  "Dihexa gives lasting long-term memory gains after you stop taking it",
+  "BPC-157 supports gut health and overall recovery",
+  "Cerebrolysin improves cognition",
+];
+el("examples").innerHTML = "Try: " + examples.map(x => `<button type="button" data-ex="${esc(x)}">${esc(x)}</button>`).join("");
+el("examples").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  el("claimInput").value = b.dataset.ex; el("auditForm").requestSubmit();
+});
+el("clearBtn").onclick = () => { el("claimInput").value = ""; el("liveDetail").hidden = true; el("steps").textContent = ""; el("claimInput").focus(); };
+
+let running = false;
+el("auditForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = el("claimInput").value.trim();
+  if (!text || running) return;
+  running = true; el("runBtn").disabled = true;
+  const say = html => { el("steps").innerHTML = html; };
+  say("<b>Searching PubMed.</b> Counting records in people, in animals, and randomised trials.");
+  try {
+    const card = await auditClaim(text, { compounds });
+    say(`<b>Read ${card.studies.length} abstracts.</b> Kept the ${card.studies.filter(s => s.treatment).length} that gave this compound to people or animals and measured a relevant outcome.`);
+    el("liveDetail").innerHTML = cardHtml({ ...card, standing: { rct_supported: "supported", contradicted: "failed", not_a_factual_claim: "uncheckable" }[card.verdict] ?? "unproven",
+      verdictText: card.verdictText ?? null, query: card.queries?.human }, { live: true });
+    el("liveDetail").hidden = false;
+  } catch (err) {
+    say(`PubMed did not answer: ${esc(err.message)}. Try again in a moment.`);
+  } finally { running = false; el("runBtn").disabled = false; }
+});
+</script>
