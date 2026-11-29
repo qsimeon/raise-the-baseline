@@ -330,7 +330,7 @@ export function decideVerdict(parsed, counts, studies) {
   const pos = trials.filter(s => s.direction === "positive").length;
   const neg = trials.filter(s => s.direction === "no effect" || s.direction === "worse").length;
   const mixed = trials.filter(s => s.direction === "mixed").length;
-  const also = mixed ? ` ${mixed} report a benefit on another outcome and no effect on this one.` : "";
+  const also = mixed ? ` ${mixed} ${mixed === 1 ? "reports" : "report"} a benefit on another outcome and no effect on this one.` : "";
   if (pos > neg) return { verdict: "rct_supported", reason: `${pos} of ${plural(trials.length, "matching trial", "matching trials")} ${pos === 1 ? "reports" : "report"} a benefit on the claimed outcome, ${neg} found none.${also}` };
   if (neg > 0 && pos === neg) return { verdict: "contradicted", mixed: true, reason: `Trials disagree: ${neg} found no effect and ${pos} report a benefit, so the claim is not established.${also}` };
   if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${plural(trials.length, "matching trial", "matching trials")} found no effect on the claimed outcome, ${pos} report a benefit.${also}` };

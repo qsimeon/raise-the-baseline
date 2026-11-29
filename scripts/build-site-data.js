@@ -39,6 +39,17 @@ const compare = gold.map(g => ({
   goldReason: g.verdict_rationale, studies: officialCards[g.id].studies,
 }));
 
+// The fifth biology step, Person, is not a judgement: it is the audit's own
+// verdict on that compound's claim, so the two halves of the page cannot disagree.
+const PERSON = { rct_supported: "yes", contradicted: "failed", human_uncontrolled: "partly", animal_only: "no" };
+function withAuditedPerson(plaus, claims) {
+  const rows = plaus.rows.map(row => {
+    const claim = claims.find(c => c.compound === row.compound && c.verdict !== "not_a_factual_claim");
+    return claim ? { ...row, person: PERSON[claim.verdict] ?? "unknown", personFrom: claim.id } : { ...row, person: "unknown" };
+  });
+  return { ...plaus, rows };
+}
+
 // Every number below comes from the organisers' own scorer, run twice: once on
 // the auditor's answers, once on the same searches decided from counts alone.
 const scoreOurs = await read("out/score-ours.json");
@@ -73,7 +84,7 @@ const data = {
     controls,
     items: compare,
   },
-  plausibility: await read("evidence/plausibility.json"),
+  plausibility: withAuditedPerson(await read("evidence/plausibility.json"), cognitive),
 };
 await Bun.write(root + "site/data.json", JSON.stringify(data, null, 1));
 console.log(`site/data.json: ${data.claims.length} claims, gold ${data.gold.agree}/${data.gold.total}`);
