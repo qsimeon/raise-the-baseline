@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { parsePubmedXml, describeStudy, parseClaim, buildQueries, decideVerdict, caveats,
   auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier,
-  readDirection, mentionsOutcome, whyNotCounted } from "../src/audit.js";
+  readDirection, mentionsOutcome, whyNotCounted, matchesName, findCompound, findCompounds } from "../src/audit.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const compounds = compoundsFromCsv(await Bun.file(`${root}evidence/compounds.csv`).text());
@@ -390,4 +390,64 @@ test("learned fear does not count for a claim about everyday learning", () => {
   const fear = describeStudy(trialRec("40073548", "The complex role of oxytocin in fear acquisition and generalization.",
     "Fear learning matters. Healthy men received oxytocin or placebo. Oxytocin enhanced fear learning and generalization."), find("Oxytocin"), parsed);
   expect(whyNotCounted(parsed, fear)).toMatch(/learned fear/);
+});
+
+// --- How people actually spell these names --------------------------------
+// Literal substring matching found only the spelling we happened to list, so a
+// claim about "BPC 157" named no compound and nothing was searched at all.
+const spellings = [
+  ["BPC-157", "BPC-157"], ["BPC 157", "BPC-157"], ["BPC157", "BPC-157"],
+  ["bpc\u2011157", "BPC-157"],            // non-breaking hyphen, as pasted off a web page
+  ["Orexin-A", "Orexin-A"], ["Orexin A", "Orexin-A"], ["orexin a", "Orexin-A"],
+  ["hypocretin-1", "Orexin-A"], ["hypocretin 1", "Orexin-A"],
+  ["PF4", "PF4"], ["PF-4", "PF4"], ["PF 4", "PF4"], ["CXCL4", "PF4"], ["CXCL-4", "PF4"],
+  ["GVS-111", "Noopept"], ["GVS 111", "Noopept"],
+  ["TAK-861", "Oveporexton"], ["TAK 861", "Oveporexton"],
+  ["intranasal insulin", "Intranasal insulin"], ["intranasal-insulin", "Intranasal insulin"],
+  ["SEMAX", "Semax"],
+];
+
+for (const [written, expected] of spellings) {
+  test(`"${written}" names ${expected}`, () => {
+    expect(findCompound(`${written} improves memory in healthy adults`, compounds)?.name).toBe(expected);
+  });
+}
+
+test("a compound that is not on the list still matches nothing", () => {
+  expect(findCompound("TB-500 heals tendons", compounds)).toBeNull();
+  expect(findCompound("Creatine improves working memory", compounds)).toBeNull();
+});
+
+test("a longer number is not the same compound", () => {
+  expect(findCompound("bpc-1570 heals tendons", compounds)).toBeNull();
+});
+
+test("a name glued to a longer word is not a match", () => {
+  expect(findCompound("abpc-157 heals tendons", compounds)).toBeNull();
+  expect(matchesName("semaxolol improves memory", "semax")).toBe(false);
+});
+
+test("separators are interchangeable, not required", () => {
+  expect(matchesName("bpc 157", "bpc-157")).toBe(true);
+  expect(matchesName("bpc157", "bpc-157")).toBe(true);
+  expect(matchesName("bpc-157", "bpc157")).toBe(true);
+});
+
+test("a name under three characters is ignored", () => {
+  expect(matchesName("pf 4 and cognition", "pf")).toBe(false);
+});
+
+test("two compounds are still both found when both are named", () => {
+  const found = findCompounds("semax and selank improve memory", compounds).map(c => c.name);
+  expect(found).toContain("Semax");
+  expect(found).toContain("Selank");
+});
+
+test("the longer name wins when one contains the other", () => {
+  expect(findCompound("intranasal insulin improves memory", compounds).name).toBe("Intranasal insulin");
+});
+
+test("isTreatment reads whichever spelling the title used", () => {
+  expect(isTreatment("Effect of BPC 157 administration on tendon healing", find("BPC-157"))).toBe(true);
+  expect(isTreatment("Serum PF 4 levels are associated with cognition", find("PF4"))).toBe(false);
 });
