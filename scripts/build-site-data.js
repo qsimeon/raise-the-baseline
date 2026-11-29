@@ -40,7 +40,7 @@ const compare = gold.map(g => ({
   goldReason: g.verdict_rationale, studies: officialCards[g.id].studies,
 }));
 
-// The fifth biology step, Person, is not a judgement: it is the audit's own
+// The last biology step, Person, is not a judgement: it is the audit's own
 // verdict on that compound's claim, so the two halves of the page cannot disagree.
 // "not shown" is not "no": animal evidence only means nobody has shown it in people.
 const PERSON = { rct_supported: "yes", contradicted: "failed", human_uncontrolled: "unclear", animal_only: "not shown" };

@@ -1,172 +1,187 @@
 {
-  "owner": "Houlin Yu",
-  "question": "Could the molecule do what the claim says, before any study is counted?",
-  "steps": [
-    {
-      "id": "vial",
-      "label": "Vial",
-      "ask": "Is the molecule itself defined, and made to a known standard?"
-    },
-    {
-      "id": "body",
-      "label": "Body",
-      "ask": "Does it survive enzymes long enough to matter?"
-    },
-    {
-      "id": "brain",
-      "label": "Brain",
-      "ask": "Can it cross into the brain?"
-    },
-    {
-      "id": "target",
-      "label": "Target",
-      "ask": "Does it bind what the claim says it binds?"
-    },
-    {
-      "id": "person",
-      "label": "Person",
-      "ask": "Did the claimed gain hold up in people? Filled in from the audit."
-    }
-  ],
-  "scale": [
-    "yes",
-    "partly",
-    "no",
-    "unknown"
-  ],
-  "rows": [
-    {
-      "compound": "Intranasal insulin",
-      "vial": "yes",
-      "body": "partly",
-      "brain": "yes",
-      "target": "yes",
-      "note": "A licensed drug, so the manufacturing standard is known. The nose-to-brain route is the reason this one reaches the brain at all.",
-      "by": "public label and papers",
-      "sources": [
-        "15288712"
-      ]
-    },
-    {
-      "compound": "Semax",
-      "vial": "partly",
-      "body": "partly",
-      "brain": "yes",
-      "target": "partly",
-      "note": "Seven amino acids, a registered medicine in Russia. In rats a nasal dose reaches the brain within minutes and breaks down fast. It raises a brain growth factor (BDNF) through a receptor nobody has named.",
-      "by": "papers",
-      "sources": [
-        "16523722",
-        "16635254",
-        "9173745"
-      ]
-    },
-    {
-      "compound": "Selank",
-      "vial": "partly",
-      "body": "unknown",
-      "brain": "unknown",
-      "target": "partly",
-      "note": "Seven amino acids, studied as an anxiety medicine in Russia. We found no paper that measured it in the brain after a nasal dose. Its proposed actions are on anxiety pathways, not learning.",
-      "by": "papers",
-      "sources": [
-        "11550013",
-        "30255741",
-        "15835541"
-      ]
-    },
-    {
-      "compound": "Dihexa",
-      "vial": "partly",
-      "body": "partly",
-      "brain": "unknown",
-      "target": "unknown",
-      "note": "Built in a lab to resist enzymes and to work by mouth, in rodents. The paper on how it works was retracted in 2025, and the earlier rodent paper carries a notice of concern. We found no study in people.",
-      "by": "papers",
-      "sources": [
-        "23055539",
-        "34551989",
-        "25187433",
-        "40312093"
-      ]
-    },
-    {
-      "compound": "Klotho",
-      "vial": "partly",
-      "body": "yes",
-      "brain": "no",
-      "target": "partly",
-      "note": "A full protein, far larger than a peptide, made for research. One low dose improved memory in old monkeys. In mice it works from the blood without entering the brain, through the NMDA receptor.",
-      "by": "papers",
-      "sources": [
-        "37400721",
-        "28793260",
-        "24813892"
-      ]
-    },
-    {
-      "compound": "Orexin-A",
-      "vial": "partly",
-      "body": "yes",
-      "brain": "yes",
-      "target": "yes",
-      "note": "Its two receptors are known. In rats a nasal dose reaches the brain mostly intact. The monkey memory result also used a nasal spray.",
-      "by": "papers",
-      "sources": [
-        "19025760",
-        "12606634",
-        "30148983"
-      ]
-    },
-    {
-      "compound": "Cerebrolysin",
-      "vial": "partly",
-      "body": "unknown",
-      "brain": "unknown",
-      "target": "unknown",
-      "note": "A standardised injection made by breaking down pig-brain proteins, so it is many molecules, not one. We found no measurement of it in the brain and no single target.",
-      "by": "papers",
-      "sources": [
-        "19848437",
-        "11459078"
-      ]
-    },
-    {
-      "compound": "Noopept",
-      "vial": "partly",
-      "body": "yes",
-      "brain": "yes",
-      "target": "partly",
-      "note": "A small defined drug, sold as a medicine in Russia. In rats it is absorbed by mouth and crosses into the brain. One brain-slice study points to an acetylcholine receptor.",
-      "by": "papers",
-      "sources": [
-        "10977920",
-        "30378564",
-        "36195298"
-      ]
-    },
-    {
-      "compound": "Oxytocin",
-      "vial": "yes",
-      "body": "partly",
-      "brain": "partly",
-      "target": "yes",
-      "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
-      "by": "public label and papers",
-      "sources": []
-    },
-    {
-      "compound": "Semaglutide",
-      "vial": "yes",
-      "body": "yes",
-      "brain": "partly",
-      "target": "yes",
-      "note": "Positive control: a real approval with real trials.",
-      "by": "public label and papers",
-      "sources": [
-        "41865758"
-      ]
-    }
-  ],
-  "state": "Filled from public drug labels and published papers. Unknown means we found no paper that measured it."
+ "owner": "Houlin Yu",
+ "question": "Could the molecule do what the claim says, before any study is counted?",
+ "steps": [
+  {
+   "id": "defined",
+   "label": "Defined",
+   "ask": "Do we know exactly which molecule it is?"
+  },
+  {
+   "id": "standard",
+   "label": "Standard",
+   "ask": "Is what is in the vial made to a known standard?"
+  },
+  {
+   "id": "body",
+   "label": "Body",
+   "ask": "Does it survive enzymes long enough to matter?"
+  },
+  {
+   "id": "brain",
+   "label": "Brain",
+   "ask": "Can it cross into the brain?"
+  },
+  {
+   "id": "target",
+   "label": "Target",
+   "ask": "Does it bind what the claim says it binds?"
+  },
+  {
+   "id": "person",
+   "label": "Person",
+   "ask": "Did the claimed gain hold up in people? Filled in from the audit."
+  }
+ ],
+ "scale": [
+  "yes",
+  "partly",
+  "no",
+  "unknown"
+ ],
+ "rows": [
+  {
+   "compound": "Intranasal insulin",
+   "defined": "yes",
+   "standard": "yes",
+   "body": "partly",
+   "brain": "yes",
+   "target": "yes",
+   "note": "A licensed drug, so the manufacturing standard is known. The nose-to-brain route is the reason this one reaches the brain at all.",
+   "by": "public label and papers",
+   "sources": [
+    "15288712"
+   ]
+  },
+  {
+   "compound": "Semax",
+   "defined": "yes",
+   "standard": "partly",
+   "body": "partly",
+   "brain": "yes",
+   "target": "partly",
+   "note": "Seven amino acids, a registered medicine in Russia. In rats a nasal dose reaches the brain within minutes and breaks down fast. It raises a brain growth factor (BDNF) through a receptor nobody has named.",
+   "by": "papers",
+   "sources": [
+    "16523722",
+    "16635254",
+    "9173745"
+   ]
+  },
+  {
+   "compound": "Selank",
+   "defined": "yes",
+   "standard": "partly",
+   "body": "unknown",
+   "brain": "unknown",
+   "target": "partly",
+   "note": "Seven amino acids, studied as an anxiety medicine in Russia. We found no paper that measured it in the brain after a nasal dose. Its proposed actions are on anxiety pathways, not learning.",
+   "by": "papers",
+   "sources": [
+    "11550013",
+    "30255741",
+    "15835541"
+   ]
+  },
+  {
+   "compound": "Dihexa",
+   "defined": "yes",
+   "standard": "no",
+   "body": "partly",
+   "brain": "unknown",
+   "target": "unknown",
+   "note": "Built in a lab to resist enzymes and to work by mouth, in rodents. The paper on how it works was retracted in 2025, and the earlier rodent paper carries a notice of concern. We found no study in people.",
+   "by": "papers",
+   "sources": [
+    "23055539",
+    "34551989",
+    "25187433",
+    "40312093"
+   ]
+  },
+  {
+   "compound": "Klotho",
+   "defined": "partly",
+   "standard": "no",
+   "body": "yes",
+   "brain": "no",
+   "target": "partly",
+   "note": "A full protein, far larger than a peptide, made for research. One low dose improved memory in old monkeys. In mice it works from the blood without entering the brain, through the NMDA receptor.",
+   "by": "papers",
+   "sources": [
+    "37400721",
+    "28793260",
+    "24813892"
+   ]
+  },
+  {
+   "compound": "Orexin-A",
+   "defined": "yes",
+   "standard": "no",
+   "body": "yes",
+   "brain": "yes",
+   "target": "yes",
+   "note": "Its two receptors are known. In rats a nasal dose reaches the brain mostly intact. The monkey memory result also used a nasal spray.",
+   "by": "papers",
+   "sources": [
+    "19025760",
+    "12606634",
+    "30148983"
+   ]
+  },
+  {
+   "compound": "Cerebrolysin",
+   "defined": "no",
+   "standard": "yes",
+   "body": "unknown",
+   "brain": "unknown",
+   "target": "unknown",
+   "note": "A standardised injection made by breaking down pig-brain proteins, so it is many molecules, not one. We found no measurement of it in the brain and no single target.",
+   "by": "papers",
+   "sources": [
+    "19848437",
+    "11459078"
+   ]
+  },
+  {
+   "compound": "Noopept",
+   "defined": "yes",
+   "standard": "partly",
+   "body": "yes",
+   "brain": "yes",
+   "target": "partly",
+   "note": "A small defined drug, sold as a medicine in Russia. In rats it is absorbed by mouth and crosses into the brain. One brain-slice study points to an acetylcholine receptor.",
+   "by": "papers",
+   "sources": [
+    "10977920",
+    "30378564",
+    "36195298"
+   ]
+  },
+  {
+   "compound": "Oxytocin",
+   "defined": "yes",
+   "standard": "yes",
+   "body": "partly",
+   "brain": "partly",
+   "target": "yes",
+   "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
+   "by": "public label and papers",
+   "sources": []
+  },
+  {
+   "compound": "Semaglutide",
+   "defined": "yes",
+   "standard": "yes",
+   "body": "yes",
+   "brain": "partly",
+   "target": "yes",
+   "note": "Positive control: a real approval with real trials.",
+   "by": "public label and papers",
+   "sources": [
+    "41865758"
+   ]
+  }
+ ],
+ "state": "Filled from public drug labels and published papers. Unknown means we found no paper that measured it."
 }
