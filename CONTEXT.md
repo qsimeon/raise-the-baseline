@@ -17,7 +17,7 @@ A larger peptide hack may follow in January or February.
 
 ## Our angle
 
-The organisers ask whether a peptide claim has evidence. We ask a sharper version, because "does it work" hides five different questions.
+The organisers ask whether a peptide claim has evidence. We ask a sharper version, because "does it work" hides six different questions.
 
 AI capability keeps climbing and human capability does not. If people are going to steer, understand and live alongside systems that are getting much more capable, the human baseline has to come up. Neuralink's bet is bandwidth, a wider connection between brain and machine. Ours is the baseline itself: how fast a person learns something genuinely new, how much they keep, whether it transfers. People are already betting on peptides for this, mostly on themselves, so the first honest move is to check what the evidence actually supports.
 
@@ -28,13 +28,13 @@ That gives the project its spine, the **ladder**:
 | Signal | a scan or blood marker changes |
 | Alert | feel awake and sharp |
 | Perform | score higher on a task you already know |
-| Learn | master something new, faster |
+| Learn | take in new material faster, and recall it later |
 | Keep | still have it weeks later, off the drug |
 | Transfer | solve problems you have never seen |
 
-The top three are what a higher baseline would mean. Nearly everything sold for your brain is measured on the bottom two, or on nothing. Our auditor scores which rung a claim asserts and which rung its studies actually measured, and refuses to let a lower rung support a higher claim.
+The top three are what a higher baseline would mean. Nearly everything sold for your brain is measured on the bottom two, or on nothing. Our auditor scores which rung a claim asserts and which rung its studies actually measured, and refuses to let a lower rung support a higher claim. Delayed recall of a word list is the usual stand-in for Learn and the page says so: it is a stand-in, not mastery of a new skill.
 
-The second half is Houlin's: a claim can also fail on biochemistry before any study matters. Five steps, in `evidence/plausibility.json`: is the vial pure at the stated dose, does the molecule survive the body, can it reach the brain, does it bind what the claim says, has it ever worked in a person.
+The second half is Houlin's: a claim can also fail on biochemistry before any study matters. Five steps, in `evidence/plausibility.json`: is the molecule defined and made to a known standard, does the molecule survive the body, can it reach the brain, does it bind what the claim says, has it ever worked in a person.
 
 ## What we built
 
@@ -43,7 +43,8 @@ The second half is Houlin's: a claim can also fail on biochemistry before any st
 - `site/index.html`, the demo page: the argument, the evidence map built from real runs, a live auditor that calls PubMed from the browser, the biology table, and the scoreboard.
 - `evidence/compounds.csv`, fourteen brain and fatigue compounds with their PubMed queries.
 - `evidence/cognitive-claims.jsonl`, twelve claims as a vendor or forum would write them.
-- `test/`, 28 tests over a saved PubMed response, so they run offline.
+- `scripts/baseline.js`, the same searches decided from record counts alone, so the page's comparison is a real ablation rather than a claim.
+- `test/`, 38 tests over a saved PubMed response, so they run offline.
 
 Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontrolled`, `animal_only`, `contradicted`, `no_evidence_found`, `not_a_factual_claim`.
 
@@ -57,18 +58,26 @@ On the organisers' own twelve labelled claims, our auditor agrees with 9, macro 
 
 Each of these was a wrong answer first, then a test:
 
-1. A compound that a paper only **measured** (serum klotho predicts memory) or **blocked** (orexin receptor antagonists) is not that compound being given as a treatment.
+1. A compound that a paper only **measured** (serum klotho predicts memory), **blocked** (orexin receptor antagonists) or **genotyped** (the longevity gene klotho is associated with cognition) is not that compound being given as a treatment.
 2. **Reviews** talk about people without studying any, so they are excluded from human counts.
 3. **Human cells in a dish** are not evidence in people. A record tagged both Humans and Animals, or tagged cultured cells, counts as preclinical.
 4. A study measuring a **lower rung** than the claim asserts cannot support it. A follow-up visit during treatment is not evidence that a gain lasted after stopping.
 5. One positive trial does not outvote two null ones, and an even split is reported as disagreement rather than support.
+
+A second review, by a reviewer from another model family, found five more. Each is now a test:
+
+6. A **denial** ("intranasal insulin does not improve memory") and a claim naming **two compounds** are refused rather than answered, because these verdicts say what evidence supports, not what it rules out, and because two compounds have two answers.
+7. A win on **another outcome** is not a win on the claimed one. Direction is read from the sentences that name the claimed outcome, so "memory did not improve, mood improved" is a null.
+8. A result in the **other direction** is not support. A reduction only counts as good news when the claim is about something you want less of, like fatigue or a disease progressing.
+9. A **mixed** trial no longer counts as support. A trial has to report a benefit on the claimed outcome.
+10. A trial "in multiple sclerosis" is a trial **in patients**, however often its abstract says "healthy controls". And a card now marks which studies the verdict counted and which were only read.
 
 When a claim's own words find nothing in people, the search widens to the compound alone and the page says so. A widened search cannot sneak in a study of another outcome, because a study still has to mention what the claim is about.
 
 ## Division of labour
 
 - **Quilee**: the argument and the pitch, the ladder, verifying every evidence row that reaches the page, choosing the live claims for the demo.
-- **Houlin**: the five biology steps for each compound in `evidence/plausibility.json`, and the judgement about what is biochemically plausible. Fields marked `unknown` with `"by": "Houlin"` are waiting for him. Two rows marked `seed, confirm` are first guesses from public facts and need his check.
+- **Houlin**: the five biology steps for each compound in `evidence/plausibility.json`, and the judgement about what is biochemically plausible. Every cell reading `unknown`, and every row marked `to confirm with Houlin`, is waiting for him. The rows marked `public label and papers` are from drug labels and the papers cited on the page, and the page says the table is provisional.
 - Agent work: the code, the page, the tests, the first pass of evidence rows.
 
 ## Open threads
@@ -82,7 +91,7 @@ When a claim's own words find nothing in people, the search widens to the compou
 ## Reproducing the runs
 
 ```bash
-bun test                                                   # 28 tests, offline
+bun test                                                   # 38 tests, offline
 bun src/cli.js "Semax sharpens focus in healthy adults"    # one claim
 bun src/cli.js --gold evidence/cognitive-claims.jsonl --out out/cognitive.jsonl
 bun scripts/build-site-data.js                             # rebuild the page's data
