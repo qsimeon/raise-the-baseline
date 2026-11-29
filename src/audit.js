@@ -102,6 +102,35 @@ const WANT_LESS = /\b(reduc\w*|lower\w*|slows?|slowing|prevents?|protects?|less|
 // A memory that keeps coming back after a trauma is a symptom, not learning.
 const SYMPTOM_MEMORY = /\b(intrusive|intrusion|traumatic|trauma|fear|drug|craving|false) memor(y|ies)\b|\bfear extinction\b/g;
 
+// People write these names every way there is: BPC-157, BPC 157, BPC157, and with a
+// non-breaking hyphen when it was pasted off a web page. Matching the literal string
+// found only the spelling we happened to list, so a claim about "BPC 157" was read as
+// naming no compound at all and nothing was searched. Build one pattern per name that
+// treats any run of separators, or none, as the same thing.
+const SEP_CLASS = "[\\s\\-\\u2010-\\u2015\\u2212_/.]*";
+const SEP_SPLIT = /[\s\-‐-―−_/.]+/;
+
+function namePattern(name) {
+  const parts = name.toLowerCase().trim().split(SEP_SPLIT).filter(Boolean)
+    // A letter-to-digit join counts as a separator too, so "bpc157" matches "bpc 157".
+    // Split before escaping, or the escape sequences inside SEP_CLASS get mangled.
+    .flatMap(p => p.split(/(?<=[a-z])(?=\d)|(?<=\d)(?=[a-z])/))
+    .filter(Boolean)
+    .map(p => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!parts.length) return null;
+  return new RegExp(`(?<![a-z0-9])${parts.join(SEP_CLASS)}(?![a-z0-9])`);
+}
+
+// Built once per name rather than once per claim.
+const patternCache = new Map();
+export function matchesName(text, name) {
+  const n = String(name || "").toLowerCase().trim();
+  if (n.length < 3) return false;
+  if (!patternCache.has(n)) patternCache.set(n, namePattern(n));
+  const re = patternCache.get(n);
+  return re ? re.test(text) : false;
+}
+
 // Every compound the claim names. A shorter name swallowed by a longer one
 // ("insulin" inside "intranasal insulin") is one compound, not two.
 export function findCompounds(text, compounds) {
@@ -111,7 +140,7 @@ export function findCompounds(text, compounds) {
     let best = "";
     for (const name of [c.name, ...(c.aliases || [])]) {
       const n = name.toLowerCase().trim();
-      if (n.length > 2 && t.includes(n) && n.length > best.length) best = n;
+      if (n.length > 2 && matchesName(t, n) && n.length > best.length) best = n;
     }
     if (best) hits.push({ compound: c, hit: best });
   }
@@ -222,16 +251,19 @@ export function givenAgainstPlacebo(abstract, compound) {
 const ANIMAL_TITLE = /\b(mice|mouse|murine|rats?|rodents?|monkeys?|non-?human primates?|macaques?|zebrafish|in vitro|cell lines?)\b/;
 
 const namesCompound = (title, compound) => !!compound && [compound.name, ...(compound.aliases || [])]
-  .map(n => n.toLowerCase()).some(n => n.length > 2 && title.toLowerCase().includes(n));
+  .some(n => matchesName(title.toLowerCase(), n));
 
 // Was the compound the treatment, or only something measured or blocked?
 export function isTreatment(title, compound) {
   if (!compound) return false;
   const t = title.toLowerCase();
-  const hit = [compound.name, ...(compound.aliases || [])].map(n => n.toLowerCase()).filter(n => n.length > 2)
-    .sort((a, b) => b.length - a.length).find(n => t.includes(n));
+  // Titles spell the name their own way too, so find it the same flexible way and
+  // then look around whichever spelling the title actually used.
+  const hit = [compound.name, ...(compound.aliases || [])].map(n => n.toLowerCase().trim())
+    .filter(n => n.length > 2).sort((a, b) => b.length - a.length).find(n => matchesName(t, n));
   if (!hit) return false;
-  const n = escapeRe(hit);
+  const spelled = (t.match(namePattern(hit)) || [hit])[0];
+  const n = escapeRe(spelled);
   const measured = new RegExp(`(serum|plasma|circulating|csf|cerebrospinal|blood|levels? of|concentrations? of|associated with|predicts?|via|through|induc\\w*|upregulat\\w*|restor\\w*|elevat\\w*|increas\\w*|decreas\\w*|reduc\\w*|lower\\w*|rais\\w*)\\W+(\\S+\\W+){0,2}${n}`
     + `|${n}\\W+(\\S+\\W+){0,2}(levels?|concentrations?|polymorphisms?|genes?|genotypes?|expression|deficiency|signaling)`
     + `|\\b(gene|genotypes?|alleles?|polymorphisms?|variants?|haplotypes?|status)\\W+(\\S+\\W+){0,2}${n}`
