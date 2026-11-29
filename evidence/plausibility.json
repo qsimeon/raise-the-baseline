@@ -165,9 +165,11 @@
    "body": "partly",
    "brain": "partly",
    "target": "yes",
-   "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
+   "note": "A licensed drug by injection for labour. A nasal dose raises oxytocin in spinal fluid, but how much reaches the brain is disputed.",
    "by": "public label and papers",
-   "sources": []
+   "sources": [
+    "24310737"
+   ]
   },
   {
    "compound": "Semaglutide",

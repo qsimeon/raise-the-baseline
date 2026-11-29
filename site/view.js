@@ -1,5 +1,6 @@
-// What the page and the slides both draw: the ladder, the evidence map, an
-// evidence card, the biology table, the scoreboard, and the live auditor.
+// What the page and the slides both draw: the ladder, the drop, the evidence
+// map, an evidence card, the molecule cards, the biology table, the scoreboard,
+// and the live checker.
 import { auditClaim, compoundsFromCsv, pubmedClient, RUNGS } from "../src/audit.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -44,12 +45,12 @@ const QUERY_LABEL = { humanRct: "randomised trials in people", human: "studies i
 const pubmed = pmid => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(pmid)}/" target="_blank" rel="noopener">PMID ${esc(pmid)}</a>`;
 const popLabel = p => ({ alzheimer: "Alzheimer's", adhd: "ADHD", hiv: "HIV" })[p] ?? p;
 const whoLabel = c => c.population === "healthy" ? "healthy people" : c.population && c.population !== "any" ? `people with ${popLabel(c.population)}` : "people";
-const studyLine = s => `<span class="study${s.counted ? "" : " out"}"><b>${esc(s.title)}</b><br>${pubmed(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)}${s.counted ? " &middot; <b>counted</b>" : s.why ? ` &middot; not counted: ${esc(s.why)}` : ""}</span>`;
+const studyLine = s => `<span class="study${s.counted ? "" : " out"}"><b>${esc(s.title)}</b><br>${pubmed(s.pmid)}, ${esc(s.year)}, ${esc(s.journal || "")} &middot; ${esc(s.design)} in ${esc(s.population)} &middot; result ${esc(s.direction)}${s.counted ? " &middot; <b>fits the claim</b>" : s.why ? ` &middot; set aside: ${esc(s.why)}` : ""}</span>`;
 
 export function cardHtml(data, c, { live = false } = {}) {
   const kept = c.studies.filter(s => s.counted), out = c.studies.filter(s => !s.counted);
   const studies = kept.map(studyLine).join("")
-    + (out.length ? `<details class="more"><summary>${out.length} more read, not counted, and why</summary>${out.map(studyLine).join("")}</details>` : "");
+    + (out.length ? `<details class="more"><summary>${out.length} more read and set aside, each with the reason</summary>${out.map(studyLine).join("")}</details>` : "");
   const caveats = c.caveats?.length ? `<ul>${c.caveats.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   const counts = c.counts && c.counts.all !== undefined
     ? `<p class="counts">${c.counts.all} records mention this compound and this outcome: ${c.counts.human} in ${esc(whoLabel(c))}, ${c.counts.humanRct} randomised trials, ${c.counts.animal} animal only.</p>` : "";
@@ -64,14 +65,14 @@ export function cardHtml(data, c, { live = false } = {}) {
     <p class="reason">${esc(c.reason)}</p>${counts}${caveats}${studies}${queries}`;
 }
 
-// Follow one claim through the auditor, step by step, on its real data.
+// Follow one claim step by step, on its real data.
 const WALK = [
   ["Claim", "A sentence as it is sold. Three things in it decide everything after: the compound, the gain it promises, and who it is for."],
   ["Promise", "The gain sets the rung. A study only counts if it measured that rung or higher, in the same kind of people."],
   ["Search", "Every record that names the compound and the gain, then narrowed to people, to the claimed group, and to randomised trials."],
-  ["Read", "For each paper it pulled, the auditor reads the results sentences about the claimed gain and marks what they found."],
-  ["Keep", "A paper counts only if the compound was given, to the claimed group, measuring the claimed gain. Each one thrown out says why."],
-  ["Verdict", "Counted trials decide it. One trial with a benefit does not outvote two that found none."],
+  ["Read", "For each paper, we read the results sentences about the claimed gain and mark what they found."],
+  ["Which papers fit", "A paper fits only if the compound was given, to the claimed group, measuring the claimed gain. Each one set aside says why."],
+  ["What it shows", "The trials that fit decide it. One trial with a benefit does not outvote two that found none."],
 ];
 const DIRECTION = { positive: "benefit", "no effect": "no effect", worse: "worse", mixed: "mixed", unclear: "unclear" };
 const WHO = /\b(healthy (adults|people|volunteers)|alzheimer['’]s disease|older adults|after sleep loss|sleep[- ]deprived \w+|in people|in humans)\b/i;
@@ -103,7 +104,7 @@ export function walkHtml(data, c) {
   ];
   const rows = c.studies.map((s, i) => `<li class="${s.counted ? "in" : "out"}" style="--i:${i}">
       <span class="dir d-${esc((s.direction || "unclear").replace(" ", "-"))}">${esc(DIRECTION[s.direction] ?? s.direction)}</span>
-      <span class="t"><span title="${esc(s.title)}">${esc(s.title)}</span><small>${esc(s.year)} &middot; ${esc(s.design)} &middot; ${pubmed(s.pmid)}</small><em class="why">${s.counted ? "kept" : `thrown out: ${esc(s.why ?? "does not match")}`}</em></span></li>`).join("");
+      <span class="t"><span title="${esc(s.title)}">${esc(s.title)}</span><small>${esc(s.year)} &middot; ${esc(s.design)} &middot; ${pubmed(s.pmid)}</small><em class="why">${s.counted ? "fits the claim" : `set aside: ${esc(s.why ?? "does not match")}`}</em></span></li>`).join("");
   const kept = c.studies.filter(s => s.counted).length;
   const list = c.studies.length ? `<ol class="wlist">${rows}</ol>`
     : `<p class="empty">No paper in people matched, so there was nothing to read. ${n.animal ? `The ${n.animal} records that match are in animals.` : ""}</p>`;
@@ -120,7 +121,7 @@ export function walkHtml(data, c) {
     <div class="wpane" data-pane="2"><div class="funnel">${funnel.map(([label, v, cls]) =>
       `<div class="${cls}"><b>${v}</b><i style="--w:${Math.max(v ? 1.5 : 0, (v / max) * 100).toFixed(1)}%"></i><span>${esc(label)}</span></div>`).join("")}</div>
       ${c.query ? `<details class="more"><summary>The search in people, as sent to PubMed</summary><p class="q">${esc(c.query)}</p></details>` : ""}</div>
-    <div class="wpane wlistpane" data-pane="3 4"><p class="wsum"><span class="s3">${c.studies.length} abstracts read.</span><span class="s4">${kept} kept, ${c.studies.length - kept} thrown out.</span></p>${list}</div>
+    <div class="wpane wlistpane" data-pane="3 4"><p class="wsum"><span class="s3">${c.studies.length} abstracts read.</span><span class="s4">${kept} fit the claim, ${c.studies.length - kept} set aside.</span></p>${list}</div>
     <div class="wpane" data-pane="5"><p class="verdict"><span class="tag ${c.standing ?? "unproven"}">${esc(c.verdictText ?? c.verdict)}</span></p>
       <p class="reason">${esc(c.reason)}</p>
       ${deciding ? `<p class="wdecide">Read this one first: ${esc(deciding.title)} (${esc(deciding.year)}), ${pubmed(deciding.pmid)}.</p>` : ""}
@@ -174,17 +175,20 @@ const mark = (v, scope = "") => ({ yes: '<span class="y">yes</span>', no: '<span
   ?? '<span class="u">unknown</span>') + (scope ? ` <small class="u">${esc(scope)}</small>` : "");
 
 export function plausHtml(p, { notes = true } = {}) {
-  return `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}${notes ? "<th>Note</th>" : ""}<th>From</th></tr></thead><tbody>`
-    + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${esc(r.by)}${notes && r.sources?.length ? `<br>${r.sources.map(id => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(id)}/" target="_blank" rel="noopener">${esc(id)}</a>`).join(" ")}` : ""}</td></tr>`).join("")
+  const sources = r => r.sources?.length
+    ? r.sources.map((id, i) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(id)}/" target="_blank" rel="noopener" title="PMID ${esc(id)}">${notes ? esc(id) : i + 1}</a>`).join(" ")
+    : "";
+  return `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}${notes ? "<th>Note</th>" : ""}<th>Papers</th></tr></thead><tbody>`
+    + p.rows.map(r => `<tr><td class="cmp">${MOLECULES[r.compound]?.img ? `<img class="thumb" src="img/mol/${MOLECULES[r.compound].img}.png" alt="" width="56" height="56" loading="lazy">` : `<span class="thumb none">${r.compound === "Klotho" ? "protein" : "mixture"}</span>`}<button type="button" class="molname" data-mol="${esc(r.compound)}">${esc(r.compound)}</button></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${sources(r)}${/label/.test(r.by ?? "") ? `${r.sources?.length ? " " : ""}<small>and the drug label</small>` : ""}</td></tr>`).join("")
     + `</tbody></table></div>`;
 }
 
 export function scoreHtml(g) {
   const groups = Object.entries(g.controls.byGroup).map(([group, c]) => `${c.right} of ${c.total} ${group.replace(/_/g, " ")}`).join(", ");
   return `
-  <div><b>${g.agree}/${g.total}</b><span>agree with the organisers' labels</span></div>
+  <div><b>${g.agree}/${g.total}</b><span>match the organisers' answers</span></div>
   <div><b>${g.macroF1.toFixed(2)}</b><span>macro F1 reading abstracts, against ${g.countingMacroF1.toFixed(2)} from record counts alone and ${g.constantMacroF1.toFixed(2)} for always answering &ldquo;${esc(g.constantAnswer)}&rdquo;</span></div>
-  <div><b>${g.controls.right}/${g.controls.total}</b><span>control claims, where the answer is known: ${esc(groups)}</span></div>`;
+  <div><b>${g.controls.right}/${g.controls.total}</b><span>claims built to have an obvious answer: ${esc(groups)}</span></div>`;
 }
 
 export function disagreeHtml(g) {
@@ -192,7 +196,7 @@ export function disagreeHtml(g) {
     const s = i.studies[0];
     const cite = !s ? " We found nothing to cite."
       : s.counted ? ` The record our answer rests on: PMID ${esc(s.pmid)}, ${esc(s.title)}`
-      : ` Nothing we read counted towards the claim. The closest record: PMID ${esc(s.pmid)}, ${esc(s.title)}`;
+      : ` Nothing we read fit the claim. The closest record: PMID ${esc(s.pmid)}, ${esc(s.title)}`;
     return `<li><b>${esc(i.compound)}</b>: they expect <i>${esc(i.gold)}</i>, we answer <i>${esc(i.ours)}</i>. ${esc(i.note)}${cite}</li>`;
   }).join("");
 }
@@ -205,7 +209,7 @@ export const EXAMPLES = [
   "Intranasal insulin does not improve memory in healthy adults",
 ];
 
-// The live auditor: one run at a time, cancellable, with a time limit.
+// The live checker: one run at a time, cancellable, with a time limit.
 export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps, detail, examples }, exampleList = EXAMPLES) {
   const compounds = compoundsFromCsv(await (await fetch("../evidence/compounds.csv")).text());
   let run = null, queued = false;
@@ -236,7 +240,7 @@ export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps,
     try {
       const client = pubmedClient(url => fetch(url, { signal: mine.signal }));
       const card = await auditClaim(text, { compounds, client });
-      say(card.studies.length ? `<b>Read ${card.studies.length} abstracts.</b> ${card.studies.filter(s => s.counted).length} of them count. Click the steps to see how it got there.`
+      say(card.studies.length ? `<b>Read ${card.studies.length} abstracts.</b> ${card.studies.filter(s => s.counted).length} of them fit the claim. Click the steps to see how it got there.`
         : canWalk(card) ? "<b>No paper in people matched.</b> Click the steps to see the searches." : "");
       const shown = { ...card, standing: STANDING[card.verdict] ?? "unproven", query: card.queries?.human ?? "" };
       detail.classList.toggle("detail", !canWalk(shown));
@@ -244,12 +248,110 @@ export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps,
       else detail.innerHTML = cardHtml(data, shown, { live: true });
       detail.hidden = false;
     } catch (err) {
-      say(err.name === "AbortError" ? "Stopped. Nothing was read, so there is no verdict."
+      say(err.name === "AbortError" ? "Stopped. Nothing was read, so there is no answer."
         : `PubMed did not answer: ${esc(err.message)}. Try again in a moment.`);
     } finally {
       clearTimeout(limit);
-      if (run === mine) { run = null; runBtn.textContent = "Audit"; }
+      if (run === mine) { run = null; runBtn.textContent = "Check"; }
       if (queued) { queued = false; form.requestSubmit(); }
     }
   });
+}
+
+// What each molecule is. Structures from PubChem; klotho is a protein, so it links to AlphaFold.
+const PUBCHEM = cid => `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`;
+export const MOLECULES = {
+  "Semax": { kind: "Peptide, 7 amino acids", seq: "Met-Glu-His-Phe-Pro-Gly-Pro", img: "semax", link: PUBCHEM(9811102),
+    status: "A registered medicine in Russia, not approved in the US. Since October 2026, federal regulators say they will not, for now, act against pharmacies that compound it. That is not an approval." },
+  "Selank": { kind: "Peptide, 7 amino acids", seq: "Thr-Lys-Pro-Arg-Pro-Gly-Pro", img: "selank", link: PUBCHEM(11765600),
+    status: "A registered medicine in Russia, not approved in the US." },
+  "Noopept": { kind: "Small molecule built from a two-amino-acid peptide", img: "noopept", link: PUBCHEM(180496),
+    status: "A registered medicine in Russia, not approved in the US." },
+  "Dihexa": { kind: "Small molecule made from a piece of angiotensin IV", img: "dihexa", link: PUBCHEM(129010512),
+    status: "A research chemical, approved nowhere. The paper on how it works was retracted in 2025." },
+  "Cerebrolysin": { kind: "A mixture of peptides from pig brain, not one molecule",
+    status: "Sold as a medicine in parts of Europe and Asia, not approved in the US." },
+  "Intranasal insulin": { kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
+    status: "Approved in the US for diabetes, by injection. Not approved as a nasal spray, or for memory." },
+  "Orexin-A": { kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
+    status: "No approved product. The approved orexin drugs block it, to treat insomnia." },
+  "Semaglutide": { kind: "Peptide, 31 amino acids with a fatty-acid tail", img: "semaglutide", link: PUBCHEM(56843331),
+    status: "Approved in the US for diabetes and weight loss (Ozempic, Wegovy), not for memory." },
+  "Oxytocin": { kind: "Peptide hormone, 9 amino acids", img: "oxytocin", link: PUBCHEM(439302),
+    status: "Approved in the US as an injection to start labour (Pitocin), not as a nasal spray." },
+  "Klotho": { kind: "Protein, 1,012 amino acids, so not a peptide", link: "https://alphafold.ebi.ac.uk/entry/Q9UEF7",
+    status: "A research reagent. No approved product." },
+};
+
+const molBody = name => {
+  const m = MOLECULES[name]; if (!m) return "";
+  return `${m.img ? `<img src="img/mol/${m.img}.png" alt="Structure of ${esc(name)}" width="200" height="200">` : `<div class="noimg">${name === "Klotho" ? "Too large to draw as a structure" : "No single structure"}</div>`}
+    <b>${esc(name)}</b><span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>
+    ${m.link ? `<a href="${m.link}" target="_blank" rel="noopener">${m.link.includes("alphafold") ? "Predicted structure on AlphaFold" : "Structure on PubChem"}</a>` : ""}`;
+};
+
+// One floating card for every [data-mol] or [data-claim] trigger, so tables that scroll do not clip it.
+export function wireCards(data, root = document) {
+  const byId = Object.fromEntries(data.claims.map(c => [c.id, c]));
+  const card = document.createElement("div");
+  card.className = "float"; card.hidden = true; card.setAttribute("role", "tooltip");
+  document.body.append(card);
+  let at = null;
+  const show = el => {
+    const c = el.dataset.claim && byId[el.dataset.claim];
+    const name = el.dataset.mol ?? c?.compound;
+    card.innerHTML = (c ? `<p class="fclaim">“${esc(c.claim)}”</p><p class="fverdict"><span class="tag ${c.standing}">${esc(c.verdictText)}</span></p>` : "")
+      + `<div class="fmol">${molBody(name)}</div>`;
+    card.hidden = false; at = el;
+    // Beside the trigger where there is room, otherwise above or below it; always inside the window.
+    const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+    let left, top;
+    if (r.right + 12 + w < innerWidth - 8 || r.left - 12 - w > 8) {
+      left = r.right + 12 + w < innerWidth - 8 ? r.right + 12 : r.left - 12 - w;
+      top = clamp(r.top + Math.min(r.height, 120) / 2 - h / 2, 8, innerHeight - h - 8);
+    } else {
+      left = clamp(r.left + r.width / 2 - w / 2, 8, innerWidth - w - 8);
+      top = r.bottom + 10 + h < innerHeight ? r.bottom + 10 : clamp(r.top - h - 10, 8, innerHeight - h - 8);
+    }
+    card.style.left = `${left + scrollX}px`;
+    card.style.top = `${top + scrollY}px`;
+  };
+  const hide = () => { card.hidden = true; at = null; };
+  root.addEventListener("pointerover", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && el !== at) show(el); });
+  root.addEventListener("pointerout", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && !el.contains(e.relatedTarget) && !card.contains(e.relatedTarget)) hide(); });
+  card.addEventListener("pointerleave", hide);
+  root.addEventListener("focusin", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el) show(el); });
+  root.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget)) hide(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("scroll", () => { if (at) show(at); }, { passive: true });
+}
+
+// The drop: each claim starts at what it promises and falls to what studies in people show.
+export const LANDINGS = ["What the claim promises", "A randomised trial in people supports it", "Studies in people, none controlled", "Only animal or lab studies", "Tested in people, no benefit"];
+const landing = c => ({ rct_supported: 1, human_uncontrolled: 2, contradicted: 4 })[c.verdict] ?? 3;
+
+export function dropHtml(data) {
+  const claims = data.claims.filter(c => c.rung)
+    .map((c, i) => ({ c, i, to: landing(c) })).sort((a, b) => a.to - b.to || a.i - b.i);
+  const rung = id => data.rungs.find(r => r.id === id)?.label ?? id;
+  const who = c => c.population === "healthy" ? "healthy" : c.population === "any" ? "" : popLabel(c.population);
+  return `<div class="drop" style="--n:${claims.length}">
+    <div class="dlevels">${LANDINGS.map((l, i) => `<span style="--y:${i}">${esc(l)}</span>`).join("")}</div>
+    ${claims.map(({ c, to }, j) => `<button type="button" class="dcol l${to}" data-claim="${c.id}" aria-pressed="false" style="--to:${to};--i:${j};grid-column:${j + 2}">
+      <span class="dpromise">${esc(rung(c.rung))}${who(c) ? `<small>${esc(who(c))}</small>` : ""}</span>
+      <i class="dtop"></i><i class="dstem"></i><i class="dend"></i>
+      <span class="dname">${esc(c.compound)}${c.rung === "keep" ? " (lasting)" : ""}</span></button>`).join("")}
+  </div>`;
+}
+
+export function wireDrop(data, root, onPick, first = "k06") {
+  const mark = id => root.querySelectorAll(".dcol").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.claim === id)));
+  root.addEventListener("click", e => { const b = e.target.closest(".dcol"); if (b) { mark(b.dataset.claim); onPick(b.dataset.claim); } });
+  mark(first);
+  const drop = root.querySelector(".drop");
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { drop.classList.add("in"); io.disconnect(); } }), { threshold: .35 });
+    io.observe(drop);
+  } else drop.classList.add("in");
 }
