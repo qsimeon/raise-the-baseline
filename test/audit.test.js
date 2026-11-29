@@ -391,3 +391,10 @@ test("learned fear does not count for a claim about everyday learning", () => {
     "Fear learning matters. Healthy men received oxytocin or placebo. Oxytocin enhanced fear learning and generalization."), find("Oxytocin"), parsed);
   expect(whyNotCounted(parsed, fear)).toMatch(/learned fear/);
 });
+
+test("the label for human_uncontrolled does not claim there was no control group", async () => {
+  // It also covers randomised trials whose result was unclear, such as the oxytocin card.
+  const { VERDICT_TEXT } = await import("../src/audit.js");
+  expect(VERDICT_TEXT.human_uncontrolled).not.toMatch(/without a control group/i);
+  expect(VERDICT_TEXT.human_uncontrolled).toMatch(/no clear trial result/);
+});

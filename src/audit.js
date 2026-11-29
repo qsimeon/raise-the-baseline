@@ -10,7 +10,7 @@ export const VERDICTS = [
 
 export const VERDICT_TEXT = {
   rct_supported: "A randomised trial in people supports it",
-  human_uncontrolled: "Human data exists, without a control group",
+  human_uncontrolled: "Studies in people, no clear trial result",
   animal_only: "Only animal or lab studies",
   contradicted: "Human trials tested it and found no effect",
   no_evidence_found: "No study found",

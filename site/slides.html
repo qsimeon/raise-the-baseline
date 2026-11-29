@@ -29,7 +29,6 @@ body{overflow:hidden}
 .bars .ours{color:var(--ink);font-weight:650}
 .bars b{font-variant-numeric:tabular-nums;color:var(--ink)}
 .two{display:grid;grid-template-columns:1.05fr 1fr;gap:5vw;align-items:center}
-.two.map-two{grid-template-columns:1.35fr 1fr;align-items:start}
 .quotes{display:grid;gap:2.2vh;margin:1vh 0 1vh}
 .quote{font-size:clamp(18px,3.1vmin,34px);line-height:1.28;font-weight:560;letter-spacing:-.01em;border-left:4px solid var(--accent);padding:.3em 0 .3em .8em;max-width:34ch}
 .quote cite{display:block;font-style:normal;font-size:.5em;font-weight:500;color:var(--faint);margin-top:.5em;letter-spacing:.04em;text-transform:uppercase}
@@ -67,9 +66,6 @@ body{overflow:hidden}
 .tools ul{margin:0;padding:0;list-style:none}
 .tools li{font-size:clamp(14px,2.05vmin,20px);line-height:1.35;margin-bottom:1.1vh}
 .tools li span{display:block;color:var(--faint);font-size:.8em}
-.slide .map{margin-top:0;padding:1.6vh 1.4vw .8vh}
-.slide .map table{font-size:clamp(12px,1.7vmin,15px)}
-.slide .map td{padding:.8vh .5vw}
 .slide .detail{margin-top:0;max-height:62vh;overflow:auto;font-size:clamp(13px,1.8vmin,15px)}
 .slide .legend{margin-top:1.4vh}
 .live-out{max-height:46vh;overflow:auto}
@@ -117,7 +113,7 @@ nav.bar button{padding:6px 12px;font-size:15px;line-height:1}
 nav.bar a{color:var(--faint)}
 @media screen and (max-width:820px){
   .slide{justify-content:flex-start;padding:6vh 6vw 14vh}
-  .two,.two.map-two,.stats,.next,.tools,.stepsRow,.facts{grid-template-columns:1fr !important}
+  .two,.stats,.next,.tools,.stepsRow,.facts{grid-template-columns:1fr !important}
   .bars div{grid-template-columns:10em 1fr 2.6em}
   .flow{grid-template-columns:1fr 1fr}
   .flow div::after{display:none}
@@ -134,7 +130,6 @@ nav.bar a{color:var(--faint)}
   .print-only{display:block}
   .slide[data-name=walk]{justify-content:flex-start}
   .walk .wlist{max-height:52vh!important;overflow:hidden}
-  .map-two{grid-template-columns:1fr!important}.slide .detail{display:none}
   .walk .wpane{display:none!important}.walk .wlistpane{display:block!important}
   .walk .wlist{max-height:none}.walk .wlist .why{display:inline}.walk .wlist li.out{opacity:.45}
   .walk .wlist li.out .why{color:var(--bad)}.walk .wlist li.in .why{color:var(--good)}
@@ -147,7 +142,7 @@ nav.bar a{color:var(--faint)}
 <section class="slide">
   <p class="kicker">Sundai Hack &middot; Peptides: Claims vs Evidence &middot; November 29, 2026</p>
   <h1>Raise the Baseline</h1>
-  <p class="big">Can a peptide make a healthy person learn faster? We built an auditor that checks, and ran it on twelve claims written the way vendors and forums sell them.</p>
+  <p class="big">Can a peptide make a healthy person learn faster? We built a tool that checks, and ran it on twelve claims written the way vendors and forums sell them.</p>
   <p class="names">Quilee Simeon <span>&middot;</span> Houlin Yu</p>
   <p class="url">qsimeon.github.io/raise-the-baseline</p>
 </section>
@@ -156,7 +151,7 @@ nav.bar a{color:var(--faint)}
   <p class="kicker">Why this matters</p>
   <h2 class="wide">Machines get smarter every year. The brain steering them does not.</h2>
   <figure class="gap" style="margin:0">
-    <svg viewBox="0 0 800 300" role="img" aria-label="Machine capability rises steeply while human capability stays flat. The space between them is the steering gap.">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Machine capability rises steeply while human capability stays flat.">
       <defs><clipPath id="clipAboveS"><rect x="0" y="0" width="800" height="214"/></clipPath></defs>
       <path class="fadein" d="M60,262 C380,258 600,224 780,32 L780,214 L60,214 Z" fill="var(--accent-soft)" clip-path="url(#clipAboveS)"/>
       <line x1="60" y1="270" x2="780" y2="270" stroke="var(--line)" stroke-width="2"/>
@@ -165,7 +160,6 @@ nav.bar a{color:var(--faint)}
       <path class="draw" d="M60,262 C380,258 600,224 780,32" fill="none" stroke="var(--accent)" stroke-width="5"/>
       <text x="70" y="201" font-size="19" font-weight="600" fill="currentColor">Human capability</text>
       <text class="fadein" x="548" y="72" font-size="19" font-weight="600" fill="var(--accent)">Machine capability</text>
-      <text class="fadein" x="772" y="197" font-size="16" text-anchor="end" fill="var(--mid)">the steering gap</text>
       <text x="780" y="293" font-size="13" text-anchor="end" fill="var(--faint)">time</text>
     </svg>
   </figure>
@@ -224,8 +218,8 @@ nav.bar a{color:var(--faint)}
 </section>
 
 <section class="slide" data-name="walk">
-  <p class="kicker">How the auditor decides</p>
-  <h2 class="wide">Follow one claim from the sentence to the verdict</h2>
+  <p class="kicker">One claim, up close</p>
+  <h2 class="wide">Follow a claim from the sentence to what the studies show</h2>
   <div class="picker" id="walkPick"></div>
   <div id="walk"></div>
 </section>
@@ -235,7 +229,7 @@ nav.bar a{color:var(--faint)}
   <h2 class="wide">Paste a claim</h2>
   <form id="auditForm">
     <input type="text" id="claimInput" autocomplete="off" aria-label="A claim about a peptide" value="Semax sharpens focus and speeds up learning in healthy adults">
-    <button type="submit" id="runBtn">Audit</button>
+    <button type="submit" id="runBtn">Check</button>
     <button type="button" class="ghost" id="clearBtn">Clear</button>
   </form>
   <p class="examples" id="examples"></p>
@@ -245,13 +239,9 @@ nav.bar a{color:var(--faint)}
 </section>
 
 <section class="slide">
-  <p class="kicker">Twelve claims</p>
-  <h2 class="wide">Each placed where its own studies land</h2>
-  <div class="two map-two">
-    <div><div class="map" id="map"></div><div class="legend" id="legend"></div>
-      <p class="say small">Up is a bigger promise. Right is stronger evidence in people. Click a claim to see what it rests on.</p></div>
-    <div class="detail" id="detail"></div>
-  </div>
+  <p class="kicker">Where the evidence ends</p>
+  <h2 class="wide">Each claim starts at its promise and drops to what studies in people show</h2>
+  <div id="drop"></div>
 </section>
 
 <section class="slide">
@@ -267,9 +257,9 @@ nav.bar a{color:var(--faint)}
 
 <section class="slide">
   <p class="kicker">Three stories from the map</p>
-  <h2 class="wide">Closest to real, most ambitious, and the warning</h2>
+  <h2 class="wide">Insulin in adults, klotho in monkeys, semaglutide in Alzheimer's</h2>
   <div class="next stories">
-    <div><p class="kicker">Closest to real</p><b>Intranasal insulin</b><span>38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay, against 2.9 on placebo. Their mood improved too, so which one did the work is still open. One later study found a dose before sleep made the next day's new learning worse.</span><cite>Psychoneuroendocrinology, 2004 &middot; Neuropsychopharmacology, 2016</cite></div>
+    <div><p class="kicker">Closest to real</p><b>Intranasal insulin</b><span>A trial in 38 healthy adults, eight weeks, double blind: those on insulin recalled 6.2 newly learned words after a delay, against 2.9 on placebo. Their mood improved too, so which one did the work is still open. One later study found a dose before sleep made the next day's new learning worse.</span><cite>Psychoneuroendocrinology, 2004 &middot; Neuropsychopharmacology, 2016</cite></div>
     <div><p class="kicker">Most ambitious</p><b>Klotho</b><span>One low dose improved memory in old monkeys. In mice it works from the blood without entering the brain. We found no trial that gave it to people.</span><cite>Nature Aging, 2023 &middot; Cell Reports, 2017</cite></div>
     <div><p class="kicker">The warning</p><b>Semaglutide</b><span>Real-world data on GLP-1 drugs looked hopeful for dementia. Then two trials in 3,808 people with early Alzheimer's found no slowing at two years.</span><cite>Lancet, 2026</cite></div>
   </div>
@@ -284,14 +274,14 @@ nav.bar a{color:var(--faint)}
 </section>
 
 <section class="slide">
-  <p class="kicker">Does the auditor work?</p>
+  <p class="kicker">How much does reading add?</p>
   <h2 class="wide">Graded on someone else's test</h2>
-  <p class="say" style="margin:0 0 3vh;max-width:none">The hack organisers ship twelve claims with the right answer already written, and the scorer that grades them. <b>We wrote neither.</b> We hand over our twelve verdicts and it tells us how many match.</p>
+  <p class="say" style="margin:0 0 3vh;max-width:none">The hack organisers ship twelve claims with the right answer already written, and the scorer that grades them. <b>We wrote neither.</b> We hand over our twelve answers and it tells us how many match.</p>
   <div class="two" style="grid-template-columns:.8fr 1.4fr;align-items:center">
     <div class="score" id="score" style="flex-direction:column;gap:3.5vh;margin:0"></div>
     <div><p class="kicker" style="margin-bottom:2.4vh">Macro F1 &mdash; the organisers' headline score, best is 1.00</p><div class="bars" id="bars"></div></div>
   </div>
-  <p class="say"><b>Reading beats counting.</b> The middle bar is this same auditor, same searches, same refusals, deciding from record counts without opening a single abstract. Only the reading differs. <b>Why macro F1 and not a percentage:</b> the right answers are lopsided, so a system that always says the commonest one looks decent on accuracy and scores near nothing here. That top bar is the floor anything real has to clear. Our one clear miss is AOD-9604, whose trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
+  <p class="say"><b>Reading beats counting.</b> The middle bar is this same tool, same searches, same refusals, deciding from record counts without opening a single abstract. Only the reading differs. <b>Why macro F1 and not a percentage:</b> the right answers are lopsided, so a system that always says the commonest one looks decent on accuracy and scores near nothing here. That top bar is the floor anything real has to clear. Our one clear miss is AOD-9604, whose trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
 </section>
 
 <section class="slide">
@@ -302,7 +292,7 @@ nav.bar a{color:var(--faint)}
     <div><b>Known bug: we only read PubMed</b><span>A trial that ran but was never published there reads as no evidence. That is why we miss AOD-9604. Fix is a ClinicalTrials.gov lookup, so &ldquo;registered but never reported&rdquo; becomes its own answer.</span></div>
     <div><b>Known limit: we read abstracts, not papers</b><span>An abstract omits the dose, the sample and the caveat. Send every card marked &ldquo;read before trusting&rdquo; to a full-text agent &mdash; FutureHouse's literature agents, Edison Scientific's Kosmos &mdash; and grade it on these same labelled claims, so the upgrade has to prove itself.</span></div>
   </div>
-  <p class="say" style="margin-top:5vh;max-width:none">The first one is the point. The other two are honest about what this cannot do yet. <b>If we want to steer what we are building, we have to raise the people doing the steering.</b></p>
+  <p class="say" style="margin-top:5vh;max-width:none">The first one is the point. The other two are honest about what this cannot do yet. Oxford has already run a trial close to the first one: 70 healthy volunteers, one dose of semaglutide, a reward-learning task. It finished in December 2024, and no results are public.</p>
 </section>
 
 <section class="slide">
@@ -314,8 +304,8 @@ nav.bar a{color:var(--faint)}
       <li>MeSH indexing<span>humans, animals, trial type</span></li>
       <li>Sundai starter kit<span>labelled claims and the official scorer</span></li></ul></div>
     <div><h3>Code</h3><ul>
-      <li>Bun<span>runs the auditor, tests and builds</span></li>
-      <li>Plain HTML, JavaScript, SVG<span>the auditor runs in the browser</span></li>
+      <li>Bun<span>runs the checker, tests and builds</span></li>
+      <li>Plain HTML, JavaScript, SVG<span>the checker runs in the browser</span></li>
       <li>Python<span>the organisers' scorer</span></li></ul></div>
     <div><h3>Platforms</h3><ul>
       <li>GitHub<span>code, public</span></li>
@@ -340,7 +330,7 @@ nav.bar a{color:var(--faint)}
 </nav>
 
 <script type="module">
-import { loadData, ladderHtml, mapHtml, LEGEND, wireMap, plausHtml, esc, mountAuditor, walkHtml, wireWalk } from "./view.js";
+import { loadData, ladderHtml, dropHtml, wireDrop, wireCards, plausHtml, esc, mountAuditor, walkHtml, wireWalk } from "./view.js";
 
 const slides = [...document.querySelectorAll(".slide")];
 const el = id => document.getElementById(id);
@@ -378,7 +368,7 @@ document.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { p
 document.addEventListener("touchend", e => {
   if (x0 === null) return;
   const dx = e.changedTouches[0].clientX - x0; x0 = null;
-  if (Math.abs(dx) > 60 && !e.target.closest(".map, .detail, form, .examples, .walk")) show(at + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 60 && !e.target.closest(".drop, .detail, form, .examples, .walk")) show(at + (dx < 0 ? 1 : -1));
 });
 
 const data = await loadData();
@@ -396,9 +386,9 @@ el("walkPick").innerHTML = ["k06", "k01", "k08"].map(id => data.claims.find(c =>
 el("walkPick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickWalk(b.dataset.id); });
 pickWalk("k06");
 addEventListener("beforeprint", () => walk?.go(4));
-el("map").innerHTML = mapHtml(data);
-el("legend").innerHTML = LEGEND;
-wireMap(data, el("map"), el("detail"));
+el("drop").innerHTML = dropHtml(data);
+wireDrop(data, el("drop"), () => {});
+wireCards(data);
 const p = data.plausibility;
 el("stepsRow").innerHTML = p.steps.map(s => `<div><b>${esc(s.label)}</b><span>${esc(s.ask)}</span></div>`).join("");
 el("plaus").innerHTML = plausHtml(p, { notes: false });
@@ -406,7 +396,7 @@ el("plausState").textContent = p.state + " Where no trial in people exists, a we
 const g = data.gold;
 const groups = Object.entries(g.controls.byGroup).map(([k, c]) => `${c.right} of ${c.total} ${k.replace(/_/g, " ")}`).join(", ");
 el("score").innerHTML = `<div><b>${g.agree}/${g.total}</b><span>claims where we agree with the organisers' labels</span></div>
-  <div><b>${g.controls.right}/${g.controls.total}</b><span>control claims, where the answer is known: ${esc(groups)}</span></div>`;
+  <div><b>${g.controls.right}/${g.controls.total}</b><span>claims built to have an obvious answer: ${esc(groups)}</span></div>`;
 el("bars").innerHTML = [
   ["Floor: always answer “" + g.constantAnswer + "”", g.constantMacroF1, ""],
   ["Counting: same searches, no reading", g.countingMacroF1, ""],
