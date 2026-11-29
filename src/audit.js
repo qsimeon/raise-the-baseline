@@ -179,6 +179,12 @@ export function parsePubmedXml(xml) {
       pmid: one(/<PMID[^>]*>(\d+)<\/PMID>/),
       title: one(/<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/),
       abstract: all(/<AbstractText[^>]*>([\s\S]*?)<\/AbstractText>/g).join(" "),
+      // A structured abstract labels its own parts. Keeping the labels means the
+      // conclusion can be read directly instead of guessed at by position.
+      sections: [...art.matchAll(/<AbstractText([^>]*)>([\s\S]*?)<\/AbstractText>/g)].map(m => ({
+        label: (m[1].match(/Label="([^"]*)"/) || ["", ""])[1],
+        text: strip(m[2]),
+      })),
       year: one(/<PubDate>[\s\S]*?<Year>(\d{4})<\/Year>/) || one(/<PubDate>[\s\S]*?<MedlineDate>(\d{4})/),
       journal: one(/<ISOAbbreviation>([\s\S]*?)<\/ISOAbbreviation>/),
       language: one(/<Language>(\w+)<\/Language>/),
@@ -213,11 +219,23 @@ const PATIENT_TEXT = /\b(patients?|multiple sclerosis|alzheimer\w*|parkinson\w*|
 
 // The sentences that speak to the claimed outcome. A study can report a null on
 // the claimed outcome and a win on something else in the same abstract.
-export function resultSentences(abstract, outcomeTerms = []) {
+// Which labelled part of a structured abstract is the authors' own verdict.
+const CONCLUSION_LABEL = /conclusion|interpretation/i;
+
+// The conclusion, when the journal labelled one. Better than keeping the back half
+// of the abstract: a long FINDINGS section pushes the conclusion out of that window,
+// and "the back 45%" of an unlabelled abstract is a guess about where results start.
+export function conclusionText(rec) {
+  return ((rec && rec.sections) || []).filter(s => CONCLUSION_LABEL.test(s.label || ""))
+    .map(s => s.text).join(" ").trim();
+}
+
+export function resultSentences(abstract, outcomeTerms = [], { whole = false } = {}) {
   // Split first, then keep the back half: cutting the abstract by character
   // count can cut a sentence in half and lose the "did not" in front of it.
+  // A labelled conclusion is already the part we want, so it is kept whole.
   const sentences = abstract.toLowerCase().split(/(?<=[.;])\s+/).filter(Boolean);
-  const all = sentences.slice(Math.floor(sentences.length * 0.45))
+  const all = (whole ? sentences : sentences.slice(Math.floor(sentences.length * 0.45)))
     .filter(sentence => !SIDE_NOTE.test(sentence));
   const onOutcome = outcomeTerms.length
     ? all.filter(sentence => outcomeTerms.some(term => term.includes(" ")
@@ -244,8 +262,13 @@ export function describeStudy(rec, compound = null, parsed = null) {
   // evidence in people. Human tissue in a dish is still a dish.
   const inVitro = rec.mesh.includes("Cells, Cultured") || rec.mesh.includes("In Vitro Techniques")
     || /\b(in vitro|cell culture|cultured (cells|fibroblasts)|explants?)\b/.test(text);
-  const human = rec.mesh.includes("Humans") && !rec.mesh.includes("Animals")
-    && !inVitro && !ANIMAL_TITLE.test(rec.title.toLowerCase());
+  // MeSH indexing lags by months, so a just-published human trial can carry no MeSH
+  // at all. Requiring the Humans tag outright made those read as animal studies, which
+  // relevantStudies then drops, so the newest trials were invisible. Fall back to the text.
+  const unindexed = rec.mesh.length === 0;
+  const saysPeople = /\b(patients?|participants?|volunteers?|subjects?|men|women|children|adults?)\b/.test(text);
+  const human = (rec.mesh.includes("Humans") || (unindexed && saysPeople))
+    && !rec.mesh.includes("Animals") && !inVitro && !ANIMAL_TITLE.test(rec.title.toLowerCase());
   const rct = rec.pubTypes.includes("Randomized Controlled Trial");
   const review = rec.pubTypes.some(p => /Review|Meta-Analysis/.test(p));
   const design = rct ? "randomised trial" : review ? "review" : human ? "human study" : rec.mesh.includes("Animals") ? "animal study" : "other";
@@ -259,13 +282,55 @@ export function describeStudy(rec, compound = null, parsed = null) {
   // outcome when the abstract has any. Skip safety and blood-level sentences,
   // where "did not differ" is good news.
   const outcomeTerms = parsed ? (parsed.widenedFrom ?? parsed.terms ?? []) : [];
-  const result = resultSentences(rec.abstract, outcomeTerms);
+  const conclusion = conclusionText(rec);
+  const result = conclusion
+    ? resultSentences(conclusion, outcomeTerms, { whole: true })
+    : resultSentences(rec.abstract, outcomeTerms);
   const lessIsBetter = !!parsed && (parsed.rung === "alert" || isCondition(parsed.population));
   const direction = readDirection(result.text, { lessIsBetter });
   return { pmid: rec.pmid, year: rec.year, title: rec.title, journal: rec.journal, language: rec.language,
     design, population, direction, readOnClaimedOutcome: result.onClaimedOutcome,
     rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0,
+    n: sampleSize(rec.abstract), postHoc: POSTHOC.test(text), meta: rec.pubTypes.includes("Meta-Analysis"),
+    readFromConclusion: conclusion.length > 0,
     treatment: isTreatment(rec.title, compound), inVitro, text };
+}
+
+const POSTHOC = /\b(post[- ]?hoc|secondary analys\w*|exploratory analys\w*|subgroup analys\w*|re-?analys\w*)\b/i;
+
+// How many people were in it. Trials report how many they screened as well as how
+// many they randomised, and the screened number is much larger, so prefer the
+// randomised one when the abstract says it.
+export function sampleSize(text) {
+  const s = String(text || "");
+  const keep = ns => ns.filter(n => n >= 4 && n < 200000);
+  const screening = i => /screen|eligib|assessed for|invited|approached/
+    .test(s.slice(Math.max(0, i - 70), i + 95).toLowerCase());
+
+  const assigned = [];
+  for (const m of s.matchAll(/\b(\d{2,6})\s+(?:\w+\s+){0,3}?(?:were\s+|was\s+)?(?:randomly assigned|randomi[sz]ed|enrolled|allocated)\b/gi))
+    assigned.push(Number(m[1]));
+  for (const m of s.matchAll(/\b(?:randomly assigned|randomi[sz]ed|enrolled|allocated)\s+(\d{2,6})\b/gi))
+    assigned.push(Number(m[1]));
+  const firm = keep(assigned);
+  if (firm.length) return Math.max(...firm);
+
+  const found = [];
+  for (const m of s.matchAll(/\bn\s*=\s*(\d{1,6})/gi)) if (!screening(m.index)) found.push(Number(m[1]));
+  for (const m of s.matchAll(/\b(\d{2,6})\s+(?:\w+\s+){0,2}(?:participants|patients|subjects|volunteers|adults|men|women|males|females|individuals|children)\b/gi))
+    if (!screening(m.index)) found.push(Number(m[1]));
+  const pool = keep(found);
+  return pool.length ? Math.max(...pool) : null;
+}
+
+// What one trial is worth against another. Counting trials alone lets a twenty-person
+// subgroup finding cancel a three-hundred-person null. log10 keeps it gentle: n=10
+// scores 1, n=100 scores 2, n=1000 scores 3.
+export function studyWeight(s) {
+  let w = Math.log10(Math.max(s.n || 20, 10));
+  if (s.postHoc) w *= 0.5;
+  if (s.meta) w *= 2;
+  return w;
 }
 
 const rungIndex = id => RUNGS.findIndex(r => r.id === id);
@@ -327,13 +392,20 @@ export function decideVerdict(parsed, counts, studies) {
   const trials = relevant.filter(s => s.design === "randomised trial");
   // Only a clear win counts as support. A trial that reports a benefit on one
   // outcome and a null on the claimed one is a disagreement with itself.
-  const pos = trials.filter(s => s.direction === "positive").length;
-  const neg = trials.filter(s => s.direction === "no effect" || s.direction === "worse").length;
+  const posStudies = trials.filter(s => s.direction === "positive");
+  const negStudies = trials.filter(s => s.direction === "no effect" || s.direction === "worse");
+  const pos = posStudies.length;
+  const neg = negStudies.length;
   const mixed = trials.filter(s => s.direction === "mixed").length;
   const also = mixed ? ` ${mixed} report a benefit on another outcome and no effect on this one.` : "";
-  if (pos > neg) return { verdict: "rct_supported", reason: `${pos} of ${plural(trials.length, "matching trial", "matching trials")} ${pos === 1 ? "reports" : "report"} a benefit on the claimed outcome, ${neg} found none.${also}` };
-  if (neg > 0 && pos === neg) return { verdict: "contradicted", mixed: true, reason: `Trials disagree: ${neg} found no effect and ${pos} report a benefit, so the claim is not established.${also}` };
-  if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${plural(trials.length, "matching trial", "matching trials")} found no effect on the claimed outcome, ${pos} report a benefit.${also}` };
+  // Weighed by size, so the bigger trial wins a disagreement rather than the commoner one.
+  const weigh = ss => ss.reduce((t, s) => t + studyWeight(s), 0);
+  const posW = weigh(posStudies), negW = weigh(negStudies);
+  const by = ` Weighed by size: ${posW.toFixed(1)} for, ${negW.toFixed(1)} against.`;
+  const biggest = ss => { const n = ss.map(s => s.n).filter(Boolean); return n.length ? ` Largest n=${Math.max(...n)}.` : ""; };
+  if (pos && posW > negW) return { verdict: "rct_supported", reason: `${pos} of ${plural(trials.length, "matching trial", "matching trials")} ${pos === 1 ? "reports" : "report"} a benefit on the claimed outcome, ${neg} found none.${by}${biggest(posStudies)}${also}` };
+  if (neg > 0 && negW === posW) return { verdict: "contradicted", mixed: true, reason: `Trials disagree and neither side is bigger: ${neg} found no effect and ${pos} report a benefit, so the claim is not established.${also}` };
+  if (neg > 0) return { verdict: "contradicted", reason: `${neg} of ${plural(trials.length, "matching trial", "matching trials")} found no effect on the claimed outcome and outweigh the ${pos} reporting a benefit.${by}${biggest(negStudies)}${also}` };
   if (mixed > 0 && relevant.length) return { verdict: "human_uncontrolled",
     reason: `${mixed} of ${plural(trials.length, "matching trial", "matching trials")} ${mixed === 1 ? "reports" : "report"} a benefit on another outcome but not on the claimed one, so nothing supports the claim as written.` };
   if (relevant.length) return { verdict: "human_uncontrolled", reason: `${plural(relevant.length, "human study matches", "human studies match")}, none a randomised trial with a clear result.` };

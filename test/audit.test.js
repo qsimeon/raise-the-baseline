@@ -1,6 +1,7 @@
 import { test, expect } from "bun:test";
 import { parsePubmedXml, describeStudy, parseClaim, buildQueries, decideVerdict, caveats,
-  auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier } from "../src/audit.js";
+  auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier,
+  sampleSize, studyWeight, conclusionText } from "../src/audit.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const compounds = compoundsFromCsv(await Bun.file(`${root}evidence/compounds.csv`).text());
@@ -277,4 +278,113 @@ test("a trial that reports an improvement in the claimed outcome reads as positi
   const rec = { pmid: "5", title: "Effect of tirzepatide vs placebo in type 2 diabetes", abstract, year: "2022",
     journal: "JAMA", language: "eng", pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans"] };
   expect(describeStudy(rec, { name: "Tirzepatide", aliases: [] }, claim).direction).toBe("positive");
+});
+
+// --- A trial PubMed has not indexed yet ------------------------------------
+// MeSH arrives months after publication. Requiring the Humans tag outright made a
+// just-published human trial read as an animal study, and relevantStudies drops
+// those, so the newest trial on a question was invisible.
+const unindexedTrial = {
+  pmid: "9001", title: "Effect of semax on verbal memory in healthy adults: a randomised trial",
+  journal: "J Test", language: "eng", year: "2026", mesh: [], sections: [],
+  pubTypes: ["Randomized Controlled Trial"],
+  abstract: "We randomly assigned 60 healthy participants to semax administration or placebo. Verbal memory significantly improved.",
+};
+
+test("a human trial with no MeSH terms yet is not read as an animal study", () => {
+  const s = describeStudy(unindexedTrial, find("Semax"),
+    { rung: "learn", terms: ["memory", "learning", "recall"], population: "healthy" });
+  expect(s.population).toBe("healthy people");
+  expect(s.design).toBe("randomised trial");
+});
+
+test("and it survives relevantStudies instead of being discarded", () => {
+  const parsed = { rung: "learn", terms: ["memory", "learning", "recall"], population: "healthy", compound: find("Semax") };
+  const s = describeStudy(unindexedTrial, find("Semax"), parsed);
+  expect(relevantStudies(parsed, [s])).toHaveLength(1);
+});
+
+test("an unindexed animal study is still not human", () => {
+  const rec = { ...unindexedTrial, title: "Effect of semax on memory in rats",
+    abstract: "Rats received semax administration. Maze learning improved." };
+  expect(describeStudy(rec, find("Semax"), null).population).toBe("animals");
+});
+
+// --- Size, not headcount ---------------------------------------------------
+// Counting trials lets a majority of small studies outvote one large one. These
+// are the cases where counting and weighing disagree.
+const parsedPerform = { vague: false, compound: { name: "X" }, population: "any", rung: "perform", terms: ["cognition"] };
+const countsFor = n => ({ humanRct: n, human: n, humanAnyPopulation: n, animal: 0, all: n, russian: 0 });
+const aTrial = o => ({ design: "randomised trial", population: "patients", treatment: true, inVitro: false,
+  rung: "perform", text: "cognition cognitive", readOnClaimedOutcome: true, postHoc: false, meta: false, ...o });
+
+test("two small positives do not outvote one large null", () => {
+  const d = decideVerdict(parsedPerform, countsFor(3), [
+    aTrial({ direction: "positive", n: 30 }),
+    aTrial({ direction: "positive", n: 30 }),
+    aTrial({ direction: "no effect", n: 900 }),
+  ]);
+  expect(d.verdict).toBe("contradicted");
+});
+
+test("one large positive is not overturned by two tiny nulls", () => {
+  const d = decideVerdict(parsedPerform, countsFor(3), [
+    aTrial({ direction: "positive", n: 500 }),
+    aTrial({ direction: "no effect", n: 15 }),
+    aTrial({ direction: "no effect", n: 12 }),
+  ]);
+  expect(d.verdict).toBe("rct_supported");
+});
+
+test("a post-hoc finding weighs less than the same trial planned", () => {
+  expect(studyWeight({ n: 200, postHoc: true })).toBeLessThan(studyWeight({ n: 200 }));
+});
+
+test("a meta-analysis weighs more than one trial of the same size", () => {
+  expect(studyWeight({ n: 200, meta: true })).toBeGreaterThan(studyWeight({ n: 200 }));
+});
+
+test("trials of equal weight still read as a disagreement", () => {
+  const d = decideVerdict(parsedPerform, countsFor(2), [
+    aTrial({ direction: "positive", n: 100 }),
+    aTrial({ direction: "no effect", n: 100 }),
+  ]);
+  expect(d.verdict).toBe("contradicted");
+});
+
+// --- Sample size -----------------------------------------------------------
+test("prefers the number randomised over the number screened", () => {
+  expect(sampleSize(records.find(r => r.pmid === "41865758").abstract)).toBe(3808);
+});
+
+test("finds a count through an intervening adjective", () => {
+  expect(sampleSize("mood in 38 healthy subjects (24 males)")).toBe(38);
+});
+
+test("returns null when no size is stated", () => {
+  expect(sampleSize("We studied memory in volunteers.")).toBeNull();
+});
+
+// --- The labelled conclusion ----------------------------------------------
+test("keeps the labelled sections of a structured abstract", () => {
+  const labels = records.find(r => r.pmid === "41865758").sections.map(s => s.label);
+  expect(labels).toContain("INTERPRETATION");
+});
+
+test("conclusionText returns the labelled conclusion, and nothing when unlabelled", () => {
+  expect(conclusionText(records.find(r => r.pmid === "41865758"))).toStartWith("Oral semaglutide was not efficacious");
+  expect(conclusionText(records.find(r => r.pmid === "15288712"))).toBe("");
+});
+
+test("a conclusion is read even when a long findings section pushes it out of the back half", () => {
+  const filler = "Baseline characteristics were balanced across groups. ".repeat(12);
+  const rec = { pmid: "9002", title: "Effect of a peptide on memory in patients", journal: "J", language: "eng",
+    year: "2026", mesh: ["Humans"], pubTypes: ["Randomized Controlled Trial"],
+    abstract: `We randomly assigned 400 patients. ${filler} Memory scores did not differ between groups.`,
+    sections: [{ label: "METHODS", text: "We randomly assigned 400 patients." },
+      { label: "FINDINGS", text: filler },
+      { label: "INTERPRETATION", text: "Memory scores did not differ between groups." }] };
+  const s = describeStudy(rec, { name: "Peptide", aliases: [] }, { rung: "learn", terms: ["memory"], population: "any" });
+  expect(s.readFromConclusion).toBe(true);
+  expect(s.direction).toBe("no effect");
 });
