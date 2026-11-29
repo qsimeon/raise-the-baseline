@@ -17,11 +17,12 @@ const slim = card => ({
   verdict: card.verdict, verdictText: VERDICT_TEXT[card.verdict], reason: card.reason,
   rung: card.rung, population: card.population, tier: card.tier ?? "none", standing: STANDING[card.verdict],
   counts: card.counts, caveats: card.caveats, query: card.queries?.human ?? "",
-  studies: card.studies.filter(s => s.treatment)
+  // Every abstract the auditor read, kept ones first, each thrown-out one with its reason.
+  studies: [...card.studies]
     .sort((a, b) => Number(b.counted ?? 0) - Number(a.counted ?? 0))
-    .slice(0, 4).map(s => ({
+    .map(s => ({
       pmid: s.pmid, year: s.year, title: s.title, journal: s.journal, design: s.design,
-      population: s.population, direction: s.direction, rung: s.rung, counted: !!s.counted })),
+      population: s.population, direction: s.direction, rung: s.rung, counted: !!s.counted, why: s.why ?? null })),
 });
 
 const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim);

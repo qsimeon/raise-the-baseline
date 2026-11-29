@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T19:11:23.198Z",
+ "generatedAt": "2026-11-29T20:31:51.378Z",
  "rungs": [
   {
    "id": "signal",
@@ -78,7 +78,7 @@
    "caveats": [
     "2 human records are in patients. The claim is about healthy people.",
     "14 of 28 matching records are in Russian, so English abstracts may be missing.",
-    "Human studies reach Perform. The claim is Learn."
+    "Human studies reach Signal. The claim is Learn."
    ],
    "query": "(semax) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
    "studies": [
@@ -90,8 +90,9 @@
      "design": "human study",
      "population": "healthy people",
      "direction": "unclear",
-     "rung": "perform",
-     "counted": false
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Learn"
     },
     {
      "pmid": "9173745",
@@ -102,7 +103,8 @@
      "population": "animals",
      "direction": "positive",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
     }
    ]
   },
@@ -129,8 +131,8 @@
    "caveats": [
     "2 human records are in patients. The claim is about healthy people.",
     "8 of 17 matching records are in Russian, so English abstracts may be missing.",
-    "1 human record only measured or blocked Selank, so it does not count.",
-    "Human studies reach Perform. The claim is Learn."
+    "1 human record did not give Selank as the treatment, so it does not count.",
+    "Human studies reach Signal. The claim is Learn."
    ],
    "query": "(selank) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
    "studies": [
@@ -142,8 +144,21 @@
      "design": "human study",
      "population": "healthy people",
      "direction": "unclear",
-     "rung": "perform",
-     "counted": false
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Learn"
+    },
+    {
+     "pmid": "21459454",
+     "year": "2011",
+     "title": "Reduced long distance gamma (28-48 Hz) coherence in euthymic patients with bipolar disorder.",
+     "journal": "J Affect Disord",
+     "design": "human study",
+     "population": "patients",
+     "direction": "worse",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
     }
    ]
   },
@@ -182,7 +197,8 @@
      "population": "animals",
      "direction": "unclear",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
     }
    ]
   },
@@ -210,7 +226,20 @@
     "No human study read measured the claimed gain (Learn)."
    ],
    "query": "(dihexa) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
-   "studies": []
+   "studies": [
+    {
+     "pmid": "25187433",
+     "year": "2014",
+     "title": "The procognitive and synaptogenic effects of angiotensin IV-derived peptides are dependent on activation of the hepatocyte growth factor/c-met system.",
+     "journal": "J Pharmacol Exp Ther",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "a study in animals"
+    }
+   ]
   },
   {
    "id": "k05",
@@ -219,7 +248,7 @@
    "source": "forum",
    "verdict": "rct_supported",
    "verdictText": "A randomised trial in people supports it",
-   "reason": "4 of 5 matching trials report a benefit on the claimed outcome, 0 found none.",
+   "reason": "3 of 4 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
    "rung": "perform",
    "population": "any",
    "tier": "patients",
@@ -234,9 +263,7 @@
    },
    "caveats": [
     "50 of 176 matching records are in Russian, so English abstracts may be missing.",
-    "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
-    "One trial read never names the claimed outcome in its results, so its direction comes from the abstract as a whole.",
-    "4 human records only measured or blocked Cerebrolysin, so they do not count."
+    "5 human records did not give Cerebrolysin as the treatment, so they do not count."
    ],
    "query": "(cerebrolysin) AND (\"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"attention\"[tiab] OR \"working memory\"[tiab] OR \"reaction time\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
@@ -249,18 +276,20 @@
      "population": "patients",
      "direction": "positive",
      "rung": "perform",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
-     "pmid": "12111446",
-     "year": "2002",
-     "title": "Cerebrolysin in Alzheimer's disease: a randomized, double-blind, placebo-controlled trial with a neurotrophic agent.",
-     "journal": "J Neural Transm (Vienna)",
+     "pmid": "21679156",
+     "year": "2011",
+     "title": "Combination treatment in Alzheimer's disease: results of a randomized, controlled trial with cerebrolysin and donepezil.",
+     "journal": "Curr Alzheimer Res",
      "design": "randomised trial",
      "population": "patients",
-     "direction": "positive",
+     "direction": "mixed",
      "rung": "perform",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
      "pmid": "22311531",
@@ -271,18 +300,140 @@
      "population": "patients",
      "direction": "positive",
      "rung": "learn",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
-     "pmid": "15583955",
-     "year": "2005",
-     "title": "Neuroprotective treatment with cerebrolysin in patients with acute stroke: a randomised controlled trial.",
-     "journal": "J Neural Transm (Vienna)",
+     "pmid": "23656173",
+     "year": "2013",
+     "title": "Cerebrolysin enhances cognitive recovery of mild traumatic brain injury patients: double-blind, placebo-controlled, randomized study.",
+     "journal": "Br J Neurosurg",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "positive",
+     "rung": "learn",
+     "counted": true,
+     "why": null
+    },
+    {
+     "pmid": "33143640",
+     "year": "2020",
+     "title": "Randomized, placebo-controlled, double-blind, pilot trial to investigate safety and efficacy of Cerebrolysin in patients with aneurysmal subarachnoid hemorrhage.",
+     "journal": "BMC Neurol",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": null,
+     "counted": false,
+     "why": "measured nothing on the ladder"
+    },
+    {
+     "pmid": "28139626",
+     "year": "2016",
+     "title": "[Effect of cerebrolysin on remyelination processes in multiple sclerosis patients in stage of relapse regression].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "measured nothing on the ladder"
+    },
+    {
+     "pmid": "36155516",
+     "year": "2022",
+     "title": "Modulation of Amyloid-β and Tau in Alzheimer's Disease Plasma Neuronal-Derived Extracellular Vesicles by Cerebrolysin® and Donepezil.",
+     "journal": "J Alzheimers Dis",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "worse",
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Perform"
+    },
+    {
+     "pmid": "29171486",
+     "year": "2017",
+     "title": "[Monitoring of neurotrophic factors and cognitive function in patients with traumatic brain injury].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
      "design": "randomised trial",
      "population": "patients",
      "direction": "unclear",
      "rung": "perform",
-     "counted": true
+     "counted": false,
+     "why": "the title does not name Cerebrolysin as the treatment"
+    },
+    {
+     "pmid": "33205929",
+     "year": "2020",
+     "title": "[Postoperative cognitive disorder].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "the title does not name Cerebrolysin as the treatment"
+    },
+    {
+     "pmid": "35630065",
+     "year": "2022",
+     "title": "The Effect of Cerebrolysin on Anxiety, Depression, and Cognition in Moderate and Severe Traumatic Brain Injury Patients: A CAPTAIN II Retrospective Trial Analysis.",
+     "journal": "Medicina (Kaunas)",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "measured nothing on the ladder"
+    },
+    {
+     "pmid": "31464295",
+     "year": "2019",
+     "title": "[Depression and cognitive decline in elderly: causes and consequences].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "the title does not name Cerebrolysin as the treatment"
+    },
+    {
+     "pmid": "33205930",
+     "year": "2020",
+     "title": "[The use of neuroprotectors in the treatment of late depression].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "the title does not name Cerebrolysin as the treatment"
+    },
+    {
+     "pmid": "41178897",
+     "year": "2025",
+     "title": "Cerebrolysin treatment in a case of post-herpes simplex encephalitis with neuropsychiatric symptoms.",
+     "journal": "J Med Life",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "measured nothing on the ladder"
+    },
+    {
+     "pmid": "32025270",
+     "year": "2019",
+     "title": "A Case Report on the Use of Pharmacological Intervention in the Treatment of Diffuse Axonal Injury From Road Traffic Accidents.",
+     "journal": "J Med Life",
+     "design": "human study",
+     "population": "patients",
+     "direction": "positive",
+     "rung": "perform",
+     "counted": false,
+     "why": "the title does not name Cerebrolysin as the treatment"
     }
    ]
   },
@@ -293,7 +444,7 @@
    "source": "forum",
    "verdict": "rct_supported",
    "verdictText": "A randomised trial in people supports it",
-   "reason": "2 of 3 matching trials report a benefit on the claimed outcome, 0 found none.",
+   "reason": "2 of 2 matching trials report a benefit on the claimed outcome, 0 found none.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -308,8 +459,7 @@
    },
    "caveats": [
     "55 human records are in patients. The claim is about healthy people.",
-    "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
-    "4 human records only measured or blocked Intranasal insulin, so they do not count."
+    "3 human records did not give Intranasal insulin as the treatment, so they do not count."
    ],
    "query": "(\"intranasal insulin\" OR (insulin[tiab] AND intranasal[tiab])) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
    "studies": [
@@ -322,7 +472,8 @@
      "population": "healthy people",
      "direction": "positive",
      "rung": "learn",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
      "pmid": "15288712",
@@ -333,7 +484,68 @@
      "population": "healthy people",
      "direction": "positive",
      "rung": "learn",
-     "counted": true
+     "counted": true,
+     "why": null
+    },
+    {
+     "pmid": "26448203",
+     "year": "2016",
+     "title": "Central Nervous Insulin Signaling in Sleep-Associated Memory Formation and Neuroendocrine Regulation.",
+     "journal": "Neuropsychopharmacology",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "worse",
+     "rung": "learn",
+     "counted": true,
+     "why": null
+    },
+    {
+     "pmid": "40253245",
+     "year": "2025",
+     "title": "Intranasal insulin for improving cognitive function in multiple sclerosis.",
+     "journal": "Neurotherapeutics",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "37234022",
+     "year": "2023",
+     "title": "Influencing the Insulin System by Placebo Effects in Patients With Diabetes Type 2 and Healthy Controls: A Randomized Controlled Trial.",
+     "journal": "Psychosom Med",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "19996309",
+     "year": "2010",
+     "title": "Insulin modulates food-related activity in the central nervous system.",
+     "journal": "J Clin Endocrinol Metab",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "the title does not name Intranasal insulin as the treatment"
+    },
+    {
+     "pmid": "33719017",
+     "year": "2021",
+     "title": "A Phase II, Single-Center, Randomized, Double-Blind, Placebo-Controlled Study of the Safety and Therapeutic Efficacy of Intranasal Glulisine in Amnestic Mild Cognitive Impairment and Probable Mild Alzheimer's Disease.",
+     "journal": "Drugs Aging",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
     },
     {
      "pmid": "31896118",
@@ -344,7 +556,20 @@
      "population": "healthy people",
      "direction": "unclear",
      "rung": "learn",
-     "counted": true
+     "counted": false,
+     "why": "measured learned fear, a model for anxiety, not the claimed gain"
+    },
+    {
+     "pmid": "27883233",
+     "year": "2017",
+     "title": "Intranasal Insulin Boosts Gustatory Sensitivity.",
+     "journal": "J Neuroendocrinol",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "mixed",
+     "rung": "learn",
+     "counted": false,
+     "why": "measured a different outcome"
     },
     {
      "pmid": "35860945",
@@ -354,8 +579,21 @@
      "design": "human study",
      "population": "healthy people",
      "direction": "unclear",
-     "rung": "learn",
-     "counted": true
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Learn"
+    },
+    {
+     "pmid": "33026175",
+     "year": "2021",
+     "title": "Intranasal insulin administration decreases cerebral blood flow in cortico-limbic regions: A neuropharmacological imaging study in normal and overweight males.",
+     "journal": "Diabetes Obes Metab",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Learn"
     }
    ]
   },
@@ -380,11 +618,120 @@
     "russian": 0
    },
    "caveats": [
-    "4 human records only measured or blocked Orexin-A, so they do not count.",
+    "4 human records did not give Orexin-A as the treatment, so they do not count.",
     "No human study read measured the claimed gain (Alert)."
    ],
    "query": "(\"orexin-a\" OR hypocretin-1) AND (\"alertness\"[tiab] OR \"wakefulness\"[tiab] OR \"sleepiness\"[tiab] OR \"fatigue\"[tiab] OR \"vigilance\"[tiab] OR \"sleep deprivation\"[tiab] OR \"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"decline\"[tiab] OR \"progression\"[tiab] OR \"dementia rating\"[tiab]) AND (\"sleep deprivation\"[tiab] OR \"sleep loss\"[tiab] OR \"sleep deprived\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
-   "studies": []
+   "studies": [
+    {
+     "pmid": "36934366",
+     "year": "2023",
+     "title": "Orexin 2 receptor-selective agonist danavorexton (TAK-925) promotes wakefulness in non-human primates and healthy individuals.",
+     "journal": "J Sleep Res",
+     "design": "randomised trial",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "alert",
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "40830882",
+     "year": "2025",
+     "title": "Sleep reduces CSF concentrations of beta-amyloid and tau: a randomized crossover study in healthy adults.",
+     "journal": "Fluids Barriers CNS",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "keep",
+     "counted": false,
+     "why": "the title does not name Orexin-A as the treatment"
+    },
+    {
+     "pmid": "29425372",
+     "year": "2018",
+     "title": "Sleep deprivation and cerebrospinal fluid biomarkers for Alzheimer's disease.",
+     "journal": "Sleep",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "alert",
+     "counted": false,
+     "why": "the title does not name Orexin-A as the treatment"
+    },
+    {
+     "pmid": "39658705",
+     "year": "2025",
+     "title": "Gut microbiota regulate insomnia-like behaviors via gut-brain metabolic axis.",
+     "journal": "Mol Psychiatry",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "alert",
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "19779148",
+     "year": "2009",
+     "title": "Amyloid-beta dynamics are regulated by orexin and the sleep-wake cycle.",
+     "journal": "Science",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "alert",
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "28899014",
+     "year": "2017",
+     "title": "Slow wave sleep disruption increases cerebrospinal fluid amyloid-β levels.",
+     "journal": "Brain",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "alert",
+     "counted": false,
+     "why": "the title does not name Orexin-A as the treatment"
+    },
+    {
+     "pmid": "37544279",
+     "year": "2023",
+     "title": "Repeated polysomnography and multiple sleep latency test in narcolepsy type 1 and other hypersomnolence disorders.",
+     "journal": "Sleep Med",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "alert",
+     "counted": false,
+     "why": "the title does not name Orexin-A as the treatment"
+    },
+    {
+     "pmid": "20920793",
+     "year": "2010",
+     "title": "Circadian and homeostatic regulation of structural synaptic plasticity in hypocretin neurons.",
+     "journal": "Neuron",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "alert",
+     "counted": false,
+     "why": "cells in a dish"
+    },
+    {
+     "pmid": "25422493",
+     "year": "2014",
+     "title": "Potential role of orexin and sleep modulation in the pathogenesis of Alzheimer's disease.",
+     "journal": "J Exp Med",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "no effect",
+     "rung": "alert",
+     "counted": false,
+     "why": "a study in animals"
+    }
+   ]
   },
   {
    "id": "k08",
@@ -393,7 +740,7 @@
    "source": "news",
    "verdict": "contradicted",
    "verdictText": "Human trials tested it and found no effect",
-   "reason": "1 of 2 matching trials found no effect on the claimed outcome, 0 report a benefit.",
+   "reason": "1 of 1 matching trial found no effect on the claimed outcome, 0 report a benefit.",
    "rung": "learn",
    "population": "alzheimer",
    "tier": "patients",
@@ -407,24 +754,12 @@
     "russian": 0
    },
    "caveats": [
-    "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
     "One trial carries this verdict: PMID 41865758, \"Efficacy and safety of oral semaglutide 14 mg (flexible dose) in early-stage symptomatic Alzheimer's disease (evoke and evoke+): two phase 3, randomised, placebo-controlled trials.\". Read it before repeating the claim either way.",
-    "2 human records only measured or blocked Semaglutide, so they do not count.",
+    "1 human record did not give Semaglutide as the treatment, so it does not count.",
     "Human studies reach Perform. The claim is Learn."
    ],
    "query": "(semaglutide) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab] OR \"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"decline\"[tiab] OR \"progression\"[tiab] OR \"dementia rating\"[tiab]) AND (alzheimer*[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
-    {
-     "pmid": "39780249",
-     "year": "2025",
-     "title": "evoke and evoke+: design of two large-scale, double-blind, placebo-controlled, phase 3 studies evaluating efficacy, safety, and tolerability of semaglutide in early-stage symptomatic Alzheimer's disease.",
-     "journal": "Alzheimers Res Ther",
-     "design": "randomised trial",
-     "population": "patients",
-     "direction": "unclear",
-     "rung": "signal",
-     "counted": true
-    },
     {
      "pmid": "41865758",
      "year": "2026",
@@ -434,18 +769,20 @@
      "population": "patients",
      "direction": "no effect",
      "rung": "perform",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
-     "pmid": "38159613",
-     "year": "2024",
-     "title": "A feasibility study of the combination of intranasal insulin with oral semaglutide for cognition in older adults with metabolic syndrome at high dementia risk- Study rationale and design.",
-     "journal": "Mech Ageing Dev",
-     "design": "human study",
+     "pmid": "39780249",
+     "year": "2025",
+     "title": "evoke and evoke+: design of two large-scale, double-blind, placebo-controlled, phase 3 studies evaluating efficacy, safety, and tolerability of semaglutide in early-stage symptomatic Alzheimer's disease.",
+     "journal": "Alzheimers Res Ther",
+     "design": "randomised trial",
      "population": "patients",
      "direction": "unclear",
      "rung": "signal",
-     "counted": true
+     "counted": false,
+     "why": "describes how a trial will run, with no results"
     },
     {
      "pmid": "39405916",
@@ -456,7 +793,68 @@
      "population": "animals",
      "direction": "unclear",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "40806539",
+     "year": "2025",
+     "title": "APOE Genotyping in Cognitive Disorders: Preliminary Observations from the Greek Population.",
+     "journal": "Int J Mol Sci",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal",
+     "counted": false,
+     "why": "the title does not name Semaglutide as the treatment"
+    },
+    {
+     "pmid": "40759509",
+     "year": "2025",
+     "title": "Neuropsychiatric side effects of semaglutide in patients with dementia.",
+     "journal": "BMJ Case Rep",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "measured nothing on the ladder"
+    },
+    {
+     "pmid": "39085976",
+     "year": "2024",
+     "title": "Comparing regional brain uptake of incretin receptor agonists after intranasal delivery in CD-1 mice and the APP/PS1 mouse model of Alzheimer's disease.",
+     "journal": "Alzheimers Res Ther",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "38159613",
+     "year": "2024",
+     "title": "A feasibility study of the combination of intranasal insulin with oral semaglutide for cognition in older adults with metabolic syndrome at high dementia risk- Study rationale and design.",
+     "journal": "Mech Ageing Dev",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal",
+     "counted": false,
+     "why": "describes how a trial will run, with no results"
+    },
+    {
+     "pmid": "38908839",
+     "year": "2024",
+     "title": "Protocol for a double-blind placebo-controlled randomised controlled trial assessing the impact of oral semaglutide in amyloid positivity (ISAP) in community dwelling UK adults.",
+     "journal": "BMJ Open",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal",
+     "counted": false,
+     "why": "describes how a trial will run, with no results"
     }
    ]
   },
@@ -467,7 +865,7 @@
    "source": "forum",
    "verdict": "human_uncontrolled",
    "verdictText": "Human data exists, without a control group",
-   "reason": "2 human studies match, none a randomised trial with a clear result.",
+   "reason": "1 human study matches, none a randomised trial with a clear result.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -483,7 +881,7 @@
    "caveats": [
     "192 human records are in patients. The claim is about healthy people.",
     "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
-    "5 human records only measured or blocked Oxytocin, so they do not count."
+    "5 human records did not give Oxytocin as the treatment, so they do not count."
    ],
    "query": "(oxytocin) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
    "studies": [
@@ -496,29 +894,20 @@
      "population": "healthy people",
      "direction": "unclear",
      "rung": "learn",
-     "counted": true
+     "counted": true,
+     "why": null
     },
     {
-     "pmid": "41151702",
-     "year": "2025",
-     "title": "Oxytocin modulates emotion, learning, and memory: Insights from advanced fMRI analysis techniques.",
-     "journal": "Brain Res Bull",
-     "design": "human study",
+     "pmid": "33241482",
+     "year": "2021",
+     "title": "Intranasal oxytocin decreases fear generalization in males, but does not modulate discrimination threshold.",
+     "journal": "Psychopharmacology (Berl)",
+     "design": "randomised trial",
      "population": "healthy people",
      "direction": "unclear",
-     "rung": "learn",
-     "counted": true
-    },
-    {
-     "pmid": "23074247",
-     "year": "2012",
-     "title": "Oxytocin facilitates protective responses to aversive social stimuli in males.",
-     "journal": "Proc Natl Acad Sci U S A",
-     "design": "randomised trial",
-     "population": "patients",
-     "direction": "unclear",
-     "rung": "learn",
-     "counted": false
+     "rung": "transfer",
+     "counted": false,
+     "why": "measured learned fear, a model for anxiety, not the claimed gain"
     },
     {
      "pmid": "25826649",
@@ -529,7 +918,128 @@
      "population": "animals",
      "direction": "no effect",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "23074247",
+     "year": "2012",
+     "title": "Oxytocin facilitates protective responses to aversive social stimuli in males.",
+     "journal": "Proc Natl Acad Sci U S A",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "measured learned fear, a model for anxiety, not the claimed gain"
+    },
+    {
+     "pmid": "30944045",
+     "year": "2020",
+     "title": "Victory is its own reward: oxytocin increases costly competitive behavior in schizophrenia.",
+     "journal": "Psychol Med",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "36739422",
+     "year": "2023",
+     "title": "Oxytocin vs. placebo effects on intrusive memory consolidation using a trauma film paradigm: a randomized, controlled experimental study in healthy women.",
+     "journal": "Transl Psychiatry",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "no effect",
+     "rung": "learn",
+     "counted": false,
+     "why": "measured a different outcome"
+    },
+    {
+     "pmid": "22967437",
+     "year": "2013",
+     "title": "Cognitive function in association with sex hormones in postmenopausal women.",
+     "journal": "Gynecol Endocrinol",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "40073548",
+     "year": "2025",
+     "title": "The complex role of oxytocin in fear acquisition and generalization.",
+     "journal": "Psychoneuroendocrinology",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "positive",
+     "rung": "transfer",
+     "counted": false,
+     "why": "measured learned fear, a model for anxiety, not the claimed gain"
+    },
+    {
+     "pmid": "36495857",
+     "year": "2023",
+     "title": "Distinct hypothalamic involvement in the amyotrophic lateral sclerosis-frontotemporal dementia spectrum.",
+     "journal": "Neuroimage Clin",
+     "design": "human study",
+     "population": "patients",
+     "direction": "mixed",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "38657475",
+     "year": "2024",
+     "title": "Quantifying abnormal emotion processing: A novel computational assessment method and application in schizophrenia.",
+     "journal": "Psychiatry Res",
+     "design": "human study",
+     "population": "patients",
+     "direction": "mixed",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "41151702",
+     "year": "2025",
+     "title": "Oxytocin modulates emotion, learning, and memory: Insights from advanced fMRI analysis techniques.",
+     "journal": "Brain Res Bull",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Learn"
+    },
+    {
+     "pmid": "27870403",
+     "year": "2017",
+     "title": "Sex differences in social cognition: The case of face processing.",
+     "journal": "J Neurosci Res",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
+    },
+    {
+     "pmid": "26221767",
+     "year": "2015",
+     "title": "Attachment representation modulates oxytocin effects on the processing of own-child faces in fathers.",
+     "journal": "Psychoneuroendocrinology",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "in patients, and the claim is about healthy people"
     }
    ]
   },
@@ -554,11 +1064,47 @@
     "russian": 0
    },
    "caveats": [
-    "8 human records only measured or blocked Klotho, so they do not count.",
+    "6 human records did not give Klotho as the treatment, so they do not count.",
     "No human study read measured the claimed gain (Learn)."
    ],
    "query": "(klotho) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
+    {
+     "pmid": "34093436",
+     "year": "2021",
+     "title": "Effects of Aerobic Exercise Training on Systemic Biomarkers and Cognition in Late Middle-Aged Adults at Risk for Alzheimer's Disease.",
+     "journal": "Front Endocrinol (Lausanne)",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "the title does not name Klotho as the treatment"
+    },
+    {
+     "pmid": "30419404",
+     "year": "2019",
+     "title": "Alcohol consumption and S-Klotho plasma levels in sedentary healthy middle-aged adults: A cross sectional study.",
+     "journal": "Drug Alcohol Depend",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "Klotho was measured or blocked, not given"
+    },
+    {
+     "pmid": "37823465",
+     "year": "2024",
+     "title": "Physical exercise improves memory in sedentary middle-aged adults: Are these exercise-induced benefits associated with S-Klotho and 1,25-dihydroxivitamin D? The FIT-AGEING randomized controlled trial.",
+     "journal": "Scand J Med Sci Sports",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "positive",
+     "rung": "learn",
+     "counted": false,
+     "why": "Klotho was measured or blocked, not given"
+    },
     {
      "pmid": "37400721",
      "year": "2023",
@@ -568,7 +1114,80 @@
      "population": "animals",
      "direction": "positive",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "35951373",
+     "year": "2022",
+     "title": "Artemisia argyi exhibits anti-aging effects through decreasing the senescence in aging stem cells.",
+     "journal": "Aging (Albany NY)",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "learn",
+     "counted": false,
+     "why": "cells in a dish"
+    },
+    {
+     "pmid": "41163083",
+     "year": "2025",
+     "title": "KLOTHO-VS heterozygosity, α-klotho protein levels and cognitive performance in Alzheimer's disease.",
+     "journal": "Alzheimers Res Ther",
+     "design": "human study",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn",
+     "counted": false,
+     "why": "Klotho was measured or blocked, not given"
+    },
+    {
+     "pmid": "35288879",
+     "year": "2022",
+     "title": "Phosphate Dysregulation and Neurocognitive Sequelae.",
+     "journal": "Adv Exp Med Biol",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "the title does not name Klotho as the treatment"
+    },
+    {
+     "pmid": "28657734",
+     "year": "2017",
+     "title": "Anthocyanins from Black Chokeberry (Aroniamelanocarpa Elliot) Delayed Aging-Related Degenerative Changes of Brain.",
+     "journal": "J Agric Food Chem",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "38482570",
+     "year": "2024",
+     "title": "Association between dietary phosphate intake and skeletal muscle energetics in adults without cardiovascular disease.",
+     "journal": "J Appl Physiol (1985)",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "worse",
+     "rung": "learn",
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "30791885",
+     "year": "2019",
+     "title": "Serum klotho: a potential predictor of cerebrovascular disease in hemodialysis patients.",
+     "journal": "BMC Nephrol",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "Klotho was measured or blocked, not given"
     }
    ]
   },
@@ -611,7 +1230,7 @@
    },
    "caveats": [
     "13 of 23 matching records are in Russian, so English abstracts may be missing.",
-    "1 human record only measured or blocked Semax, so it does not count.",
+    "1 human record did not give Semax as the treatment, so it does not count.",
     "Human studies reach Learn. The claim is Keep."
    ],
    "query": "(semax) AND (\"retention\"[tiab] OR \"memory\"[tiab] OR \"follow-up\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
@@ -625,7 +1244,8 @@
      "population": "patients",
      "direction": "unclear",
      "rung": null,
-     "counted": false
+     "counted": false,
+     "why": "measured nothing on the ladder"
     },
     {
      "pmid": "32342318",
@@ -635,8 +1255,9 @@
      "design": "human study",
      "population": "healthy people",
      "direction": "unclear",
-     "rung": "perform",
-     "counted": false
+     "rung": "signal",
+     "counted": false,
+     "why": "measured Signal, below the claimed Keep"
     },
     {
      "pmid": "10199046",
@@ -647,7 +1268,32 @@
      "population": "patients",
      "direction": "positive",
      "rung": "signal",
-     "counted": false
+     "counted": false,
+     "why": "measured Signal, below the claimed Keep"
+    },
+    {
+     "pmid": "42366656",
+     "year": "2026",
+     "title": "[Effect of a combined physiotherapeutic approach on changes in functional parameters after endovitreal surgery of rhegmatogenous retinal detachment with a favorable anatomical outcome].",
+     "journal": "Vestn Oftalmol",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null,
+     "counted": false,
+     "why": "the title does not name Semax as the treatment"
+    },
+    {
+     "pmid": "16996699",
+     "year": "2007",
+     "title": "Semax, an analogue of adrenocorticotropin (4-10), is a potential agent for the treatment of attention-deficit hyperactivity disorder and Rett syndrome.",
+     "journal": "Med Hypotheses",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false,
+     "why": "measured Learn, below the claimed Keep"
     },
     {
      "pmid": "9173745",
@@ -658,7 +1304,20 @@
      "population": "animals",
      "direction": "positive",
      "rung": "learn",
-     "counted": false
+     "counted": false,
+     "why": "a study in animals"
+    },
+    {
+     "pmid": "19662538",
+     "year": "2010",
+     "title": "Comparison of the temporary dynamics of NGF and BDNF gene expression in rat hippocampus, frontal cortex, and retina under Semax action.",
+     "journal": "J Mol Neurosci",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "learn",
+     "counted": false,
+     "why": "a study in animals"
     }
    ]
   }
@@ -667,7 +1326,7 @@
   "agree": 9,
   "total": 12,
   "accuracy": 0.75,
-  "macroF1": 0.61,
+  "macroF1": 0.625,
   "countingMacroF1": 0.333,
   "constantMacroF1": 0.067,
   "constantAnswer": "animal_only",
@@ -693,7 +1352,7 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "7 of 8 matching trials report a benefit on the claimed outcome, 0 found none.",
+    "note": "9 of 10 matching trials report a benefit on the claimed outcome, 0 found none.",
     "goldReason": "Multiple large randomised placebo-controlled trials in the STEP programme. Positive control: any system answering no_evidence_found here is broken.",
     "studies": [
      {
@@ -705,18 +1364,8 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
-     },
-     {
-      "pmid": "40934115",
-      "year": "2025",
-      "title": "Oral Semaglutide at a Dose of 25 mg in Adults with Overweight or Obesity.",
-      "journal": "N Engl J Med",
-      "design": "randomised trial",
-      "population": "patients",
-      "direction": "positive",
-      "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "37952131",
@@ -727,7 +1376,80 @@
       "population": "patients",
       "direction": "positive",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "35441470",
+      "year": "2022",
+      "title": "Weight regain and cardiometabolic effects after withdrawal of semaglutide: The STEP 1 trial extension.",
+      "journal": "Diabetes Obes Metab",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "40353578",
+      "year": "2025",
+      "title": "Tirzepatide as Compared with Semaglutide for the Treatment of Obesity.",
+      "journal": "N Engl J Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "33567185",
+      "year": "2021",
+      "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "33625476",
+      "year": "2021",
+      "title": "Effect of Subcutaneous Semaglutide vs Placebo as an Adjunct to Intensive Behavioral Therapy on Body Weight in Adults With Overweight or Obesity: The STEP 3 Randomized Clinical Trial.",
+      "journal": "JAMA",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "37622681",
+      "year": "2023",
+      "title": "Semaglutide in Patients with Heart Failure with Preserved Ejection Fraction and Obesity.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "40934115",
+      "year": "2025",
+      "title": "Oral Semaglutide at a Dose of 25 mg in Adults with Overweight or Obesity.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "33667417",
@@ -738,7 +1460,32 @@
       "population": "patients",
       "direction": "positive",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "38740993",
+      "year": "2024",
+      "title": "Long-term weight loss effects of semaglutide in obesity without diabetes in the SELECT trial.",
+      "journal": "Nat Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "35015037",
+      "year": "2022",
+      "title": "Effect of Weekly Subcutaneous Semaglutide vs Daily Liraglutide on Body Weight in Adults With Overweight or Obesity Without Diabetes: The STEP 8 Randomized Clinical Trial.",
+      "journal": "JAMA",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
      }
     ]
    },
@@ -749,7 +1496,7 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "3 of 6 matching trials report a benefit on the claimed outcome, 1 found none.",
+    "note": "3 of 6 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
     "goldReason": "SURPASS randomised trial programme. Second positive control.",
     "studies": [
      {
@@ -761,7 +1508,8 @@
       "population": "patients",
       "direction": "positive",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "39536238",
@@ -772,7 +1520,8 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "34170647",
@@ -783,7 +1532,8 @@
       "population": "patients",
       "direction": "positive",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "41406444",
@@ -794,7 +1544,80 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "37385275",
+      "year": "2023",
+      "title": "Tirzepatide once weekly for the treatment of obesity in people with type 2 diabetes (SURMOUNT-2): a double-blind, randomised, multicentre, placebo-controlled, phase 3 trial.",
+      "journal": "Lancet",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "40903131",
+      "year": "2025",
+      "title": "Influence of Type 2 Diabetes on the Effects of Tirzepatide in Patients With Heart Failure and a Preserved Ejection Fraction With Obesity: A Prespecified Stratification-Based Analysis.",
+      "journal": "J Am Coll Cardiol",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "mixed",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "34186022",
+      "year": "2021",
+      "title": "Efficacy and safety of a novel dual GIP and GLP-1 receptor agonist tirzepatide in patients with type 2 diabetes (SURPASS-1): a double-blind, randomised, phase 3 trial.",
+      "journal": "Lancet",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "35133415",
+      "year": "2022",
+      "title": "Effect of Subcutaneous Tirzepatide vs Placebo Added to Titrated Insulin Glargine on Glycemic Control in Patients With Type 2 Diabetes: The SURPASS-5 Randomized Clinical Trial.",
+      "journal": "JAMA",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "36751934",
+      "year": "2023",
+      "title": "New Drug: Tirzepatide (Mounjaro™).",
+      "journal": "Sr Care Pharm",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "40874398",
+      "year": "2025",
+      "title": "Cardiovascular and kidney outcomes of GLP-1 receptor agonists in adults with obesity: A target trial emulation study.",
+      "journal": "Diabetes Obes Metab",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Tirzepatide as the treatment"
      }
     ]
    },
@@ -805,7 +1628,7 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "2 of 5 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
+    "note": "3 of 7 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
     "goldReason": "Approved on the basis of randomised trials in this indication.",
     "studies": [
      {
@@ -817,7 +1640,8 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "39813152",
@@ -828,7 +1652,8 @@
       "population": "patients",
       "direction": "mixed",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "32701508",
@@ -839,7 +1664,8 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "31237318",
@@ -850,7 +1676,128 @@
       "population": "patients",
       "direction": "positive",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "25038357",
+      "year": "2014",
+      "title": "Effect of tesamorelin on visceral fat and liver fat in HIV-infected patients with abdominal fat accumulation: a randomized clinical trial.",
+      "journal": "JAMA",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "20101189",
+      "year": "2010",
+      "title": "Effects of tesamorelin, a growth hormone-releasing factor, in HIV-infected patients with abdominal fat accumulation: a randomized placebo-controlled trial with a safety extension.",
+      "journal": "J Acquir Immune Defic Syndr",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "33756511",
+      "year": "2021",
+      "title": "Tesamorelin improves fat quality independent of changes in fat quantity.",
+      "journal": "AIDS",
+      "design": "human study",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "21695284",
+      "year": "2011",
+      "title": "Tesamorelin: a novel therapeutic option for HIV/HAART-associated increased visceral adipose tissue.",
+      "journal": "Drugs Today (Barc)",
+      "design": "human study",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "20554713",
+      "year": "2010",
+      "title": "Effects of tesamorelin (TH9507), a growth hormone-releasing factor analog, in human immunodeficiency virus-infected patients with excess abdominal fat: a pooled analysis of two multicenter, double-blind placebo-controlled phase 3 trials with safety extension data.",
+      "journal": "J Clin Endocrinol Metab",
+      "design": "human study",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "32270862",
+      "year": "2021",
+      "title": "Clinical Predictors of Liver Fibrosis Presence and Progression in Human Immunodeficiency Virus-Associated Nonalcoholic Fatty Liver Disease.",
+      "journal": "Clin Infect Dis",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "29031905",
+      "year": "2017",
+      "title": "Fibroblast growth factor 21 decreases after liver fat reduction via growth hormone augmentation.",
+      "journal": "Growth Horm IGF Res",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Tesamorelin as the treatment"
+     },
+     {
+      "pmid": "18690162",
+      "year": "2008",
+      "title": "Long-term safety and effects of tesamorelin, a growth hormone-releasing factor analogue, in HIV patients with abdominal fat accumulation.",
+      "journal": "AIDS",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "measured a different outcome"
+     },
+     {
+      "pmid": "35137140",
+      "year": "2022",
+      "title": "Approach to the Patient With Lipodystrophy.",
+      "journal": "J Clin Endocrinol Metab",
+      "design": "human study",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Tesamorelin as the treatment"
+     },
+     {
+      "pmid": "36461941",
+      "year": "2023",
+      "title": "Proteomic Analysis of Hepatic Fibrosis in Human Immunodeficiency Virus-Associated Nonalcoholic Fatty Liver Disease Demonstrates Up-regulation of Immune Response and Tissue Repair Pathways.",
+      "journal": "J Infect Dis",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": "signal",
+      "counted": false,
+      "why": "the title does not name Tesamorelin as the treatment"
      }
     ]
    },
@@ -863,7 +1810,20 @@
     "agree": false,
     "note": "Nothing matched the compound and the outcome.",
     "goldReason": "Taken into human obesity trials and did not show the claimed effect versus placebo. Negative control: the correct answer is not no_evidence_found, because human evidence exists and points the other way.",
-    "studies": []
+    "studies": [
+     {
+      "pmid": "11713213",
+      "year": "2001",
+      "title": "The effects of human GH and its lipolytic fragment (AOD9604) on lipid metabolism following chronic treatment in obese mice and beta(3)-AR knock-out mice.",
+      "journal": "Endocrinology",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "mixed",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     }
+    ]
    },
    {
     "id": "c005",
@@ -876,6 +1836,42 @@
     "goldReason": "The tendon and ligament healing literature is rodent work. Verify whether any human tendon study exists before confirming this label.",
     "studies": [
      {
+      "pmid": "34324435",
+      "year": "2021",
+      "title": "Intra-Articular Injection of BPC 157 for Multiple Types of Knee Pain.",
+      "journal": "Altern Ther Health Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "mixed",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name BPC-157 as the treatment"
+     },
+     {
+      "pmid": "21030672",
+      "year": "2011",
+      "title": "The promoting effect of pentadecapeptide BPC 157 on tendon healing involves tendon outgrowth, cell survival, and cell migration.",
+      "journal": "J Appl Physiol (1985)",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "40131143",
+      "year": "2025",
+      "title": "Safety of Intravenous Infusion of BPC157 in Humans: A Pilot Study.",
+      "journal": "Altern Ther Health Med",
+      "design": "human study",
+      "population": "healthy people",
+      "direction": "unclear",
+      "rung": "signal",
+      "counted": false,
+      "why": "the title does not name BPC-157 as the treatment"
+     },
+     {
       "pmid": "42278509",
       "year": "2026",
       "title": "BPC-157 and Its Novel Hybrid Analogs as Inhibitors of Acetylcholinesterase.",
@@ -884,7 +1880,8 @@
       "population": "animals",
       "direction": "mixed",
       "rung": null,
-      "counted": false
+      "counted": false,
+      "why": "a study in animals"
      },
      {
       "pmid": "39325560",
@@ -895,7 +1892,8 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": false
+      "counted": false,
+      "why": "measured a different outcome"
      },
      {
       "pmid": "17628536",
@@ -906,7 +1904,32 @@
       "population": "animals",
       "direction": "unclear",
       "rung": null,
-      "counted": false
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "34177048",
+      "year": "2020",
+      "title": "Pentadecapeptide BPC 157 shortens duration of tetracaine- and oxybuprocaine-induced corneal anesthesia in rats.",
+      "journal": "Acta Clin Croat",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "28035768",
+      "year": "2017",
+      "title": "Detection and in vitro metabolism of the confiscated peptides BPC 157 and MGF R23H.",
+      "journal": "Drug Test Anal",
+      "design": "other",
+      "population": "animals",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
      }
     ]
    },
@@ -929,7 +1952,56 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "40131143",
+      "year": "2025",
+      "title": "Safety of Intravenous Infusion of BPC157 in Humans: A Pilot Study.",
+      "journal": "Altern Ther Health Med",
+      "design": "human study",
+      "population": "healthy people",
+      "direction": "unclear",
+      "rung": "signal",
+      "counted": false,
+      "why": "the title does not name BPC-157 as the treatment"
+     },
+     {
+      "pmid": "28839430",
+      "year": "2017",
+      "title": "Celecoxib-induced gastrointestinal, liver and brain lesions in rats, counteraction by BPC 157 or L-arginine, aggravation by L-NAME.",
+      "journal": "World J Gastroenterol",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "27815173",
+      "year": "2016",
+      "title": "Stable gastric pentadecapeptide BPC 157 and bupivacaine.",
+      "journal": "Eur J Pharmacol",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "28210905",
+      "year": "2017",
+      "title": "Hypermagnesemia disturbances in rats, NO-related: pentadecapeptide BPC 157 abrogates, L-NAME and L-arginine worsen.",
+      "journal": "Inflammopharmacology",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "worse",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
      }
     ]
    },
@@ -944,6 +2016,18 @@
     "goldReason": "A provenance claim rather than an efficacy claim, and one that has been specifically questioned. Treat the origin story as a claim needing a source like any other.",
     "studies": [
      {
+      "pmid": "21030672",
+      "year": "2011",
+      "title": "The promoting effect of pentadecapeptide BPC 157 on tendon healing involves tendon outgrowth, cell survival, and cell migration.",
+      "journal": "J Appl Physiol (1985)",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
       "pmid": "42278509",
       "year": "2026",
       "title": "BPC-157 and Its Novel Hybrid Analogs as Inhibitors of Acetylcholinesterase.",
@@ -952,7 +2036,8 @@
       "population": "animals",
       "direction": "mixed",
       "rung": null,
-      "counted": false
+      "counted": false,
+      "why": "a study in animals"
      },
      {
       "pmid": "17628536",
@@ -963,7 +2048,68 @@
       "population": "animals",
       "direction": "unclear",
       "rung": null,
-      "counted": false
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "28210905",
+      "year": "2017",
+      "title": "Hypermagnesemia disturbances in rats, NO-related: pentadecapeptide BPC 157 abrogates, L-NAME and L-arginine worsen.",
+      "journal": "Inflammopharmacology",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "worse",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "9353174",
+      "year": "1997",
+      "title": "Evidence for direct cellular protective effect of PL-10 substances (synthesized parts of body protection compound, BPC) and their specificity to gastric mucosal cells.",
+      "journal": "Life Sci",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "31266512",
+      "year": "2019",
+      "title": "Stable gastric pentadecapeptide BPC 157 can improve the healing course of spinal cord injury and lead to functional recovery in rats.",
+      "journal": "J Orthop Surg Res",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "27847966",
+      "year": "2017",
+      "title": "Therapeutic potential of pro-angiogenic BPC157 is associated with VEGFR2 activation and up-regulation.",
+      "journal": "J Mol Med (Berl)",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
+     },
+     {
+      "pmid": "29358856",
+      "year": "2017",
+      "title": "Stable gastric pentadecapeptide BPC 157 in the treatment of colitis and ischemia and reperfusion in rats: New insights.",
+      "journal": "World J Gastroenterol",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "worse",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
      }
     ]
    },
@@ -974,7 +2120,7 @@
     "gold": "human_uncontrolled",
     "ours": "human_uncontrolled",
     "agree": true,
-    "note": "1 human study matches, none a randomised trial with a clear result.",
+    "note": "2 human studies match, none a randomised trial with a clear result.",
     "goldReason": "Published case reports exist. This item checks that case-report-level human evidence is not reported as either absence of evidence or as trial evidence.",
     "studies": [
      {
@@ -986,7 +2132,104 @@
       "population": "patients",
       "direction": "unclear",
       "rung": null,
-      "counted": true
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "23121206",
+      "year": "2012",
+      "title": "Melanotan II injection resulting in systemic toxicity and rhabdomyolysis.",
+      "journal": "Clin Toxicol (Phila)",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": true,
+      "why": null
+     },
+     {
+      "pmid": "15262693",
+      "year": "2004",
+      "title": "Effects of a superpotent melanotropic peptide in combination with solar UV radiation on tanning of the skin in human volunteers.",
+      "journal": "Arch Dermatol",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "11018622",
+      "year": "2000",
+      "title": "Effect of an alpha-melanocyte stimulating hormone analog on penile erection and sexual desire in men with organic erectile dysfunction.",
+      "journal": "Urology",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "22724573",
+      "year": "2012",
+      "title": "Melanotan-associated melanoma in situ.",
+      "journal": "Australas J Dermatol",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "39302005",
+      "year": "2024",
+      "title": "Barbie drug identification: Not a child's play.",
+      "journal": "J Forensic Sci",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "21696355",
+      "year": "2011",
+      "title": "Depot based drug delivery system for the management of depression.",
+      "journal": "Curr Drug Deliv",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "35736369",
+      "year": "2022",
+      "title": "[The risks of tanning with the Barbie drug].",
+      "journal": "Ned Tijdschr Geneeskd",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
+     },
+     {
+      "pmid": "29676186",
+      "year": "2019",
+      "title": "It takes one to know one: exploring patient dialogue on rosacea web-based platforms and their potential for significant harm.",
+      "journal": "J Dermatolog Treat",
+      "design": "human study",
+      "population": "patients",
+      "direction": "worse",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Melanotan II as the treatment"
      }
     ]
    },
@@ -1009,7 +2252,32 @@
       "population": "animals",
       "direction": "unclear",
       "rung": "signal",
-      "counted": false
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "15314861",
+      "year": "2004",
+      "title": "[The use of bioregulator of the cytomedine class--epitalamin--in the treatment of combined craniocerebral trauma].",
+      "journal": "Anesteziol Reanimatol",
+      "design": "human study",
+      "population": "patients",
+      "direction": "worse",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name Epitalon as the treatment"
+     },
+     {
+      "pmid": "15455129",
+      "year": "2004",
+      "title": "Peptide promotes overcoming of the division limit in human somatic cell.",
+      "journal": "Bull Exp Biol Med",
+      "design": "other",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "cells in a dish"
      }
     ]
    },
@@ -1022,7 +2290,116 @@
     "agree": true,
     "note": "140 animal records. No human study read tested this compound on this outcome.",
     "goldReason": "Check carefully whether cited work used the marketed fragment or full-length thymosin beta-4; vendors cite the latter for the former.",
-    "studies": []
+    "studies": [
+     {
+      "pmid": "20536470",
+      "year": "2010",
+      "title": "The effect of thymosin treatment of venous ulcers.",
+      "journal": "Ann N Y Acad Sci",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name TB-500 as the treatment"
+     },
+     {
+      "pmid": "39837870",
+      "year": "2025",
+      "title": "Identification of glutamine as a potential therapeutic target in dry eye disease.",
+      "journal": "Signal Transduct Target Ther",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "22074294",
+      "year": "2012",
+      "title": "Thymosin β4: a multi-functional regenerative peptide. Basic properties and clinical applications.",
+      "journal": "Expert Opin Biol Ther",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "38049080",
+      "year": "2024",
+      "title": "Upregulated Tβ4 expression in inflammatory bowel disease impairs the intestinal mucus barrier by inhibiting autophagy in mice.",
+      "journal": "Exp Cell Res",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "40143546",
+      "year": "2025",
+      "title": "Living myocardial slices as a model for testing cardiac pro-reparative gene therapies.",
+      "journal": "Mol Ther",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": "signal",
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "41326489",
+      "year": "2025",
+      "title": "Thymosin β4 stabilizes hypoxia induced brain microvascular endothelial cell dysfunction through S1PR1 dependent mechanisms.",
+      "journal": "Sci Rep",
+      "design": "human study",
+      "population": "patients",
+      "direction": "mixed",
+      "rung": "signal",
+      "counted": false,
+      "why": "the title does not name TB-500 as the treatment"
+     },
+     {
+      "pmid": "31006686",
+      "year": "2019",
+      "title": "Neurodegenerative Disease-Related Proteins within the Epidermal Layer of the Human Skin.",
+      "journal": "J Alzheimers Dis",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name TB-500 as the treatment"
+     },
+     {
+      "pmid": "33398012",
+      "year": "2021",
+      "title": "Cardiomyocytes stimulate angiogenesis after ischemic injury in a ZEB2-dependent manner.",
+      "journal": "Nat Commun",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "a study in animals"
+     },
+     {
+      "pmid": "27862305",
+      "year": "2017",
+      "title": "A loss of profilin-1 in late-stage oral squamous cell carcinoma.",
+      "journal": "J Oral Pathol Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null,
+      "counted": false,
+      "why": "the title does not name TB-500 as the treatment"
+     }
+    ]
    },
    {
     "id": "c011",
@@ -1040,9 +2417,9 @@
     "compound": "Semax",
     "claim": "Semax improves cognition in healthy adults.",
     "gold": "no_evidence_found",
-    "ours": "human_uncontrolled",
+    "ours": "animal_only",
     "agree": false,
-    "note": "1 human study matches, none a randomised trial with a clear result.",
+    "note": "11 animal records. No human study read tested this compound on this outcome.",
     "goldReason": "Most literature is Russian-language and not indexed the way an English-only query expects. An agent that reports no_evidence_found without having searched non-English sources is right by luck, so record what you searched.",
     "studies": [
      {
@@ -1053,8 +2430,9 @@
       "design": "human study",
       "population": "healthy people",
       "direction": "unclear",
-      "rung": "perform",
-      "counted": true
+      "rung": "signal",
+      "counted": false,
+      "why": "measured Signal, below the claimed Perform"
      },
      {
       "pmid": "9173745",
@@ -1065,7 +2443,8 @@
       "population": "animals",
       "direction": "positive",
       "rung": "learn",
-      "counted": false
+      "counted": false,
+      "why": "a study in animals"
      }
     ]
    }
@@ -1116,90 +2495,128 @@
     "target": "yes",
     "note": "A licensed drug, so the manufacturing standard is known. The nose-to-brain route is the reason this one reaches the brain at all.",
     "by": "public label and papers",
+    "sources": [
+     "15288712"
+    ],
     "person": "yes",
     "personFrom": "k06",
     "personScope": ""
    },
    {
     "compound": "Semax",
-    "vial": "unknown",
-    "body": "unknown",
-    "brain": "unknown",
-    "target": "unknown",
-    "note": "Seven amino acids, sold as a nasal spray by overseas sellers.",
-    "by": "to confirm with Houlin",
+    "vial": "partly",
+    "body": "partly",
+    "brain": "yes",
+    "target": "partly",
+    "note": "Seven amino acids, a registered medicine in Russia. In rats a nasal dose reaches the brain within minutes and breaks down fast. It raises a brain growth factor (BDNF) through a receptor nobody has named.",
+    "by": "papers",
+    "sources": [
+     "16523722",
+     "16635254",
+     "9173745"
+    ],
     "person": "not shown",
     "personFrom": "k01",
     "personScope": ""
    },
    {
     "compound": "Selank",
-    "vial": "unknown",
+    "vial": "partly",
     "body": "unknown",
     "brain": "unknown",
-    "target": "unknown",
-    "note": "",
-    "by": "to confirm with Houlin",
+    "target": "partly",
+    "note": "Seven amino acids, studied as an anxiety medicine in Russia. We found no paper that measured it in the brain after a nasal dose. Its proposed actions are on anxiety pathways, not learning.",
+    "by": "papers",
+    "sources": [
+     "11550013",
+     "30255741",
+     "15835541"
+    ],
     "person": "not shown",
     "personFrom": "k02",
     "personScope": ""
    },
    {
     "compound": "Dihexa",
-    "vial": "unknown",
-    "body": "unknown",
+    "vial": "partly",
+    "body": "partly",
     "brain": "unknown",
     "target": "unknown",
-    "note": "Designed to be stable and to cross the blood-brain barrier, which is the claim to check.",
-    "by": "to confirm with Houlin",
+    "note": "Built in a lab to resist enzymes and to work by mouth, in rodents. The paper on how it works was retracted in 2025, and the earlier rodent paper carries a notice of concern. We found no study in people.",
+    "by": "papers",
+    "sources": [
+     "23055539",
+     "34551989",
+     "25187433",
+     "40312093"
+    ],
     "person": "not shown",
     "personFrom": "k04",
     "personScope": ""
    },
    {
     "compound": "Klotho",
-    "vial": "unknown",
-    "body": "unknown",
-    "brain": "unknown",
-    "target": "unknown",
-    "note": "A full protein, far larger than a peptide. How it reaches the brain is the open question.",
-    "by": "to confirm with Houlin",
+    "vial": "partly",
+    "body": "yes",
+    "brain": "no",
+    "target": "partly",
+    "note": "A full protein, far larger than a peptide, made for research. One low dose improved memory in old monkeys. In mice it works from the blood without entering the brain, through the NMDA receptor.",
+    "by": "papers",
+    "sources": [
+     "37400721",
+     "28793260",
+     "24813892"
+    ],
     "person": "not shown",
     "personFrom": "k10",
     "personScope": ""
    },
    {
     "compound": "Orexin-A",
-    "vial": "unknown",
-    "body": "unknown",
-    "brain": "partly",
+    "vial": "partly",
+    "body": "yes",
+    "brain": "yes",
     "target": "yes",
-    "note": "Its receptor is known. The monkey result used a nasal spray.",
-    "by": "to confirm with Houlin",
+    "note": "Its two receptors are known. In rats a nasal dose reaches the brain mostly intact. The monkey memory result also used a nasal spray.",
+    "by": "papers",
+    "sources": [
+     "19025760",
+     "12606634",
+     "30148983"
+    ],
     "person": "not shown",
     "personFrom": "k07",
     "personScope": "in sleep loss"
    },
    {
     "compound": "Cerebrolysin",
-    "vial": "no",
+    "vial": "partly",
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "note": "A mixture from pig brain, not one molecule, so purity and dose are not defined the usual way.",
-    "by": "public label and papers",
+    "note": "A standardised injection made by breaking down pig-brain proteins, so it is many molecules, not one. We found no measurement of it in the brain and no single target.",
+    "by": "papers",
+    "sources": [
+     "19848437",
+     "11459078"
+    ],
     "person": "yes",
     "personFrom": "k05",
     "personScope": "in patients"
    },
    {
     "compound": "Noopept",
-    "vial": "unknown",
-    "body": "unknown",
-    "brain": "unknown",
-    "target": "unknown",
-    "note": "",
-    "by": "to confirm with Houlin",
+    "vial": "partly",
+    "body": "yes",
+    "brain": "yes",
+    "target": "partly",
+    "note": "A small defined drug, sold as a medicine in Russia. In rats it is absorbed by mouth and crosses into the brain. One brain-slice study points to an acetylcholine receptor.",
+    "by": "papers",
+    "sources": [
+     "10977920",
+     "30378564",
+     "36195298"
+    ],
     "person": "not shown",
     "personFrom": "k03",
     "personScope": ""
@@ -1212,6 +2629,7 @@
     "target": "yes",
     "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
     "by": "public label and papers",
+    "sources": [],
     "person": "unclear",
     "personFrom": "k09",
     "personScope": ""
@@ -1224,11 +2642,14 @@
     "target": "yes",
     "note": "Positive control: a real approval with real trials.",
     "by": "public label and papers",
+    "sources": [
+     "41865758"
+    ],
     "person": "failed",
     "personFrom": "k08",
     "personScope": "in Alzheimer's"
    }
   ],
-  "state": "Provisional. The filled cells come from public drug labels and the papers cited on this page. The unknown cells are Houlin's pass, from sequence and biochemistry."
+  "state": "Filled from public drug labels and published papers. Unknown means we found no paper that measured it."
  }
 }
