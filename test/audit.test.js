@@ -1,6 +1,7 @@
 import { test, expect } from "bun:test";
 import { parsePubmedXml, describeStudy, parseClaim, buildQueries, decideVerdict, caveats,
-  auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier } from "../src/audit.js";
+  auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier,
+  readDirection, mentionsOutcome } from "../src/audit.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const compounds = compoundsFromCsv(await Bun.file(`${root}evidence/compounds.csv`).text());
@@ -175,8 +176,9 @@ test("when outcome words find nothing in people, the search widens to the compou
 test("a study of the same compound on another outcome does not count", () => {
   const p = parseClaim("BPC-157 heals torn tendons in humans",
     compounds.concat([{ name: "BPC-157", aliases: [], query: "BPC-157" }]));
-  const tendon = { ...byId["15288712"], treatment: true, text: "bpc-157 tendon healing in volunteers", rung: null };
-  const gut = { ...byId["15288712"], treatment: true, text: "bpc-157 for ulcerative colitis", rung: null };
+  const study = text => ({ ...byId["15288712"], treatment: true, text, outcomeText: text, rung: null });
+  const tendon = study("bpc-157 tendon healing in volunteers");
+  const gut = study("bpc-157 for ulcerative colitis");
   expect(relevantStudies(p, [gut])).toHaveLength(0);
   expect(relevantStudies(p, [tendon])).toHaveLength(1);
 });
@@ -277,4 +279,66 @@ test("a trial that reports an improvement in the claimed outcome reads as positi
   const rec = { pmid: "5", title: "Effect of tirzepatide vs placebo in type 2 diabetes", abstract, year: "2022",
     journal: "JAMA", language: "eng", pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans"] };
   expect(describeStudy(rec, { name: "Tirzepatide", aliases: [] }, claim).direction).toBe("positive");
+});
+
+const trialRec = (pmid, title, abstract) => ({ pmid, title, abstract, year: "2020", journal: "J", language: "eng",
+  pubTypes: ["Randomized Controlled Trial"], mesh: ["Humans", "Healthy Volunteers"] });
+
+test("a denial with a curly apostrophe or 'has no' is still a denial", () => {
+  expect(parseClaim("Intranasal insulin doesn\u2019t improve memory.", compounds).denied).toBe(true);
+  expect(parseClaim("Semax has no benefit for memory.", compounds).denied).toBe(true);
+  expect(parseClaim("Semax improves memory in healthy adults.", compounds).denied).toBe(false);
+});
+
+test("'was not improved' is a null, not a win", () => {
+  expect(readDirection("memory was not improved by treatment.")).toBe("no effect");
+  expect(readDirection("recall was not significantly improved compared with placebo.")).toBe("no effect");
+  expect(readDirection("recall improved compared with placebo.")).toBe("positive");
+});
+
+test("a smaller score is good news only for what the claim wants less of", () => {
+  const improve = parseClaim("Cerebrolysin improves cognition in Alzheimer's disease.", compounds, "Cerebrolysin");
+  const worse = trialRec("6", "Cerebrolysin in Alzheimer's disease",
+    "Patients were randomised. Cognition was reduced in the cerebrolysin group compared with placebo.");
+  expect(describeStudy(worse, find("Cerebrolysin"), improve).direction).not.toBe("positive");
+  const slow = parseClaim("Semaglutide slows memory decline in Alzheimer's disease.", compounds, "Semaglutide");
+  const slowed = trialRec("7", "Semaglutide in Alzheimer's disease",
+    "Patients were randomised. Semaglutide reduced the rate of memory decline compared with placebo.");
+  expect(describeStudy(slowed, find("Semaglutide"), slow).direction).toBe("positive");
+  const lowered = trialRec("8", "Semaglutide in Alzheimer's disease",
+    "Patients were randomised. Semaglutide reduced memory scores compared with placebo.");
+  expect(describeStudy(lowered, find("Semaglutide"), slow).direction).not.toBe("positive");
+});
+
+test("an outcome named only in the background sentence does not count", () => {
+  const parsed = parseClaim("Intranasal insulin improves memory in healthy adults.", compounds);
+  const taste = describeStudy(trialRec("27883233", "Intranasal Insulin Boosts Gustatory Sensitivity.",
+    "Intranasal insulin is known for enhancing memory. We tested taste. Healthy men were randomised. "
+    + "Gustatory sensitivity improved significantly after insulin."), find("Intranasal insulin"), parsed);
+  expect(mentionsOutcome(parsed, taste)).toBe(false);
+  const recall = describeStudy(trialRec("15288712", "Intranasal insulin improves memory in humans.",
+    "Insulin acts in the brain. Adults were randomised. Delayed recall improved."), find("Intranasal insulin"), parsed);
+  expect(mentionsOutcome(parsed, recall)).toBe(true);
+});
+
+test("intrusive memories after a trauma film are a symptom, not learning", () => {
+  const parsed = parseClaim("Oxytocin nasal spray improves learning in healthy adults.", compounds);
+  const trauma = describeStudy(trialRec("36739422", "Oxytocin vs. placebo effects on intrusive memory consolidation",
+    "Oxytocin can increase intrusive memories. Healthy women were randomised. "
+    + "We found no significant effect of oxytocin on the formation of intrusive memories."), find("Oxytocin"), parsed);
+  expect(relevantStudies(parsed, [trauma])).toHaveLength(0);
+});
+
+test("an unknown compound says so instead of 'no study found'", () => {
+  const d = decideVerdict(parseClaim("Zorblax improves memory.", compounds), {}, []);
+  expect(d.verdict).toBe("no_evidence_found");
+  expect(d.verdictText).toBe("No known compound in the claim");
+});
+
+test("the count-only baseline refuses what the auditor refuses", async () => {
+  const stub = { search: async () => ({ count: 3, ids: [] }), fetch: async () => [] };
+  const vague = await auditClaim("BPC-157 supports gut health and overall recovery.", { compounds, compoundName: "BPC-157", client: stub, countOnly: true });
+  expect(vague.verdict).toBe("not_a_factual_claim");
+  const counted = await auditClaim("Semax improves memory in healthy adults.", { compounds, client: stub, countOnly: true });
+  expect(counted.verdict).toBe("rct_supported");
 });

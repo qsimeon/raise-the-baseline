@@ -44,15 +44,15 @@ The second half is Houlin's: a claim can also fail on biochemistry before any st
 - `evidence/compounds.csv`, fourteen brain and fatigue compounds with their PubMed queries.
 - `evidence/cognitive-claims.jsonl`, twelve claims as a vendor or forum would write them.
 - `scripts/baseline.js`, the same searches decided from record counts alone, so the page's comparison is a real ablation rather than a claim.
-- `test/`, 38 tests over a saved PubMed response, so they run offline.
+- `test/`, 45 tests over a saved PubMed response, so they run offline.
 
 Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontrolled`, `animal_only`, `contradicted`, `no_evidence_found`, `not_a_factual_claim`.
 
 ## What the runs found
 
-Twelve cognitive claims: two supported in people, two tested in people and failed, seven with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa, have no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people, from a 2004 double-blind study in 38 adults, where delayed recall was 6.2 words against 2.9 on placebo and mood also improved.
+Twelve cognitive claims: two supported by trials in people, one tested in people and failed, one with human studies but no trial with a clear result, seven with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa: our searches found no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people, from a 2004 double-blind study in 38 adults, where delayed recall was 6.2 words against 2.9 on placebo and mood also improved.
 
-On the organisers' own twelve labelled claims, our auditor agrees with 9. Its macro F1 is 0.61, against 0.25 for the same searches with counting in place of reading and 0.07 for always answering animal_only. It gets 3 of 4 controls: all 3 approved drugs, and not the failed one. The gold labels ship unconfirmed and checking them is part of the task, so the three disagreements are worth reading. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
+On the organisers' own twelve labelled claims, our auditor agrees with 9. Its macro F1 is 0.61, against 0.33 for the same auditor deciding from record counts instead of reading abstracts (same parsing, refusals, searches and widening) and 0.07 for always answering animal_only. It gets 3 of 4 controls: all 3 approved drugs, and not the failed one. The gold labels ship unconfirmed and checking them is part of the task, so the three disagreements are worth reading. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
 
 ## How the auditor decides, and the mistakes it was taught to avoid
 
@@ -71,6 +71,13 @@ A second review, by a reviewer from another model family, found five more. Each 
 8. A result in the **other direction** is not support. A reduction only counts as good news when the claim is about something you want less of, like fatigue or a disease progressing.
 9. A **mixed** trial no longer counts as support. A trial has to report a benefit on the claimed outcome.
 10. A trial "in multiple sclerosis" is a trial **in patients**, however often its abstract says "healthy controls". And a card now marks which studies the verdict counted and which were only read.
+
+The same reviewer's second round found four more:
+
+11. "Doesn’t" with a curly apostrophe, and "has no benefit", are **denials** too. "Memory was not improved" is a **null**.
+12. Smaller is good news only for **what the claim wants less of**. "Reduced decline" supports "slows decline"; "reduced cognition" supports nothing.
+13. An outcome named only in an abstract's **opening background** sentence is not what the study measured. The insulin taste study no longer counts toward memory.
+14. **Intrusive memories** after a trauma film are a symptom, not learning, so that oxytocin trial no longer decides a claim about learning. The baseline now runs the auditor itself with reading switched off, so the comparison isolates the reading.
 
 When a claim's own words find nothing in people, the search widens to the compound alone and the page says so. A widened search cannot sneak in a study of another outcome, because a study still has to mention what the claim is about.
 
@@ -91,7 +98,7 @@ When a claim's own words find nothing in people, the search widens to the compou
 ## Reproducing the runs
 
 ```bash
-bun test                                                   # 38 tests, offline
+bun test                                                   # 45 tests, offline
 bun src/cli.js "Semax sharpens focus in healthy adults"    # one claim
 bun src/cli.js --gold evidence/cognitive-claims.jsonl --out out/cognitive.jsonl
 bun scripts/build-site-data.js                             # rebuild the page's data

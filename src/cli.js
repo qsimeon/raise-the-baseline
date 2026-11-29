@@ -13,7 +13,7 @@ const compounds = compoundsFromCsv(await Bun.file(opt("--compounds") || `${root}
 
 function show(card) {
   console.log(`\n${card.claim}\n  compound: ${card.compound ?? "none found"} | claimed rung: ${card.rung ?? "none"} | population: ${card.population}`);
-  console.log(`  verdict: ${card.verdict} (${VERDICT_TEXT[card.verdict]}). ${card.reason}`);
+  console.log(`  verdict: ${card.verdict} (${card.verdictText ?? VERDICT_TEXT[card.verdict]}). ${card.reason}`);
   if (card.counts.all !== undefined)
     console.log(`  records: ${card.counts.all} matching, ${card.counts.human} human, ${card.counts.humanRct} human trials, ${card.counts.animal} animal-only`);
   for (const c of card.caveats) console.log(`  caveat: ${c}`);

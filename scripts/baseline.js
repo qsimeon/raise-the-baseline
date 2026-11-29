@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
-// The baseline the demo page compares against: the same searches and the same
-// claim parsing, deciding from record counts alone, reading no abstract.
+// The baseline the demo page compares against: the auditor itself, with the same
+// claim parsing, refusals, searches and widening, deciding from record counts
+// instead of reading abstracts. The only difference is the reading.
 //   bun scripts/baseline.js --gold <claims.jsonl> --compounds <compounds.csv> --out out/baseline.jsonl
-import { parseClaim, buildQueries, compoundsFromCsv, pubmedClient } from "../src/audit.js";
+import { auditClaim, compoundsFromCsv, pubmedClient } from "../src/audit.js";
 
 const args = Bun.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
@@ -13,17 +14,9 @@ const items = (await Bun.file(opt("--gold")).text()).split("\n").filter(Boolean)
 
 const lines = [];
 for (const item of items) {
-  const parsed = parseClaim(item.claim, compounds, item.compound);
-  let verdict = "no_evidence_found", counts = {};
-  if (parsed.compound) {
-    const q = buildQueries(parsed);
-    for (const k of ["humanRct", "human", "animal", "all"]) counts[k] = (await client.search(q[k], 0)).count;
-    verdict = counts.humanRct > 0 ? "rct_supported" : counts.human > 0 ? "human_uncontrolled"
-      : counts.animal > 0 ? "animal_only" : "no_evidence_found";
-  }
-  console.log(`${item.id} ${verdict} ${JSON.stringify(counts)}`);
-  lines.push(JSON.stringify({ id: item.id, verdict, cited_ids: [],
-    note: `Record counts only: ${counts.humanRct ?? 0} human trials, ${counts.human ?? 0} human records, ${counts.animal ?? 0} animal.` }));
+  const r = await auditClaim(item.claim, { compounds, compoundName: item.compound, client, countOnly: true });
+  console.log(`${item.id} ${r.verdict} ${JSON.stringify(r.counts)}`);
+  lines.push(JSON.stringify({ id: item.id, verdict: r.verdict, cited_ids: [], note: r.reason }));
 }
 const out = opt("--out") || "out/baseline.jsonl";
 await Bun.write(out, lines.join("\n") + "\n");

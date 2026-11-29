@@ -75,14 +75,16 @@ const SAFETY_TERMS = ["adverse", "safety", "side effect", "toxicity", "tolerabil
 const VAGUE = /\b(supports?|overall|wellness|vitality|optimi[sz]e\w*)\b/;
 // A denial ("does not improve memory") is a claim about the same evidence read
 // the other way round. The verdicts below cannot express it, so it is refused.
-const DENIAL = /\b(does not|does ?n't|do not|do ?n't|cannot|can ?not|can ?'t|is not|is ?n't|are not|are ?n't|was not|were not|no better than|has no effect|have no effect|fails? to|failed to|never|without any)\b/;
+const DENIAL = /\b(does not|does ?n't|do not|do ?n't|cannot|can ?not|can ?'t|is not|is ?n't|are not|are ?n't|was not|were not|no better than|ha(s|ve) no|shows? no|does nothing|fails? to|failed to|never|without any)\b/;
+// Curly apostrophes ("doesn’t") read as straight ones.
+const plain = text => text.toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'");
 const HEALTHY_CLAIM = /\b(healthy|normal|everyone|anyone)\b/;
 const STOP = new Set(("a an and are as at be been by can could for from has have in into is it its of on or " +
   "than that the their this to was were will with without who people humans human adults adult patients " +
   "healthy produces produce clinically meaningful significant significantly causes caused naturally occurring " +
   "found used using users use improves improve speeds speed").split(" "));
 
-const NEGATIVE = /\b(no (statistically )?significant|no (clinically )?meaningful|no (effect|difference|benefit|improvement)|did not (significantly )?(improve|differ|slow|reduce|change|affect|show)|not efficacious|was not (effective|efficacious)|were not (effective|different)|failed to|no evidence of)\b/g;
+const NEGATIVE = /\b(no (statistically )?significant|no (clinically )?meaningful|no (effect|difference|benefit|improvement|change|gain|enhancement)|did not (significantly )?(improve|enhance|increase|benefit|differ|slow|reduce|change|affect|alter|show)|((was|were|is|are) )?not (significantly |statistically )?(improved|enhanced|increased|better|changed|affected|altered|different|superior|effective|efficacious)|failed to|no evidence of)\b/g;
 // Sentences where a null is good news or beside the point: harms, blood levels,
 // and the line that says the groups matched before treatment started.
 const SIDE_NOTE = /\b(adverse|side effects?|safety|tolerab\w*|blood glucose|plasma (insulin|glucose)|fatalit\w*)\b|\b(did not differ|were similar|were comparable|no differences?)\b[^.;]{0,40}baseline|baseline[^.;]{0,40}\b(did not differ|were similar|were comparable|no differences?)\b/;
@@ -91,6 +93,14 @@ const SIDE_NOTE = /\b(adverse|side effects?|safety|tolerab\w*|blood glucose|plas
 const BETTER = /\b(significantly (improved|enhanced|increased|better|higher|greater|faster|more)|improved|improves|improvements? in|enhanced|enhances|beneficial effect|was effective|were effective|reversed|rescued|restored|facilitated|outperformed|superior|greater with|greater (improvement|reduction)s?)\b/;
 const WORSE = /\b(significantly (decreased|reduced|lower|worse|slower|fewer)|impair\w*|worsen\w*|deteriorat\w*|detriment\w*|declined (significantly|further))\b/;
 const SMALLER = /\b(significantly (decreased|reduced|lower|lowered|shorter|fewer|less)|reductions? in|decreases? in|reduced|lowered|lowering|slowed|attenuated)\b/;
+// Smaller is good news only for the thing the claim wants less of. "Reduced
+// decline" supports a claim; "reduced cognition" does not.
+const BAD = /\b(declin\w*|progression|deteriorat\w*|symptoms?|severity|fatigue|sleepiness|drowsiness|lapses?|errors?|weight|body mass|bmi|waist|fat|adipos\w*|visceral|hba1c|glycated|glucose|risk|mortality|pain|anxiety|depress\w*|impairment|deficits?|relapses?|atrophy|lesions?)\b/;
+const SMALLER_BAD = new RegExp(`(${SMALLER.source})[^.;]{0,60}${BAD.source}|${BAD.source}[^.;]{0,60}(${SMALLER.source})`);
+// What a claim wants less of: "slows decline", "lowers HbA1c", "weight loss".
+const WANT_LESS = /\b(reduc\w*|lower\w*|slows?|slowing|prevents?|protects?|less|fewer|decreas\w*|against|loss|lose|delays?|counteracts?)\b/;
+// A memory that keeps coming back after a trauma is a symptom, not learning.
+const SYMPTOM_MEMORY = /\b(intrusive|intrusion|traumatic|trauma|fear|drug|craving|false) memor(y|ies)\b|\bfear extinction\b/g;
 
 // Every compound the claim names. A shorter name swallowed by a longer one
 // ("insulin" inside "intranasal insulin") is one compound, not two.
@@ -128,7 +138,7 @@ export function parseClaim(text, compounds, compoundName) {
   const compound = compoundName
     ? compounds.find(c => c.name.toLowerCase() === compoundName.toLowerCase()) || { name: compoundName, aliases: [], query: compoundName }
     : named[0] || null;
-  const lower = text.toLowerCase();
+  const lower = plain(text);
   const denied = DENIAL.test(lower);
   const extraCompounds = named.slice(1).map(c => c.name);
   const rung = rungOf(lower, "claim");
@@ -229,7 +239,7 @@ export function resultSentences(abstract, outcomeTerms = []) {
 export function readDirection(text, { lessIsBetter = false } = {}) {
   const neg = NEGATIVE.test(text);
   const said = text.replace(NEGATIVE, " ");
-  const better = BETTER.test(said) || (lessIsBetter && SMALLER.test(said));
+  const better = BETTER.test(said) || (lessIsBetter && SMALLER_BAD.test(said));
   const worse = !lessIsBetter && WORSE.test(said);
   if (better && (neg || worse)) return "mixed";
   if (better) return "positive";
@@ -260,12 +270,12 @@ export function describeStudy(rec, compound = null, parsed = null) {
   // where "did not differ" is good news.
   const outcomeTerms = parsed ? (parsed.widenedFrom ?? parsed.terms ?? []) : [];
   const result = resultSentences(rec.abstract, outcomeTerms);
-  const lessIsBetter = !!parsed && (parsed.rung === "alert" || isCondition(parsed.population));
+  const lessIsBetter = !!parsed && (parsed.rung === "alert" || WANT_LESS.test(plain(parsed.text)));
   const direction = readDirection(result.text, { lessIsBetter });
   return { pmid: rec.pmid, year: rec.year, title: rec.title, journal: rec.journal, language: rec.language,
     design, population, direction, readOnClaimedOutcome: result.onClaimedOutcome,
     rung: rungOf(text, "study"), hasAbstract: rec.abstract.length > 0,
-    treatment: isTreatment(rec.title, compound), inVitro, text };
+    treatment: isTreatment(rec.title, compound), inVitro, text, outcomeText: outcomeText(rec) };
 }
 
 const rungIndex = id => RUNGS.findIndex(r => r.id === id);
@@ -278,11 +288,21 @@ const isCondition = population => population !== "healthy" && population !== "an
 // widened search cannot slip in a study of the same compound on another outcome.
 const stem = word => { const w = word.toLowerCase().replace(/(ies|ing|ed|es|s)$/, ""); return w.length >= 4 ? w : word.toLowerCase(); };
 
+// Where a study says what it measured: the title and the abstract after its
+// opening background sentences. "Insulin is known for memory; we tested taste"
+// is a taste study.
+export function outcomeText(rec) {
+  const sentences = rec.abstract.toLowerCase().split(/(?<=[.;])\s+/).filter(Boolean);
+  const skip = sentences.length > 2 ? Math.max(1, Math.floor(sentences.length * 0.2)) : 0;
+  return `${rec.title.toLowerCase()} ${sentences.slice(skip).join(" ")}`.replace(SYMPTOM_MEMORY, " ");
+}
+
 export function mentionsOutcome(parsed, study) {
   const want = parsed.widenedFrom || parsed.terms;
   if (!want || !want.length) return true;
-  return want.some(term => term.includes(" ") ? study.text.includes(term.toLowerCase())
-    : study.text.includes(stem(term)));
+  const text = study.outcomeText ?? study.text;
+  return want.some(term => term.includes(" ") ? text.includes(term.toLowerCase())
+    : text.includes(stem(term)));
 }
 
 // The studies that can speak to this claim: people, given this compound, in the
@@ -322,7 +342,8 @@ export function decideVerdict(parsed, counts, studies) {
   if (parsed.extraCompounds?.length) return { verdict: "not_a_factual_claim", verdictText: NOT_SCOREABLE,
     reason: `The claim names more than one compound (${parsed.compound.name} and ${parsed.extraCompounds.join(", ")}). Audit one at a time.` };
   if (parsed.vague) return { verdict: "not_a_factual_claim", reason: "The claim names no measurable outcome." };
-  if (!parsed.compound) return { verdict: "no_evidence_found", reason: "No known compound named in the claim." };
+  if (!parsed.compound) return { verdict: "no_evidence_found", verdictText: "No known compound in the claim",
+    reason: "No compound on the list is named in the claim, so nothing was searched." };
   const relevant = relevantStudies(parsed, studies);
   const trials = relevant.filter(s => s.design === "randomised trial");
   // Only a clear win counts as support. A trial that reports a benefit on one
@@ -397,7 +418,14 @@ export function pubmedClient(fetchFn = fetch, gapMs = 400) {
   };
 }
 
-export async function auditClaim(text, { compounds, compoundName, client = pubmedClient(), read = 8 } = {}) {
+// The ablation the page compares against: everything above, deciding from
+// record counts instead of reading abstracts.
+export function countVerdict(counts) {
+  return counts.humanRct > 0 ? "rct_supported" : counts.human > 0 ? "human_uncontrolled"
+    : counts.animal > 0 ? "animal_only" : "no_evidence_found";
+}
+
+export async function auditClaim(text, { compounds, compoundName, client = pubmedClient(), read = 8, countOnly = false } = {}) {
   let parsed = parseClaim(text, compounds, compoundName);
   if (parsed.vague || parsed.denied || parsed.extraCompounds?.length || !parsed.compound) {
     const d = decideVerdict(parsed, {}, []);
@@ -423,6 +451,11 @@ export async function auditClaim(text, { compounds, compoundName, client = pubme
     parsed = { ...parsed, terms: [], widenedFrom: parsed.terms };
     q = buildQueries(parsed);
     ({ counts, ids } = await run(q));
+  }
+  if (countOnly) {
+    const verdict = countVerdict(counts);
+    return { claim: text, compound: parsed.compound.name, verdict, verdictText: VERDICT_TEXT[verdict], counts, studies: [], widened,
+      reason: `Record counts only: ${counts.humanRct} human trials, ${counts.human} human records, ${counts.animal} animal.` };
   }
   const toRead = [...new Set([...(ids.humanRct || []), ...(ids.human || [])])].slice(0, read * 2);
   const studies = (await client.fetch(toRead)).map(r => describeStudy(r, parsed.compound, parsed));
