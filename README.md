@@ -2,7 +2,7 @@
 
 **Can peptides make us learn faster?** A Sundai hack (Peptides: Claims vs Evidence, November 29, 2026) by Quilee Simeon and Houlin Yu.
 
-Machines get smarter every year. The brain steering them is the one humans have had for tens of thousands of years. Neuralink works on bandwidth, the width of the connection between a brain and a machine. This project works on the other end of it: how fast a person learns, how long they stay sharp, how much they keep. A lot of people are already betting on peptides to do exactly that, mostly on themselves. So we checked whether any of these molecules has ever made a healthy person learn faster, and whether it could even reach the brain.
+Today's hack is called RSI, for recursive self-improvement. For AI it is already happening; for people, one of the most popular attempts right now is peptides, bought online and chosen from videos. So we asked: do peptides sold for learning help healthy people learn faster? We took twelve public claims, checked each against the studies indexed in PubMed, and checked whether each molecule could even reach the brain. Six of the ten compounds are single peptides; Noopept and Dihexa are small molecules, Cerebrolysin is a peptide mixture and klotho is a protein, and the page marks each.
 
 Two things make the answer sharper than "is there evidence".
 
