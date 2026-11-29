@@ -284,23 +284,24 @@ nav.bar a{color:var(--faint)}
 
 <section class="slide">
   <p class="kicker">Does the auditor work?</p>
-  <h2 class="wide">Scored on the organisers' own labelled claims</h2>
+  <h2 class="wide">Graded on someone else's test</h2>
+  <p class="say" style="margin:0 0 3vh;max-width:none">The hack organisers ship twelve claims with the right answer already written, and the scorer that grades them. <b>We wrote neither.</b> We hand over our twelve verdicts and it tells us how many match.</p>
   <div class="two" style="grid-template-columns:.8fr 1.4fr;align-items:center">
     <div class="score" id="score" style="flex-direction:column;gap:3.5vh;margin:0"></div>
-    <div><p class="kicker" style="margin-bottom:2.4vh">Macro F1, the organisers' headline score</p><div class="bars" id="bars"></div></div>
+    <div><p class="kicker" style="margin-bottom:2.4vh">Macro F1 &mdash; the organisers' headline score, best is 1.00</p><div class="bars" id="bars"></div></div>
   </div>
-  <p class="say"><b>Reading beats counting.</b> The same auditor, with the same searches and refusals, scores 0.33 when it decides from record counts instead of reading abstracts. The clear miss: AOD-9604's trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
+  <p class="say"><b>Reading beats counting.</b> The middle bar is this same auditor, same searches, same refusals, deciding from record counts without opening a single abstract. Only the reading differs. <b>Why macro F1 and not a percentage:</b> the right answers are lopsided, so a system that always says the commonest one looks decent on accuracy and scores near nothing here. That top bar is the floor anything real has to clear. Our one clear miss is AOD-9604, whose trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
 </section>
 
 <section class="slide">
   <p class="kicker">Where this goes</p>
-  <h2 class="wide">Next: measure the gains that would raise a baseline</h2>
+  <h2 class="wide">One idea, and two things we know are broken</h2>
   <div class="next">
-    <div><b>A learning-rate test</b><span>Minutes to master something genuinely new, what is left a week later off the drug, and whether it carries to unseen problems. Any intervention can be scored on it: a peptide, a tutor, sleep.</span></div>
-    <div><b>Registered trials</b><span>Look up ClinicalTrials.gov, so a trial that ran but never published stops reading as no evidence.</span></div>
-    <div><b>Full-text reading</b><span>Send every card marked &ldquo;read before trusting&rdquo; to a full-text research agent, such as FutureHouse's literature agents or Edison Scientific's Kosmos, and score its answers on the same labelled claims.</span></div>
+    <div><b>The idea: a learning-rate test</b><span>Nobody measures the thing everyone claims. Minutes to master something genuinely new, what is left a week later off the drug, and whether it carries to problems you have not seen. Score any intervention on it &mdash; a peptide, a tutor, a night of sleep &mdash; and the claims become comparable.</span></div>
+    <div><b>Known bug: we only read PubMed</b><span>A trial that ran but was never published there reads as no evidence. That is why we miss AOD-9604. Fix is a ClinicalTrials.gov lookup, so &ldquo;registered but never reported&rdquo; becomes its own answer.</span></div>
+    <div><b>Known limit: we read abstracts, not papers</b><span>An abstract omits the dose, the sample and the caveat. Send every card marked &ldquo;read before trusting&rdquo; to a full-text agent &mdash; FutureHouse's literature agents, Edison Scientific's Kosmos &mdash; and grade it on these same labelled claims, so the upgrade has to prove itself.</span></div>
   </div>
-  <p class="say" style="margin-top:5vh;max-width:none"><b>If we want to steer what we are building, we have to raise the people doing the steering.</b></p>
+  <p class="say" style="margin-top:5vh;max-width:none">The first one is the point. The other two are honest about what this cannot do yet. <b>If we want to steer what we are building, we have to raise the people doing the steering.</b></p>
 </section>
 
 <section class="slide">
@@ -406,9 +407,9 @@ const groups = Object.entries(g.controls.byGroup).map(([k, c]) => `${c.right} of
 el("score").innerHTML = `<div><b>${g.agree}/${g.total}</b><span>claims where we agree with the organisers' labels</span></div>
   <div><b>${g.controls.right}/${g.controls.total}</b><span>control claims, where the answer is known: ${esc(groups)}</span></div>`;
 el("bars").innerHTML = [
-  ["Always answer “" + g.constantAnswer + "”", g.constantMacroF1, ""],
-  ["Same searches, counts only", g.countingMacroF1, ""],
-  ["Our auditor, reading abstracts", g.macroF1, "ours"],
+  ["Floor: always answer “" + g.constantAnswer + "”", g.constantMacroF1, ""],
+  ["Counting: same searches, no reading", g.countingMacroF1, ""],
+  ["Ours: same searches, reading abstracts", g.macroF1, "ours"],
 ].map(([label, v, cls]) => `<div class="${cls}"><span>${esc(label)}</span><i style="width:${(v * 100).toFixed(0)}%"></i><b>${v.toFixed(2)}</b></div>`).join("");
 await mountAuditor(data, { form: el("auditForm"), input: el("claimInput"), runBtn: el("runBtn"),
   clearBtn: el("clearBtn"), steps: el("steps"), detail: el("liveDetail"), examples: el("examples") });
