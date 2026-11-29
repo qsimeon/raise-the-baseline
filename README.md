@@ -14,7 +14,8 @@ Two things make the answer sharper than "is there evidence".
 
 | Path | What it is |
 |---|---|
-| `site/index.html` | The demo: the argument, a step-by-step walk through one claim, the evidence map, and a live auditor you can type a claim into |
+| `site/index.html` | The demo: who is already taking these and on what evidence, the drop (each claim from its promise down to what studies in people show), a step-by-step walk through any claim, the molecule table with structure cards, a live checker you can type a claim into, and the score against the organisers' answers |
+| `site/img/mol/` | Structure drawings from PubChem, shown on the molecule cards |
 | `site/slides.html` | Fifteen slides on the same data ([live](https://qsimeon.github.io/raise-the-baseline/site/slides.html), [PDF](site/raise-the-baseline-slides.pdf)) |
 | `src/audit.js` | The auditor. A claim goes in, an evidence card comes out: verdict, studies read, caveats |
 | `src/cli.js` | Audit one claim, or a whole labelled file in the official scorer's format |

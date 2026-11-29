@@ -11,7 +11,7 @@ Sundai Hack 151, Sunday November 29, 2026, at the Harvard Innovation Labs, run w
 
 Why the organisers chose it: in San Francisco a community around the California Peptide Club experiments with peptides outside any regulator. Most of these compounds are imported as research chemicals, so purity, dose and the manufacturer's claims are all unverified. The approved GLP-1 drugs are the counter-example, peptides with real trials behind them.
 
-**Demo rules.** Projects go on a card at `sundai.club` and everyone votes. Voting closes at 8:15 PM and the top five present for five minutes each. The guide says no slides at the demo, so the demo is the live site. The slides (`site/slides.html`, and a PDF beside it) carry the same data for anyone who reads the project afterwards.
+**Demo rules.** Projects go on a card at `sundai.club` and everyone votes; the top five present for five minutes each. Demos start at 6:30 PM (confirmed by Quilee; the guide's schedule slide says 8 PM). The guide says no slides at the demo, so the demo is the live site. The slides (`site/slides.html`, and a PDF beside it) carry the same data for anyone who reads the project afterwards.
 
 A larger peptide hack may follow in January or February.
 
@@ -34,14 +34,16 @@ That gives the project its spine, the **ladder**:
 
 The top three are what a higher baseline would mean. Nearly everything sold for your brain is measured on the bottom two, or on nothing. Our auditor scores which rung a claim asserts and which rung its studies actually measured, and refuses to let a lower rung support a higher claim. Delayed recall of a word list is the usual stand-in for Learn and the page says so: it is a stand-in, not mastery of a new skill.
 
-The second half is Houlin's: a claim can also fail on biochemistry before any study matters. Five steps, in `evidence/plausibility.json`: is the molecule defined and made to a known standard, does the molecule survive the body, can it reach the brain, does it bind what the claim says, has it ever worked in a person.
+The second half is Houlin's: a claim can also fail on biochemistry before any study matters. Six steps, in `evidence/plausibility.json`: do we know exactly which molecule it is, is what is in the vial made to a known standard, does it survive the body, can it reach the brain, does it bind what the claim says, has it ever worked in a person.
+
+The guide's own checklist ("Do peptides work?", from the California Peptide Club slides) asks five questions: a viable mechanism, evidence in healthy humans, safety data, risks against benefits, an approved alternative. The page answers the first two, names approved products for the fifth, and says plainly that safety and risk are not covered yet.
 
 ## What we built
 
 - `src/audit.js`, the auditor. A claim goes in. It finds the compound, works out the asserted rung and the population, builds PubMed queries, counts records, reads abstracts, and returns a verdict with the studies behind it, the caveats, and every query it ran.
 - `src/cli.js`, one claim or a whole file. Writes verdicts in the official scorer's format plus full cards.
-- `site/index.html`, the demo page: the argument, a six-step walk through one claim (claim, promise, search, read, keep, verdict) for every claim the auditor answered, the evidence map built from real runs, a live auditor that calls PubMed from the browser, the biology table, and the scoreboard.
-- `site/slides.html`, fifteen slides on the same data, with the walk and the live auditor inside them. `site/raise-the-baseline-slides.pdf` is the printed copy.
+- `site/index.html`, the demo page, in this order: the question; four facts on who is already taking these (wiki citations, registered trials, one author group, the October 2026 compounding policy); the six kinds of smarter; the drop, a column per claim from its promise down to what studies in people show; a six-step walk through any claim (claim, promise, search, read, which papers fit, what it shows), opened by clicking a column; the molecule table, with structure cards on hover; a live checker that calls PubMed from the browser; the score against the organisers' answers; the unpublished Oxford semaglutide trial and the learning-rate test; the guide's five questions.
+- `site/slides.html`, fifteen slides on the same data, with the drop, the walk and the live checker inside them. `site/raise-the-baseline-slides.pdf` is the printed copy. Demos allow no slides, so these are for reading afterwards.
 - `evidence/compounds.csv`, fourteen brain and fatigue compounds with their PubMed queries.
 - `evidence/cognitive-claims.jsonl`, twelve claims as a vendor or forum would write them.
 - `scripts/baseline.js`, the same searches decided from record counts alone, so the page's comparison is a real ablation rather than a claim.
@@ -52,6 +54,15 @@ Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontro
 ## What the runs found
 
 Twelve cognitive claims: two supported by trials in people, one tested in people and failed, one with human studies but no trial with a clear result, seven with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa: our searches found no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people: two double-blind trials found better recall of learned words. In the 2004 study of 38 adults, delayed recall was 6.2 words against 2.9 on placebo, and mood also improved. A 2016 study found that one dose before sleep made the next day's new learning worse, and the card shows it.
+
+Around the claims, from the organisers' sources (searched November 29, 2026):
+
+- California Peptide Club wiki: 206 of 209 citations point to videos or social posts; the other three are a paper, a trial-registry search and a company page.
+- ClinicalTrials.gov: no registered trial of Semax, Selank, Noopept, Dihexa or Cerebrolysin enrols healthy volunteers and measures memory or thinking.
+- Europe PMC: 66 of 210 Semax records and 21 of 70 Selank records carry N. F. Myasoedov as an author.
+- HHS, October 30, 2026: interim enforcement discretion for 503A compounding of BPC-157, Epitalon, KPV, MOTS-c, Semax and TB-500. Not an approval.
+- Oxford NCT06363487: one dose of semaglutide against placebo in 70 healthy volunteers, randomised and triple-blind, with reward learning as the first outcome. Completed December 11, 2024; no posted results and no paper in PubMed or Europe PMC.
+- Yardsticks: Roberts et al. 2020 (PMID 32709551), 47 studies of study drugs in healthy adults, modafinil about 0.12 and methylphenidate about 0.21 standard deviations. Szigeti et al. 2021 (PMID 33648632), 191 self-blinded microdosers, no significant difference from placebo.
 
 On the organisers' own twelve labelled claims, our auditor agrees with 9. Its macro F1 is 0.63, against 0.33 for the same auditor deciding from record counts instead of reading abstracts (same parsing, refusals, searches and widening) and 0.07 for always answering animal_only. It gets 3 of 4 controls: all 3 approved drugs, and not the failed one. The gold labels ship unconfirmed and checking them is part of the task, so the three disagreements are worth reading. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
 
@@ -79,7 +90,7 @@ When a claim's own words find nothing in people, the search widens to the compou
 ## Division of labour
 
 - **Quilee**: the argument and the pitch, the ladder, verifying every evidence row that reaches the page, choosing the live claims for the demo.
-- **Houlin**: the five biology steps and the judgement about what is biochemically plausible. Every cell in `evidence/plausibility.json` is filled from a drug label or the papers listed in its row; a correction from him goes straight into that file.
+- **Houlin**: the six biology steps and the judgement about what is biochemically plausible. Every cell in `evidence/plausibility.json` is filled from a drug label or the papers listed in its row; a correction from him goes straight into that file.
 - Agent work: the code, the pages, the tests, and the first draft of every evidence row.
 
 ## Open threads
@@ -87,7 +98,10 @@ When a claim's own words find nothing in people, the search widens to the compou
 - A ClinicalTrials.gov lookup, so a registered trial with no publication is not read as no evidence. This is the AOD-9604 miss.
 - Non-English literature. Semax and Selank are largely Russian-language work and the page flags that, but the auditor does not read those abstracts.
 - Non-drug comparisons, spaced retrieval, sleep, exercise, as the honest baseline any molecule should have to beat.
-- Psychedelics, which we have not reviewed. The anecdotes are loud and the controlled human studies with objective learning outcomes and post-acute follow-up are what would settle it. Treat as an open research question, not a finding.
+- Psychedelics, which we have not reviewed beyond one aside: the largest placebo-controlled microdosing study (Szigeti 2021) found no significant difference from placebo. Controlled studies with objective learning outcomes are what would settle it.
+- Safety, the guide's third question: openFDA adverse-event reports via the starter kit's `pephack/openfda.py`, with its warning that reports do not prove causation.
+- Houlin's open pull requests: #3 (flexible compound names) changes the organisers' BPC-157 tendon claim from animal_only to human_uncontrolled and the headline from 9/12 to 8/12; #1 and #2 started from earlier versions of main. Questions to him are in issue #4.
+- Full-text reading with FutureHouse or Edison Scientific's Kosmos. Kosmos runs cost money (about $200 a run); ask Edison for academic credits through MIT, or Sam Rodriques directly, after the hack.
 - The learning-rate test itself: minutes or examples to a fixed mastery criterion on something unfamiliar, retention at one week, and transfer to unseen problems. This is what nobody has and what the whole project is pointing at.
 
 ## Reproducing the runs
