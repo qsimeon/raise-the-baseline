@@ -205,6 +205,8 @@ td.from a{color:var(--accent);font-size:12px}
 .float code{display:block;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mid);margin-bottom:6px}
 .float span{display:block;color:var(--mid)}
 .float a{display:inline-block;margin-top:8px;font-weight:600;text-decoration:none}
+.float .fstruct{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.float .fstruct a{display:inline;margin:0}
 .fclaim{font-weight:600;margin:0 0 6px;font-size:14px}
 .fverdict{margin:0 0 10px}
 .fclaim+.fverdict+.fmol{border-top:1px solid var(--line);padding-top:10px}
@@ -227,7 +229,7 @@ td.from a{color:var(--accent);font-size:12px}
 .qs i.yes{background:#e4f3ea;color:var(--good)}.qs i.part{background:#f6ecd8;color:var(--warn)}.qs i.no{background:#eef0f4;color:var(--mid)}
 
 @media (max-width:640px){
-  .drop{--lab:92px;--h:240px;padding:40px 8px 130px}
+  .drop{--lab:92px;--h:240px;padding:40px 8px 130px;grid-template-columns:var(--lab) repeat(var(--n),38px);overflow-x:auto;-webkit-overflow-scrolling:touch}
   .dlevels em{font-size:11px}
   table.plain th:first-child,table.plain td.cmp{position:sticky;left:0;background:var(--bg);z-index:1}
   .dpromise{display:none}
@@ -251,7 +253,7 @@ td.cmp{white-space:nowrap}
 /* Which compounds are not single peptides. */
 .dname small{display:block;font-size:11px;font-weight:600;color:var(--warn);letter-spacing:.02em}
 .cname{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.25}
-.cname small{font-size:12px;color:var(--faint)}
+.cname small{font-size:12px;color:var(--mid)}
 .cname small.np{color:var(--warn);font-weight:600}
-.float .np{display:inline-block;margin:4px 0 2px;padding:1px 7px;border-radius:5px;background:#f6ecd8;color:var(--warn);font-weight:700;font-size:12px}
-@media (prefers-color-scheme:dark){.float .np{background:#33280f}}
+.float .np{display:inline-block;margin:4px 0 2px;padding:1px 7px;border-radius:5px;background:#f6ecd8;color:#7a5208;font-weight:700;font-size:12px}
+@media (prefers-color-scheme:dark){.float .np{background:#33280f;color:var(--warn)}}

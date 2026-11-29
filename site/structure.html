@@ -1,0 +1,307 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Raise the Baseline: has anyone seen it bind?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>
+.lede{font-size:18px;color:var(--mid);max-width:70ch}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;margin:28px 0}
+.scard{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.scard img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;display:block;border-bottom:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.scard img{background:#f7f8fa}}
+.scard .body{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.scard h3{margin:0;font-size:17px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:700}
+.scard .kind{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;margin-top:2px;color:var(--warn)}
+.scard .kind.k-peptide{color:var(--mid)}
+.scard .size{font-weight:400;color:var(--mid)}
+.scard .size::before{content:", "}
+.scard .meta{color:var(--faint);font-size:12.5px;margin:0}
+.scard p{margin:0;font-size:14px;line-height:1.5}
+.scard .caveat{color:var(--mid);font-size:13px;border-left:3px solid var(--line);padding-left:10px}
+.scard.none .inner{padding:14px 16px}
+.scard.none{border-style:dashed}
+.nostruct{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0}
+.stand{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;letter-spacing:.02em}
+.stand.bound{background:#e7f6ed;color:#176b3a}
+.stand.target{background:#fdf2dd;color:#8a6212}
+.stand.molecule{background:#eef1f6;color:#4a5566}
+.stand.none{background:#fdecea;color:#9b2c21}
+@media (prefers-color-scheme:dark){
+ .stand.bound{background:#16301f;color:#6fd79b}.stand.target{background:#332a14;color:#e0b65c}
+ .stand.molecule{background:#222733;color:#9aa6b8}.stand.none{background:#331a18;color:#f08d82}}
+.keyline{border-left:4px solid var(--accent);padding:10px 0 10px 16px;margin:26px 0;max-width:72ch}
+table.legend td{padding:5px 12px 5px 0;font-size:14px;vertical-align:top}
+.view{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-bottom:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.view{background:#f7f8fa}}
+.view canvas{display:block}
+.btn3d{position:absolute;right:8px;bottom:8px;z-index:3;font:600 12px var(--sans);padding:5px 11px;
+ border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.94);color:#16181d;cursor:pointer}
+.btn3d:hover{border-color:var(--accent);color:var(--accent)}
+.spin{right:92px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:13px var(--sans);color:#8b93a1}
+.roles{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:2px 0 0}
+.roles span{display:flex;align-items:center;gap:5px;color:var(--mid)}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.seq{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.055em;word-break:break-all;color:var(--mid);background:var(--accent-soft);padding:6px 8px;border-radius:6px;margin:0}
+.acc{font-size:12.5px;color:var(--faint);margin:0}
+.hint{font-size:11.5px;color:var(--faint);margin:0}
+.omitted{position:absolute;left:8px;bottom:10px;z-index:3;font:11px var(--sans);color:#8b93a1;
+ background:rgba(255,255,255,.92);padding:3px 8px;border-radius:99px}
+.more{font-size:13px;margin-top:2px}
+.more summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+.more p{margin:8px 0 0}
+.acc b{color:var(--ink)}
+.accgrid{display:flex;flex-wrap:wrap;gap:3px 14px;margin-top:4px}
+.accgrid i{font-style:normal;color:var(--faint)}
+.quality{font-weight:600}.q-good{color:var(--good)}.q-ok{color:var(--warn)}.q-poor{color:var(--bad)}
+</style>
+
+<main>
+<section class="hero">
+  <nav class="top"><a href="./">Overview</a><a href="slides.html">Slides</a><a href="raise-the-baseline-slides.pdf">Slides as PDF</a><a href="https://github.com/qsimeon/raise-the-baseline">Code</a></nav>
+  <h1>Has anyone actually seen it bind?</h1>
+  <p class="lede">The audit asks whether a claim has been tested in people. This page asks something earlier and more physical: has anybody solved a structure of the molecule doing the thing the claim depends on? Every entry below was looked up in the Protein Data Bank on 29 November 2026.</p>
+  <div class="keyline">
+    <b>A structure is not evidence that something works.</b> It shows that binding is real and where it happens. A compound can sit in its receptor perfectly and still change nothing you would notice. So this sits beside the audit, not inside it; it can explain a failure, and it can tell you a claim never had a mechanism to begin with.
+  </div>
+</section>
+
+<section>
+  <h2>Four standings</h2>
+  <table class="legend">
+    <tr><td><span class="stand bound">bound</span></td><td>A structure exists of this molecule inside the thing it acts on. The mechanism has been seen.</td></tr>
+    <tr><td><span class="stand target">target only</span></td><td>The receptor is solved, with something else in it. The target is real and druggable; this molecule has not been caught in it.</td></tr>
+    <tr><td><span class="stand molecule">molecule only</span></td><td>The molecule's own shape is solved, but not bound to whatever it is claimed to act on.</td></tr>
+    <tr><td><span class="stand none">none</span></td><td>No experimental structure of any kind. Usually because nobody has named a receptor to look for.</td></tr>
+  </table>
+
+</section>
+
+<section>
+  <h2 id="accuracy">Reading the pictures</h2>
+  <p class="lede">Each card shows <b style="color:#d1495b">the molecule</b> on its own. Drag to turn it,
+  scroll to zoom, press <b>Show what it binds</b> to put it back in
+  <b style="color:#1f5fd0">its receptor</b>. Everything else in the file is hidden: G proteins, the
+  antibodies added to hold a floppy complex still, ions and stray lipids.</p>
+  <p class="lede" style="margin-top:12px">The ångström figure is how much detail the experiment could
+  see. Under about 3&#8239;Å you can place side chains; between 3 and 4 you get the backbone and roughly
+  where things sit.</p>
+</section>
+
+<section>
+  <h2 id="solved">Where a structure exists</h2>
+  <div class="sgrid" id="solved-grid"></div>
+
+</section>
+
+<section>
+  <h2 id="missing">Where none does</h2>
+  <p class="lede">Searching the Protein Data Bank for each of these returns nothing: not a complex,
+  not the molecule on its own. Mostly these are the compounds people buy, with one exception worth
+  noticing: oveporexton is an approved drug and has no public structure either.</p>
+  <div class="nostruct" id="missing-grid"></div>
+
+  <div class="keyline" style="margin-top:34px">
+    <b>Read the two halves together.</b> Every compound with a solved complex is either an approved drug or a natural signalling molecule with a named receptor. Every compound sold online as a nootropic has nothing. That is not a gap in the Protein Data Bank; it is what happens when a molecule is marketed before anyone works out what it binds.
+  </div>
+
+  <p class="foot" id="prov"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js" defer></script>
+<script type="module">
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const data = await (await fetch("../evidence/structures.json")).json();
+const cls = s => s === "bound" ? "bound" : s === "target only" ? "target" : s === "molecule only" ? "molecule" : "none";
+
+const COLOR = { mol: "#d1495b", partner: "#1f5fd0" };
+
+// Resolution is the honest headline. These bands are the usual reading of it.
+function detail(res, method) {
+  if (res == null) return ["", ""];
+  if (res <= 2.5) return ["q-good", "side chains placed"];
+  if (res <= 3.3) return ["q-good", "backbone and most side chains"];
+  if (res <= 4.0) return ["q-ok", "backbone traced, side chains uncertain"];
+  return ["q-poor", "overall shape only"];
+}
+function accuracyHtml(r) {
+  const [q, what] = detail(r.resolution, r.method);
+  return `<p class="acc"><span class="quality ${q}">${esc(r.resolution)}&#8239;Å</span>
+    ${esc(r.method)}, ${esc(what)}</p>`;
+}
+function kindHtml(r) {
+  if (!r.kind) return "";
+  return `<span class="kind k-${r.kind.replace(/ /g, "-")}">${esc(r.kind)}${r.size ? `<span class="size">${esc(r.size)}</span>` : ""}</span>`;
+}
+function rolesHtml(c) {
+  const out = [];
+  const add = (col, label) => label && out.push(
+    `<span><i class="sw" style="background:${col}"></i>${esc(label)}</span>`);
+  add(COLOR.mol, c.molName);
+  add(COLOR.partner, c.partnerName);
+  return `<p class="roles">${out.join("")}</p>`;
+}
+
+document.getElementById("solved-grid").innerHTML = data.rows.filter(r => r.pdb).map((r, i) => {
+  const c = r.chains || {};
+  return `
+  <div class="scard">
+    <div class="view" id="v${i}" data-pdb="${esc(r.pdb)}" data-i="${i}">
+      <div class="loading">${esc(r.pdb)}<br><span style="font-size:11.5px">tap to load</span></div>
+    </div>
+    <div class="body">
+      <h3>${esc(r.compound)}${kindHtml(r)}</h3>
+      ${rolesHtml(c)}
+      ${c.mol?.length ? `<p class="hint">Ribbon is the backbone. The rods branching off it are the side chains.</p>` : ""}
+      ${c.seq ? `<p class="seq" title="the amino acids, one letter each">${esc(c.seq)}</p>` : ""}
+      <p>${esc(r.what)}</p>
+      ${accuracyHtml(r)}
+      <details class="more"><summary>The catch</summary>
+        <p class="caveat">${esc(r.caveat)}</p>
+        <p class="meta">Binds ${esc(r.target)}, then ${esc(r.pathway)}.<br>
+          <a href="https://www.rcsb.org/structure/${esc(r.pdb)}" target="_blank" rel="noopener">PDB ${esc(r.pdb)}</a>
+          &middot; ${esc(r.released)} &middot; ${esc(r.title)}</p>
+      </details>
+    </div>
+  </div>`; }).join("");
+
+// Every card is the same 3D render, so what you see before you touch it and what you
+// see while it spins are the same picture. Built when the card scrolls into view
+// rather than all at once: eight structures is several megabytes, and a browser caps
+// how many WebGL contexts can exist together.
+const viewers = {};
+const seen = new IntersectionObserver((entries, obs) => {
+  for (const e of entries) if (e.isIntersecting) {
+    obs.unobserve(e.target);
+    start3d(Number(e.target.dataset.i));
+  }
+}, { rootMargin: "300px" });
+document.querySelectorAll(".view").forEach(el => seen.observe(el));
+// Clicking a card that has not drawn yet loads it, so a browser that never fires the
+// observer still gets there.
+document.addEventListener("click", ev => {
+  const view = ev.target.closest(".view");
+  if (view && !viewers[Number(view.dataset.i)] && !ev.target.closest("button"))
+    start3d(Number(view.dataset.i));
+});
+
+document.addEventListener("click", ev => {
+  const part = ev.target.closest("[data-partner]");
+  if (part) {
+    const i = Number(part.dataset.partner), v = viewers[i];
+    if (!v) return;
+    v.withPartner = !v.withPartner;
+    paint(i, v.withPartner);
+    part.textContent = v.withPartner ? "Just the molecule" : "Show what it binds";
+    return;
+  }
+  const spin = ev.target.closest("[data-spin]");
+  if (spin) {
+    const i = Number(spin.dataset.spin), v = viewers[i];
+    if (!v) return;
+    v.spinning = !v.spinning;
+    v.viewer.spin(v.spinning ? "y" : false);
+    spin.textContent = v.spinning ? "Stop" : "Spin";
+  }
+});
+
+// Only draw a side chain where the experiment actually placed it. B-factors say how
+// well each atom was pinned down, on a scale that differs between structures, so the
+// cut is made against each molecule's own spread: the worst quarter is left off and
+// the ribbon stands alone there. Shown rather than hidden, because "we could not see
+// this" is the kind of thing this page exists to say.
+function confidentResidues(viewer, chains) {
+  const atoms = viewer.getModel().selectedAtoms({ chain: chains });
+  const BACKBONE = new Set(["N", "C", "O", "CA"]);
+  const byRes = new Map();
+  for (const a of atoms) {
+    if (BACKBONE.has(a.atom)) continue;
+    if (!byRes.has(a.resi)) byRes.set(a.resi, []);
+    byRes.get(a.resi).push(a.b ?? 0);
+  }
+  if (!byRes.size) return { resi: [], hidden: 0, cut: null };
+  const med = xs => { const t = [...xs].sort((x, y) => x - y); return t[Math.floor(t.length / 2)]; };
+  const perRes = [...byRes.entries()].map(([resi, bs]) => [resi, med(bs)]);
+  const sorted = perRes.map(x => x[1]).sort((a, b) => a - b);
+  const cut = sorted[Math.floor(sorted.length * 0.75)];
+  const resi = perRes.filter(([, b]) => b <= cut).map(([r]) => r);
+  return { resi, hidden: perRes.length - resi.length, cut: Math.round(cut) };
+}
+
+// The molecule on its own is the simple view. The partner is one button away.
+function paint(i, withPartner) {
+  const v = viewers[i], c = v.c, viewer = v.viewer;
+  viewer.removeAllLabels();
+  viewer.setStyle({}, {});
+  if (withPartner && c.partner?.length)
+    viewer.setStyle({ chain: c.partner }, { cartoon: { color: COLOR.partner, opacity: 0.9 } });
+  if (c.mol?.length) {
+    // Ribbon for the fold, sticks for the side chains only. Drawing sticks over every
+    // atom puts a second copy of the backbone on the ribbon, which is the mesh that
+    // made these look cluttered.
+    viewer.setStyle({ chain: c.mol }, { cartoon: { color: COLOR.mol } });
+    const keep = confidentResidues(viewer, c.mol);
+    v.hidden = keep.hidden;
+    viewer.addStyle({ chain: c.mol, resi: keep.resi, not: { atom: ["N", "C", "O"] } },
+      { stick: { radius: 0.17, color: COLOR.mol } });
+  }
+  if (c.ligandResn)
+    viewer.setStyle({ resn: c.ligandResn }, { stick: { radius: 0.28, color: COLOR.mol } });
+  else if (c.showHetero && withPartner)
+    viewer.setStyle({ hetflag: true }, { stick: { radius: 0.22, color: COLOR.partner } });
+  // On a short peptide every residue can carry its name without becoming a mess.
+  if (!withPartner && c.labelResidues && c.mol?.length)
+    viewer.addResLabels({ chain: c.mol }, { fontSize: 10, fontColor: "#16181d",
+      backgroundColor: "white", backgroundOpacity: 0.65, showBackground: true });
+  viewer.zoomTo(withPartner || !v.molSel ? {} : v.molSel);
+  viewer.render();
+}
+
+function start3d(i) {
+  const host = document.getElementById("v" + i);
+  const row = data.rows.filter(r => r.pdb)[i];
+  const c = row.chains || {};
+  if (viewers[i]) return;
+  if (!window.$3Dmol) {
+    host.innerHTML = `<div class="loading">3D needs a script this page could not load.<br>
+      <a href="https://www.rcsb.org/3d-view/${esc(row.pdb)}" target="_blank" rel="noopener">View ${esc(row.pdb)} at RCSB</a></div>`;
+    return;
+  }
+  host.innerHTML = `<div class="loading">loading ${esc(row.pdb)}…</div>`;
+  const viewer = $3Dmol.createViewer(host, { backgroundColor: "white" });
+  $3Dmol.download("pdb:" + row.pdb, viewer, {}, () => {
+    const molSel = c.mol?.length ? { chain: c.mol } : c.ligandResn ? { resn: c.ligandResn } : null;
+    const v = viewers[i] = { viewer, c, molSel, spinning: false, withPartner: false, hidden: 0 };
+    paint(i, false);
+    host.insertAdjacentHTML("beforeend",
+      `${v.hidden ? `<span class="omitted">${v.hidden} side chain${v.hidden === 1 ? "" : "s"} too poorly resolved to draw</span>` : ""}
+       ${c.partner?.length || c.showHetero ? `<button class="btn3d" data-partner="${i}" style="right:8px;bottom:40px">Show what it binds</button>` : ""}
+       <button class="btn3d spin" data-spin="${i}">Spin</button>
+       <button class="btn3d" data-rotate-reset="${i}" style="right:8px">Reset</button>`);
+  }, () => { host.innerHTML = `<div class="loading">could not load ${esc(row.pdb)}</div>`; });
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-rotate-reset]");
+  if (!b) return;
+  const i = Number(b.dataset.rotateReset), v = viewers[i];
+  if (!v) return;
+  if (v.spinning) { v.viewer.spin(false); v.spinning = false;
+    document.querySelector(`[data-spin="${i}"]`).textContent = "Spin"; }
+  v.withPartner = false;
+  const b2 = document.querySelector(`[data-partner="${i}"]`);
+  if (b2) b2.textContent = "Show what it binds";
+  paint(i, false);
+});
+
+document.getElementById("missing-grid").innerHTML = data.rows.filter(r => !r.pdb).map(r => `
+  <div class="scard none"><div class="inner">
+    <h3>${esc(r.compound)}${kindHtml(r)}</h3>
+    <div style="margin:6px 0"><span class="stand none">none</span></div>
+    <p class="meta"><b>Target:</b> ${esc(r.target)}</p>
+    <p class="caveat" style="margin-top:8px">${esc(r.caveat)}</p>
+  </div></div>`).join("");
+
+document.getElementById("prov").textContent =
+  `${data.source}, checked ${data.checked}. Still images, coordinates and validation numbers all come from RCSB PDB. ${data.note}`;
+</script>

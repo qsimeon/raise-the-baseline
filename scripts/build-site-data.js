@@ -28,11 +28,12 @@ const slim = card => ({
 // Read by hand after review, where the automatic reading of an abstract was wrong or too thin.
 // Each entry can replace the reason, rewrite a caveat, set a study's direction, or change the verdict.
 const BY_HAND = {
+  k03: { caveat: ["No human study read measured the claimed gain (Learn).", "No human study read measured the claimed gain (Learn). Read by hand: our search missed a 2009 study comparing Noopept with piracetam in patients with mild cognitive disorders (PMID 19234797), so animal-only describes what the search reached, not everything published."] },
   k08: { reason: "One paper reports two phase 3 trials in 3,808 people with early Alzheimer's disease, evoke and evoke+. Over two years, decline on the clinical dementia rating was no different on semaglutide than on placebo." },
   k09: {
     verdict: "rct_supported",
-    reason: "One randomised trial in healthy people matches, read by hand: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task, adapting faster when a learned rule flipped. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
-    caveat: ["One matching trial states no clear result in its abstract. Read it before trusting this verdict.", "Read by hand: our reader marked the reversal-learning trial unclear, and its abstract reports a benefit (PMID 33821797). The 2004 trial is PMID 15501488."],
+    reason: "One randomised trial in healthy people matches, read by hand: 49 healthy men, each given one dose and a placebo, made more correct choices after a learned rule flipped. Across everyone the gain fell just short of significance; it was clear in the half with lower working memory. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
+    caveat: ["One matching trial states no clear result in its abstract. Read it before trusting this verdict.", "Read by hand: our reader marked the reversal-learning trial unclear; its abstract reports a benefit, and its full text shows it was clear only in people with lower working memory (PMID 33821797). The 2004 trial is PMID 15501488."],
     direction: { "33821797": "positive" },
   },
 };
@@ -111,6 +112,8 @@ const data = {
     items: compare,
   },
   plausibility: withAuditedPerson(await read("evidence/plausibility.json"), cognitive),
+  // Houlin's Protein Data Bank lookups; the full cards are on site/structure.html.
+  structures: (await read("evidence/structures.json")).rows.map(({ compound, standing, pdb, method, resolution }) => ({ compound, standing, pdb, method, resolution })),
 };
 await Bun.write(root + "site/data.json", JSON.stringify(data, null, 1));
 console.log(`site/data.json: ${data.claims.length} claims, gold ${data.gold.agree}/${data.gold.total}`);

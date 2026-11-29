@@ -184,7 +184,7 @@
    },
    "caveats": [
     "11 of 26 matching records are in Russian, so English abstracts may be missing.",
-    "No human study read measured the claimed gain (Learn)."
+    "No human study read measured the claimed gain (Learn). Read by hand: our search missed a 2009 study comparing Noopept with piracetam in patients with mild cognitive disorders (PMID 19234797), so animal-only describes what the search reached, not everything published."
    ],
    "query": "(noopept OR omberacetam) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
@@ -200,7 +200,8 @@
      "counted": false,
      "why": "a study in animals"
     }
-   ]
+   ],
+   "byHand": true
   },
   {
    "id": "k04",
@@ -866,7 +867,7 @@
    "source": "forum",
    "verdict": "rct_supported",
    "verdictText": "A randomised trial in people supports it",
-   "reason": "One randomised trial in healthy people matches, read by hand: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task, adapting faster when a learned rule flipped. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
+   "reason": "One randomised trial in healthy people matches, read by hand: 49 healthy men, each given one dose and a placebo, made more correct choices after a learned rule flipped. Across everyone the gain fell just short of significance; it was clear in the half with lower working memory. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -881,7 +882,7 @@
    },
    "caveats": [
     "192 human records are in patients. The claim is about healthy people.",
-    "Read by hand: our reader marked the reversal-learning trial unclear, and its abstract reports a benefit (PMID 33821797). The 2004 trial is PMID 15501488.",
+    "Read by hand: our reader marked the reversal-learning trial unclear; its abstract reports a benefit, and its full text shows it was clear only in people with lower working memory (PMID 33821797). The 2004 trial is PMID 15501488.",
     "5 human records did not give Oxytocin as the treatment, so they do not count."
    ],
    "query": "(oxytocin) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
@@ -2670,5 +2671,95 @@
    }
   ],
   "state": "Filled from public drug labels and published papers. Unknown means we found no paper that measured it."
- }
+ },
+ "structures": [
+  {
+   "compound": "Semaglutide",
+   "standing": "bound",
+   "pdb": "7KI0",
+   "method": "cryo-EM",
+   "resolution": 2.5
+  },
+  {
+   "compound": "Oxytocin",
+   "standing": "bound",
+   "pdb": "7RYC",
+   "method": "cryo-EM",
+   "resolution": 2.9
+  },
+  {
+   "compound": "Intranasal insulin",
+   "standing": "bound",
+   "pdb": "6PXV",
+   "method": "cryo-EM",
+   "resolution": 3.2
+  },
+  {
+   "compound": "Orexin-A",
+   "standing": "target only",
+   "pdb": "7L1U",
+   "method": "cryo-EM",
+   "resolution": 3.2
+  },
+  {
+   "compound": "Oveporexton",
+   "standing": "none"
+  },
+  {
+   "compound": "Klotho",
+   "standing": "bound",
+   "pdb": "5W21",
+   "method": "X-ray",
+   "resolution": 3
+  },
+  {
+   "compound": "PF4",
+   "standing": "molecule only",
+   "pdb": "4R9W",
+   "method": "X-ray",
+   "resolution": 2.5
+  },
+  {
+   "compound": "Irisin",
+   "standing": "molecule only",
+   "pdb": "4LSD",
+   "method": "X-ray",
+   "resolution": 2.28
+  },
+  {
+   "compound": "ACTH, the parent of Semax",
+   "standing": "bound",
+   "pdb": "8GY7",
+   "method": "cryo-EM",
+   "resolution": 3.3
+  },
+  {
+   "compound": "Semax",
+   "standing": "none"
+  },
+  {
+   "compound": "Selank",
+   "standing": "none"
+  },
+  {
+   "compound": "Noopept",
+   "standing": "none"
+  },
+  {
+   "compound": "Dihexa",
+   "standing": "none"
+  },
+  {
+   "compound": "BPC-157",
+   "standing": "none"
+  },
+  {
+   "compound": "Cerebrolysin",
+   "standing": "none"
+  },
+  {
+   "compound": "Pinealon",
+   "standing": "none"
+  }
+ ]
 }
