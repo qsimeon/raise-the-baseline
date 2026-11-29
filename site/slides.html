@@ -80,7 +80,8 @@ nav.bar button{padding:6px 12px;font-size:15px;line-height:1}
 nav.bar a{color:var(--faint)}
 @media (max-width:820px){
   .slide{justify-content:flex-start;padding:6vh 6vw 14vh}
-  .two,.two.map-two,.stats,.next,.tools,.steps5{grid-template-columns:1fr}
+  .two,.two.map-two,.stats,.next,.tools,.steps5{grid-template-columns:1fr !important}
+  .bars div{grid-template-columns:10em 1fr 2.6em}
   .flow{grid-template-columns:1fr 1fr}
   .flow div::after{display:none}
   .slide .detail{max-height:none}
@@ -98,7 +99,7 @@ nav.bar a{color:var(--faint)}
 <section class="slide">
   <p class="kicker">Sundai Hack &middot; Peptides: Claims vs Evidence &middot; November 29, 2026</p>
   <h1>Raise the Baseline</h1>
-  <p class="big">Can a peptide make a healthy person learn faster? We built an auditor that checks, and ran it on twelve real claims.</p>
+  <p class="big">Can a peptide make a healthy person learn faster? We built an auditor that checks, and ran it on twelve claims in the words they are sold with.</p>
   <p class="names">Quilee Simeon <span>&middot;</span> Houlin Yu</p>
   <p class="url">qsimeon.github.io/raise-the-baseline</p>
 </section>
@@ -128,6 +129,7 @@ nav.bar a{color:var(--faint)}
   <h2>Mostly on themselves</h2>
   <div class="quotes" id="quotes"></div>
   <p class="say">Most of these peptides are imported as research chemicals, so the purity, the dose and the claim all go unchecked.</p>
+  <p class="say" style="font-size:clamp(13px,1.8vmin,17px);color:var(--faint)">Typical wording, written by us in the style of vendor pages and forum posts. Not quotes from a named seller.</p>
 </section>
 
 <section class="slide">
@@ -135,8 +137,8 @@ nav.bar a{color:var(--faint)}
   <div class="two">
     <div>
       <h2>“Smarter” is six different promises</h2>
-      <p class="say">Claims promise the top. The evidence behind them is mostly in animals, or in people on a lower rung. <b>Our auditor will not let a study on a lower rung support a claim on a higher one.</b></p>
-      <p class="say" style="font-size:clamp(13px,1.8vmin,17px);color:var(--faint)">Delayed recall of a word list is the usual stand-in for Learn. It is a stand-in: nobody has tested whether a person masters a new skill faster.</p>
+      <p class="say">Claims promise the top. The evidence behind them is mostly in animals, or in people on a lower rung. <b>For a claim about healthy people, a study on a lower rung cannot support a claim on a higher one.</b></p>
+      <p class="say" style="font-size:clamp(13px,1.8vmin,17px);color:var(--faint)">Delayed recall of a word list is the usual stand-in for Learn. Our searches found no study testing whether a person masters a new skill faster.</p>
     </div>
     <div class="ladder" id="ladder"></div>
   </div>
@@ -170,7 +172,7 @@ nav.bar a{color:var(--faint)}
 </section>
 
 <section class="slide">
-  <p class="kicker">Twelve real claims</p>
+  <p class="kicker">Twelve claims</p>
   <h2 class="wide">Each placed where its own studies land</h2>
   <div class="two map-two">
     <div><div class="map" id="map"></div><div class="legend" id="legend"></div>
@@ -183,9 +185,9 @@ nav.bar a{color:var(--faint)}
   <p class="kicker">What we found</p>
   <h2 class="wide">The promises sit at the top of the ladder. The evidence behind them is mostly in animals.</h2>
   <div class="stats">
-    <div class="stat flat"><b>0 of 4</b><span class="unit">famous brain peptides</span><span>Semax, Selank, Noopept and Dihexa: no randomised trial in people of the gain they are sold for. Their studies are in animals.</span></div>
+    <div class="stat flat"><b>0 of 4</b><span class="unit">famous brain peptides</span><span>Semax, Selank, Noopept and Dihexa: our searches found no randomised trial in people of the gain they are sold for. The studies we found are in animals.</span></div>
     <div class="stat good"><b>1</b><span class="unit">claim held up in healthy people</span><span>Intranasal insulin, ordinary insulin sprayed into the nose: 38 adults, eight weeks, double blind, 6.2 words recalled after a delay against 2.9 on placebo. Mood improved too.</span></div>
-    <div class="stat flat"><b>0</b><span class="unit">claims reached Keep or Transfer</span><span>One promised a gain that outlasts the drug, backed only by animals. None even promised transfer to new problems.</span></div>
+    <div class="stat flat"><b>0</b><span class="unit">claims supported at Keep or Transfer</span><span>One promised a gain that outlasts the drug, backed only by animals. None of the twelve promised transfer to new problems.</span></div>
   </div>
   <p class="say" style="font-size:clamp(12px,1.7vmin,16px);color:var(--faint)">PubMed abstracts, searched today. Much of the Semax and Selank work is in Russian, which the cards flag.</p>
 </section>
@@ -205,7 +207,7 @@ nav.bar a{color:var(--faint)}
     <div class="score" id="score" style="flex-direction:column;gap:3.5vh;margin:0"></div>
     <div><p class="kicker" style="margin-bottom:2.4vh">Macro F1, the organisers' headline score</p><div class="bars" id="bars"></div></div>
   </div>
-  <p class="say"><b>Reading beats counting.</b> The same searches, decided from record counts alone, score less than half as well. The clear miss: AOD-9604's trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
+  <p class="say"><b>Reading beats counting.</b> The same auditor, with the same searches and refusals, scores 0.33 when it decides from record counts instead of reading abstracts. The clear miss: AOD-9604's trials were never published in PubMed, so a trial registry is the next source. The labels ship unconfirmed, and checking them is part of the task.</p>
 </section>
 
 <section class="slide">
@@ -267,6 +269,7 @@ function show(i) {
   history.replaceState(null, "", `#${at + 1}`);
 }
 show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+addEventListener("hashchange", () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
 el("prev").onclick = () => show(at - 1);
 el("next").onclick = () => show(at + 1);
 document.addEventListener("keydown", e => {
@@ -287,7 +290,7 @@ document.addEventListener("touchend", e => {
 const data = await loadData();
 const pick = ["k01", "k03", "k12"];
 el("quotes").innerHTML = pick.map(id => data.claims.find(c => c.id === id)).filter(Boolean)
-  .map(c => `<div class="quote">“${esc(c.claim)}”<cite>${esc(c.source ?? "")}</cite></div>`).join("");
+  .map(c => `<div class="quote">“${esc(c.claim)}”<cite>${c.source ? `typical ${esc(c.source)} wording` : ""}</cite></div>`).join("");
 el("ladder").innerHTML = ladderHtml(data);
 el("map").innerHTML = mapHtml(data);
 el("legend").innerHTML = LEGEND;

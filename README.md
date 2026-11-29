@@ -17,10 +17,10 @@ Two things make the answer sharper than "is there evidence".
 | `site/index.html` | The demo: the argument, the evidence map, and a live auditor you can type a claim into |
 | `src/audit.js` | The auditor. A claim goes in, an evidence card comes out: verdict, studies read, caveats |
 | `src/cli.js` | Audit one claim, or a whole labelled file in the official scorer's format |
-| `scripts/baseline.js` | The same searches decided from record counts alone, reading nothing |
+| `scripts/baseline.js` | The same auditor deciding from record counts instead of reading abstracts |
 | `scripts/build-site-data.js` | Turns the runs and the scorer output into the one file the page reads |
 | `evidence/compounds.csv` | The brain and fatigue peptides audited here, with their PubMed queries |
-| `evidence/cognitive-claims.jsonl` | Twelve real claims from vendors, forums and the news |
+| `evidence/cognitive-claims.jsonl` | Twelve claims in the words vendors, forums and the news use |
 | `evidence/plausibility.json` | Houlin's five biology steps: vial, body, brain, target, person |
 | `test/` | Tests, with a saved PubMed response so they run offline |
 | `CONTEXT.md` | Everything a teammate or an agent needs to pick this up |

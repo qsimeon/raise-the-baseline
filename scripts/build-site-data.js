@@ -41,11 +41,16 @@ const compare = gold.map(g => ({
 
 // The fifth biology step, Person, is not a judgement: it is the audit's own
 // verdict on that compound's claim, so the two halves of the page cannot disagree.
-const PERSON = { rct_supported: "yes", contradicted: "failed", human_uncontrolled: "partly", animal_only: "no" };
+// "not shown" is not "no": animal evidence only means nobody has shown it in people.
+const PERSON = { rct_supported: "yes", contradicted: "failed", human_uncontrolled: "unclear", animal_only: "not shown" };
+const SCOPE = { alzheimer: "in Alzheimer's" };
 function withAuditedPerson(plaus, claims) {
   const rows = plaus.rows.map(row => {
     const claim = claims.find(c => c.compound === row.compound && c.verdict !== "not_a_factual_claim");
-    return claim ? { ...row, person: PERSON[claim.verdict] ?? "unknown", personFrom: claim.id } : { ...row, person: "unknown" };
+    return claim ? { ...row, person: PERSON[claim.verdict] ?? "unknown", personFrom: claim.id,
+      personScope: SCOPE[claim.population] ?? (["healthy", "any"].includes(claim.population)
+        ? (claim.tier === "patients" ? "in patients" : "") : `in ${claim.population}`) }
+      : { ...row, person: "unknown" };
   });
   return { ...plaus, rows };
 }

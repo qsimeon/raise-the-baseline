@@ -71,12 +71,13 @@ export function wireMap(data, mapEl, detailEl, first) {
     ?? data.claims.find(c => c.standing === "supported") ?? data.claims[0]).id);
 }
 
-const mark = v => ({ yes: '<span class="y">yes</span>', no: '<span class="n">no</span>', failed: '<span class="n">failed</span>',
-  partly: '<span class="pp">partly</span>' }[v] ?? '<span class="u">unknown</span>');
+const mark = (v, scope = "") => ({ yes: '<span class="y">yes</span>', no: '<span class="n">no</span>', failed: '<span class="n">failed</span>',
+  partly: '<span class="pp">partly</span>', unclear: '<span class="pp">unclear</span>', "not shown": '<span class="u">not shown</span>' }[v]
+  ?? '<span class="u">unknown</span>') + (scope ? ` <small class="u">${esc(scope)}</small>` : "");
 
 export function plausHtml(p, { notes = true } = {}) {
   return `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}${notes ? "<th>Note</th>" : ""}<th>From</th></tr></thead><tbody>`
-    + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id])}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${esc(r.by)}</td></tr>`).join("")
+    + p.rows.map(r => `<tr><td><b>${esc(r.compound)}</b></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${esc(r.by)}</td></tr>`).join("")
     + `</tbody></table></div>`;
 }
 
