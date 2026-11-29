@@ -39,13 +39,14 @@ table.legend td{padding:5px 12px 5px 0;font-size:14px;vertical-align:top}
 .btn3d:hover{border-color:var(--accent);color:var(--accent)}
 .spin{right:92px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font:13px var(--sans);color:#8b93a1}
+.loading.late{z-index:4;background:#fff;text-align:center}
 .roles{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:2px 0 0}
 .roles span{display:flex;align-items:center;gap:5px;color:var(--mid)}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
 .seq{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.055em;word-break:break-all;color:var(--mid);background:var(--accent-soft);padding:6px 8px;border-radius:6px;margin:0}
 .acc{font-size:12.5px;color:var(--faint);margin:0}
 .hint{font-size:11.5px;color:var(--faint);margin:0}
-.omitted{position:absolute;left:8px;bottom:10px;z-index:3;font:11px var(--sans);color:#8b93a1;
+.omitted{position:absolute;left:8px;top:8px;z-index:3;font:11px var(--sans);color:#8b93a1;
  background:rgba(255,255,255,.92);padding:3px 8px;border-radius:99px}
 .more{font-size:13px;margin-top:2px}
 .more summary{cursor:pointer;color:var(--accent);font-size:12.5px}
@@ -270,8 +271,10 @@ function start3d(i) {
   }
   host.innerHTML = `<div class="loading">loading ${esc(row.pdb)}…</div>`;
   const viewer = $3Dmol.createViewer(host, { backgroundColor: "white" });
-  $3Dmol.download("pdb:" + row.pdb, viewer, {}, () => {
+  // The files are saved beside this page, so the demo does not wait on the archive; the archive is the fallback.
+  const ready = () => {
     const molSel = c.mol?.length ? { chain: c.mol } : c.ligandResn ? { resn: c.ligandResn } : null;
+    host.querySelector(".late")?.remove();
     const v = viewers[i] = { viewer, c, molSel, spinning: false, withPartner: false, hidden: 0 };
     paint(i, false);
     host.insertAdjacentHTML("beforeend",
@@ -279,7 +282,16 @@ function start3d(i) {
        ${c.partner?.length || c.showHetero ? `<button class="btn3d" data-partner="${i}" style="right:8px;bottom:40px">Show what it binds</button>` : ""}
        <button class="btn3d spin" data-spin="${i}">Spin</button>
        <button class="btn3d" data-rotate-reset="${i}" style="right:8px">Reset</button>`);
-  }, () => { host.innerHTML = `<div class="loading">could not load ${esc(row.pdb)}</div>`; });
+  };
+  fetch(`pdb/${row.pdb}.pdb`).then(r => r.ok ? r.text() : Promise.reject(r.status))
+    .then(txt => { viewer.addModel(txt, "pdb"); ready(); })
+    .catch(() => $3Dmol.download("pdb:" + row.pdb, viewer, {}, ready, () => fallback(host, row, "did not load")));
+  // If the archive never answers, say so and link to it instead of spinning forever.
+  setTimeout(() => { if (!viewers[i]) host.insertAdjacentHTML("beforeend", `<div class="loading late">${esc(row.pdb)} is slow to load from the Protein Data Bank.<br><a href="https://www.rcsb.org/3d-view/${esc(row.pdb)}" target="_blank" rel="noopener">View ${esc(row.pdb)} at RCSB</a></div>`); }, 15000);
+}
+function fallback(host, row, why) {
+  host.innerHTML = `<div class="loading">${esc(row.pdb)} ${why} from the Protein Data Bank.<br>
+    <a href="https://www.rcsb.org/3d-view/${esc(row.pdb)}" target="_blank" rel="noopener">View ${esc(row.pdb)} at RCSB</a></div>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-rotate-reset]");
