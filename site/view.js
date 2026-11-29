@@ -236,7 +236,7 @@ export const MOLECULES = {
     status: "A research chemical, approved nowhere. The paper on how it works was retracted in 2025." },
   "Cerebrolysin": { type: "peptide mixture", kind: "A mixture of peptides from pig brain, not one molecule",
     status: "Sold as a medicine in parts of Europe and Asia, not approved in the US." },
-  "Intranasal insulin": { type: "peptide", kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
+  "Intranasal insulin": { type: "peptide", kind: "Peptide hormone, 51 amino acids in two chains; the FDA counts it as a protein", img: "insulin-human", link: PUBCHEM(118984375),
     status: "Approved in the US for diabetes, by injection. Not approved as a nasal spray, or for memory." },
   "Orexin-A": { type: "peptide", kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
     status: "Orexin-A itself is not approved. Drugs that act on its receptors are: blockers for insomnia and, since August 2026, an activator for narcolepsy." },
@@ -248,16 +248,24 @@ export const MOLECULES = {
     status: "A research reagent. No approved product." },
 };
 
-const molBody = name => {
+// What the Protein Data Bank shows for the molecule, from evidence/structures.json.
+const STAND = {
+  bound: s => `Solved bound to what it acts on (PDB ${s.pdb}, ${s.method}).`,
+  "target only": s => `Its receptor is solved, but with a relative inside, not this molecule (PDB ${s.pdb}).`,
+  none: () => "No solved structure of it at all, alone or bound.",
+};
+const molBody = (name, s) => {
   const m = MOLECULES[name]; if (!m) return "";
+  const st = s && STAND[s.standing] ? `<span class="fstruct">${esc(STAND[s.standing](s))} <a href="structure.html">See the structures</a></span>` : "";
   return `${m.img ? `<img src="img/mol/${m.img}.png" alt="Structure of ${esc(name)}" width="200" height="200">` : `<div class="noimg">${name === "Klotho" ? "Too large to draw as a structure" : "No single structure"}</div>`}
-    <b>${esc(name)}</b>${m.type !== "peptide" ? `<span class="np">Not a single peptide: ${esc(m.type)}</span>` : ""}<span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>
+    <b>${esc(name)}</b>${m.type !== "peptide" ? `<span class="np">Not a single peptide: ${esc(m.type)}</span>` : ""}<span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>${st}
     ${m.link ? `<a href="${m.link}" target="_blank" rel="noopener">${m.link.includes("alphafold") ? "Predicted structure on AlphaFold" : "Structure on PubChem"}</a>` : ""}`;
 };
 
 // One floating card for every [data-mol] or [data-claim] trigger, so tables that scroll do not clip it.
 export function wireCards(data, root = document) {
   const byId = Object.fromEntries(data.claims.map(c => [c.id, c]));
+  const structure = Object.fromEntries((data.structures ?? []).map(s => [s.compound, s]));
   const card = document.createElement("div");
   card.className = "float"; card.hidden = true; card.setAttribute("role", "tooltip");
   document.body.append(card);
@@ -266,7 +274,7 @@ export function wireCards(data, root = document) {
     const c = el.dataset.claim && byId[el.dataset.claim];
     const name = el.dataset.mol ?? c?.compound;
     card.innerHTML = (c ? `<p class="fclaim">“${esc(c.claim)}”</p><p class="fverdict"><span class="tag ${c.standing}">${esc(c.verdictText)}</span></p>` : "")
-      + `<div class="fmol">${molBody(name)}</div>`;
+      + `<div class="fmol">${molBody(name, structure[name])}</div>`;
     card.hidden = false; at = el;
     // Beside the trigger where there is room, otherwise above or below it; always inside the window.
     const r = el.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;

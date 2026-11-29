@@ -1,0 +1,346 @@
+{
+ "question": "Has anyone seen the molecule do the thing the claim depends on?",
+ "note": "A solved structure shows that binding is physically real and where it happens. It is not evidence that the claimed gain follows. A compound can bind its target perfectly and still do nothing useful, which is why this sits beside the audit rather than inside it.",
+ "scale": [
+  "bound",
+  "target only",
+  "molecule only",
+  "none"
+ ],
+ "checked": "2026-11-29",
+ "source": "RCSB Protein Data Bank, full-text search over experimental structures",
+ "rows": [
+  {
+   "compound": "Semaglutide",
+   "standing": "bound",
+   "pdb": "7KI0",
+   "title": "Semaglutide-bound GLP-1 receptor in complex with Gs protein",
+   "method": "cryo-EM",
+   "resolution": 2.5,
+   "released": "2021-08-04",
+   "target": "GLP-1 receptor",
+   "pathway": "Gs, then cyclic AMP",
+   "what": "The drug itself, sitting in its receptor. This is what a solved mechanism looks like.",
+   "caveat": "This is the appetite and glycaemic mechanism. It says nothing about the brain claim, which the evoke trials tested and did not support.",
+   "chains": {
+    "mol": [
+     "P"
+    ],
+    "molName": "Semaglutide, 31 residues",
+    "partner": [
+     "R"
+    ],
+    "partnerName": "GLP-1 receptor, 491 residues",
+    "clash": 8.01,
+    "rama": 0.0,
+    "rota": 0.1,
+    "particles": 886738,
+    "seq": "HAEGTFTSDVSSYLEGQAAKEFIAWLVRGRG",
+    "labelResidues": false
+   },
+   "kind": "peptide",
+   "size": "31 aa"
+  },
+  {
+   "compound": "Oxytocin",
+   "standing": "bound",
+   "pdb": "7RYC",
+   "title": "Oxytocin receptor bound to oxytocin in complex with a heterotrimeric Gq protein",
+   "method": "cryo-EM",
+   "resolution": 2.9,
+   "released": "2022-03-09",
+   "target": "Oxytocin receptor",
+   "pathway": "Gq, then calcium",
+   "what": "The natural peptide in its own receptor. Nine residues against a receptor of 450.",
+   "caveat": "Binding was never the weak step for oxytocin. How much of a nasal dose reaches the brain is.",
+   "chains": {
+    "mol": [
+     "L"
+    ],
+    "molName": "Oxytocin, 9 residues",
+    "partner": [
+     "O"
+    ],
+    "partnerName": "Oxytocin receptor, 450 residues",
+    "clash": 5.49,
+    "rama": 0.0,
+    "rota": 0.38,
+    "particles": 423703,
+    "seq": "CYIQNCPLG",
+    "labelResidues": true
+   },
+   "kind": "peptide",
+   "size": "9 aa"
+  },
+  {
+   "compound": "Intranasal insulin",
+   "standing": "bound",
+   "pdb": "6PXV",
+   "title": "Cryo-EM structure of full-length insulin receptor bound to 4 insulin",
+   "method": "cryo-EM",
+   "resolution": 3.2,
+   "released": "2020",
+   "target": "Insulin receptor",
+   "pathway": "receptor tyrosine kinase, then PI3K and Akt",
+   "what": "Insulin bound to the full-length receptor, four copies at once.",
+   "caveat": "The receptor is in the hippocampus too, but this structure is the peripheral receptor. It does not show anything reaching a brain.",
+   "chains": {
+    "mol": [
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "molName": "Insulin, four copies",
+    "partner": [
+     "A",
+     "C"
+    ],
+    "partnerName": "Insulin receptor, 1354 residues",
+    "clash": 8.09,
+    "rama": 1.62,
+    "rota": 0.36,
+    "particles": 235707,
+    "seq": "FVNQHLCGSHLVEALYLVCGERGFFYTPKT…GIVEQCCTSICSLYQLENYCN",
+    "labelResidues": false
+   },
+   "kind": "peptide",
+   "size": "51 aa in two chains, which the FDA counts as a protein"
+  },
+  {
+   "compound": "Orexin-A",
+   "standing": "target only",
+   "pdb": "7L1U",
+   "title": "Orexin receptor 2 with G protein and the natural peptide agonist orexin B",
+   "method": "cryo-EM",
+   "resolution": 3.2,
+   "released": "2021-02-10",
+   "target": "Orexin receptor 2",
+   "pathway": "Gi, wake signalling",
+   "what": "A natural orexin peptide, 29 residues, sitting in the receptor the wakefulness claim depends on.",
+   "caveat": "The bound peptide is orexin B, orexin-A's sister from the same precursor, not orexin-A itself. The receptor is solved, druggable and now has an approved drug; this particular peptide has not been caught in it.",
+   "chains": {
+    "mol": [
+     "L"
+    ],
+    "molName": "Orexin B, 29 residues",
+    "partner": [
+     "R"
+    ],
+    "partnerName": "Orexin receptor 2, 374 residues",
+    "seq": "RSGPPGLQGRLQRLLQASGNHAAGILTM",
+    "labelResidues": false,
+    "clash": 2.97,
+    "rama": 0.0,
+    "rota": 0.78
+   },
+   "kind": "peptide",
+   "size": "33 aa"
+  },
+  {
+   "compound": "Oveporexton",
+   "standing": "none",
+   "searched": "oveporexton OR TAK-861",
+   "target": "Orexin receptor 2",
+   "what": "No experimental structure, of the drug alone or in the receptor.",
+   "caveat": "Approved in the USA in August 2026 and there is still nothing public. Not every working drug has a structure, which is the cleanest reminder on this page that a missing structure is not the same as a missing effect.",
+   "kind": "small molecule",
+   "size": "520 Da"
+  },
+  {
+   "compound": "Klotho",
+   "standing": "bound",
+   "pdb": "5W21",
+   "title": "FGF23-FGFR1c-alpha-Klotho ternary complex",
+   "method": "X-ray",
+   "resolution": 3.0,
+   "released": "2018-01-24",
+   "target": "FGFR1c with FGF23",
+   "pathway": "FGF23 co-receptor, phosphate handling",
+   "what": "Klotho acting as the co-receptor that lets FGF23 find its receptor. A complete and beautiful mechanism.",
+   "caveat": "It is the wrong mechanism for the claim. The cognition work says klotho acts from the blood without entering the brain, via PF4 and the NMDA receptor, and no structure shows that.",
+   "chains": {
+    "mol": [
+     "A"
+    ],
+    "molName": "Klotho, 981 residues",
+    "partner": [
+     "B",
+     "C"
+    ],
+    "partnerName": "FGF23 with its receptor FGFR1c",
+    "clash": 6.77,
+    "rama": 1.15,
+    "rota": 2.05,
+    "Rwork": 0.23,
+    "Rfree": 0.2782
+   },
+   "kind": "protein",
+   "size": "1012 aa"
+  },
+  {
+   "compound": "PF4",
+   "standing": "molecule only",
+   "pdb": "4R9W",
+   "title": "Platelet factor 4 complexed with fondaparinux",
+   "method": "X-ray",
+   "resolution": 2.5,
+   "released": "2015-12-16",
+   "target": "heparin, not a brain receptor",
+   "pathway": "unknown for cognition",
+   "what": "The molecule is solved, bound to a heparin analogue.",
+   "caveat": "Nobody has published a structure of PF4 bound to whatever it acts on in the brain, because that receptor has not been named.",
+   "chains": {
+    "mol": [
+     "A"
+    ],
+    "molName": "PF4",
+    "ligandResn": null,
+    "showHetero": true,
+    "partner": [],
+    "partnerName": "fondaparinux, a heparin analogue — not a receptor",
+    "clash": 5.56,
+    "rama": 0.82,
+    "rota": 7.14,
+    "Rwork": 0.2235,
+    "Rfree": 0.2448,
+    "seq": "EAEEDGDLQCLCVKTTSQVRPRHITSLEVIKAGPHCPTAQLIATLKNGRKICLDLQAPLYKKIIKKLLES",
+    "labelResidues": false
+   },
+   "kind": "protein",
+   "size": "70 aa"
+  },
+  {
+   "compound": "Irisin",
+   "standing": "molecule only",
+   "pdb": "4LSD",
+   "title": "Myokine structure (irisin / FNDC5 ectodomain)",
+   "method": "X-ray",
+   "resolution": 2.28,
+   "released": "2013-10-16",
+   "target": "proposed integrins",
+   "pathway": "disputed",
+   "what": "The molecule is solved, as a dimer.",
+   "caveat": "No structure of it bound to a receptor. Its proposed integrin partner is contested.",
+   "chains": {
+    "mol": [
+     "A",
+     "B"
+    ],
+    "molName": "Irisin, a dimer of itself",
+    "partner": [],
+    "partnerName": "nothing — no receptor in this structure",
+    "clash": 16.46,
+    "rama": 1.21,
+    "rota": 7.58,
+    "Rwork": 0.224,
+    "Rfree": 0.236
+   },
+   "kind": "protein",
+   "size": "~112 aa"
+  },
+  {
+   "compound": "ACTH, the parent of Semax",
+   "standing": "bound",
+   "pdb": "8GY7",
+   "title": "ACTH-bound melanocortin-2 receptor in complex with MRAP1 and Gs protein",
+   "method": "cryo-EM",
+   "resolution": 3.3,
+   "released": "2023-01-11",
+   "target": "Melanocortin-2 receptor",
+   "pathway": "Gs, cortisol release",
+   "what": "The full hormone in its receptor. Semax is a seven-residue piece of this molecule.",
+   "caveat": "Included for contrast, not credit. The fragment that is sold is not known to use this receptor, and its own receptor has never been named.",
+   "chains": {
+    "mol": [
+     "M"
+    ],
+    "molName": "ACTH, 18 residues",
+    "partner": [
+     "R"
+    ],
+    "partnerName": "Melanocortin-2 receptor",
+    "clash": 10.87,
+    "rama": 0.0,
+    "rota": 0.96,
+    "particles": 59170,
+    "seq": "SYSMEHFRWGKPVGKKRR",
+    "labelResidues": true
+   },
+   "kind": "peptide",
+   "size": "39 aa"
+  },
+  {
+   "compound": "Semax",
+   "standing": "none",
+   "searched": "semax",
+   "target": "never named",
+   "what": "No experimental structure of the molecule, and none of it bound to anything.",
+   "caveat": "Its own row in the biology table says it raises BDNF through a receptor nobody has named. There is nothing to solve a structure of it with.",
+   "kind": "peptide",
+   "size": "7 aa"
+  },
+  {
+   "compound": "Selank",
+   "standing": "none",
+   "searched": "selank",
+   "target": "proposed, not established",
+   "what": "No experimental structure.",
+   "caveat": "Proposed to act on enkephalin-degrading enzymes; no structure shows it doing so.",
+   "kind": "peptide",
+   "size": "7 aa"
+  },
+  {
+   "compound": "Noopept",
+   "standing": "none",
+   "searched": "noopept",
+   "target": "proposed alpha7 nicotinic receptor",
+   "what": "No experimental structure.",
+   "caveat": "A brain-slice study points at a receptor. A structure would show it; none exists.",
+   "kind": "small molecule",
+   "size": "318 Da"
+  },
+  {
+   "compound": "Dihexa",
+   "standing": "none",
+   "searched": "dihexa",
+   "target": "proposed HGF/MET",
+   "what": "No experimental structure.",
+   "caveat": "The paper describing how it works was retracted in 2025, and the earlier one carries a notice of concern.",
+   "kind": "small molecule",
+   "size": "505 Da"
+  },
+  {
+   "compound": "BPC-157",
+   "standing": "none",
+   "searched": "BPC-157",
+   "target": "never named",
+   "what": "No experimental structure.",
+   "caveat": "Marketed for tissue repair with no identified receptor and no structure of any kind.",
+   "kind": "peptide",
+   "size": "15 aa"
+  },
+  {
+   "compound": "Cerebrolysin",
+   "standing": "none",
+   "searched": "cerebrolysin",
+   "target": "not a single molecule",
+   "what": "No structure is possible in the ordinary sense.",
+   "caveat": "It is a pig-brain hydrolysate, many molecules at once, which is why its Defined step is the only no on the table.",
+   "kind": "mixture",
+   "size": "many molecules"
+  },
+  {
+   "compound": "Pinealon",
+   "standing": "none",
+   "searched": "pinealon",
+   "target": "never named",
+   "what": "No experimental structure.",
+   "caveat": "A tripeptide from the bioregulator literature, with no independent mechanism work.",
+   "kind": "peptide",
+   "size": "3 aa"
+  }
+ ],
+ "accuracyNote": "Resolution is how much detail the experiment could see. Below about 3 angstrom you can place side chains; between 3 and 4 you can trace the backbone and see where things sit but not every atom. R-free says how well an X-ray model predicts data it was never fitted to, and should sit close to R-work. Clashscore counts atoms pushed into each other, lower is better. Ramachandran and rotamer outliers count residues in shapes chemistry does not like. One caveat these numbers hide: a cryo-EM resolution is an average over the whole particle, and a small bound peptide on the outside of a receptor is usually resolved worse than the core.",
+ "pictureNote": "Each picture shows two things and nothing else: the molecule, and what it binds. The deposited files also contain G proteins, antibody fragments added to hold the complex still for imaging, fusion partners spliced into some receptors, and stray ions and lipids from the preparation. All of that is hidden here. It is real, and it is in the file, but it is not what the question is about."
+}

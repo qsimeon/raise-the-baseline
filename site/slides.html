@@ -83,6 +83,7 @@ body{overflow:hidden}
 .slide .wclaim{font-size:clamp(24px,4.2vmin,46px)}
 .slide .wstage{min-height:34vh}
 .slide .wlist{max-height:40vh}
+@media screen and (max-height:640px){.slide .drop{--h:190px;padding-top:44px;padding-bottom:128px;margin-top:12px}}
 .slide .funnel b{font-size:clamp(18px,3vmin,30px)}
 .slide .funnel i{height:2vh;min-height:12px}
 .slide .funnel span{font-size:clamp(12px,1.8vmin,17px)}
@@ -249,7 +250,7 @@ nav.bar a{color:var(--faint)}
   <h2 class="wide">The promises sit at the top of the ladder. The evidence behind them is mostly in animals.</h2>
   <div class="stats">
     <div class="stat flat"><b>0 of 4</b><span class="unit">famous brain compounds</span><span>Semax and Selank, both peptides, and Noopept and Dihexa, both small molecules: our searches found no randomised trial in people of the gain they are sold for. Most of what we found is in animals.</span></div>
-    <div class="stat good"><b>2</b><span class="unit">claims held up in healthy people, on small trials</span><span>Intranasal insulin: two trials found better recall of learned words. Oxytocin: one trial found faster adapting when a learned rule flipped.</span></div>
+    <div class="stat good"><b>2</b><span class="unit">claims held up in healthy people, on small trials</span><span>Intranasal insulin: two trials found better recall of learned words. Oxytocin: one trial in 49 men found more accurate choices after a learned rule flipped, clear only in those with lower working memory.</span></div>
     <div class="stat flat"><b>0</b><span class="unit">claims supported at Keep or Transfer</span><span>One promised a gain that outlasts the drug, backed only by animals. None of the twelve promised transfer to new problems.</span></div>
   </div>
   <p class="say small">PubMed abstracts, searched today. Much of the Semax and Selank work is in Russian, which the cards flag.</p>
@@ -387,7 +388,8 @@ el("walkPick").addEventListener("click", e => { const b = e.target.closest("butt
 pickWalk("k06");
 addEventListener("beforeprint", () => walk?.go(4));
 el("drop").innerHTML = dropHtml(data);
-wireDrop(data, el("drop"), () => {});
+// Clicking a column opens that claim on the step-through slide, at its first step.
+wireDrop(data, el("drop"), id => { pickWalk(id); show(slides.findIndex(s => s.dataset.name === "walk")); walk.go(0); });
 wireCards(data);
 const p = data.plausibility;
 el("stepsRow").innerHTML = p.steps.map(s => `<div><b>${esc(s.label)}</b><span>${esc(s.ask)}</span></div>`).join("");
