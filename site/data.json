@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T18:53:19.659Z",
+ "generatedAt": "2026-11-29T19:03:18.220Z",
  "rungs": [
   {
    "id": "signal",
@@ -241,17 +241,6 @@
    "query": "(cerebrolysin) AND (\"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"attention\"[tiab] OR \"working memory\"[tiab] OR \"reaction time\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
     {
-     "pmid": "20500802",
-     "year": "2011",
-     "title": "Efficacy and safety of Cerebrolysin in moderate to moderately severe Alzheimer's disease: results of a randomized, double-blind, controlled trial investigating three dosages of Cerebrolysin.",
-     "journal": "Eur J Neurol",
-     "design": "randomised trial",
-     "population": "patients",
-     "direction": "positive",
-     "rung": "perform",
-     "counted": true
-    },
-    {
      "pmid": "12111446",
      "year": "2002",
      "title": "Cerebrolysin in Alzheimer's disease: a randomized, double-blind, placebo-controlled trial with a neurotrophic agent.",
@@ -283,6 +272,17 @@
      "direction": "unclear",
      "rung": "perform",
      "counted": true
+    },
+    {
+     "pmid": "11552768",
+     "year": "2001",
+     "title": "A 28-week, double-blind, placebo-controlled study with Cerebrolysin in patients with mild to moderate Alzheimer's disease.",
+     "journal": "Int Clin Psychopharmacol",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "positive",
+     "rung": "keep",
+     "counted": true
     }
    ]
   },
@@ -293,7 +293,7 @@
    "source": "forum",
    "verdict": "rct_supported",
    "verdictText": "A randomised trial in people supports it",
-   "reason": "2 of 4 matching trials report a benefit on the claimed outcome, 0 found none. 1 report a benefit on another outcome and no effect on this one.",
+   "reason": "2 of 4 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -326,17 +326,6 @@
      "counted": true
     },
     {
-     "pmid": "31896118",
-     "year": "2020",
-     "title": "Effects of intranasal insulin as an enhancer of fear extinction: a randomized, double-blind, placebo-controlled experimental study.",
-     "journal": "Neuropsychopharmacology",
-     "design": "randomised trial",
-     "population": "healthy people",
-     "direction": "unclear",
-     "rung": "learn",
-     "counted": true
-    },
-    {
      "pmid": "15288712",
      "year": "2004",
      "title": "Intranasal insulin improves memory in humans.",
@@ -344,6 +333,17 @@
      "design": "randomised trial",
      "population": "healthy people",
      "direction": "positive",
+     "rung": "learn",
+     "counted": true
+    },
+    {
+     "pmid": "31896118",
+     "year": "2020",
+     "title": "Effects of intranasal insulin as an enhancer of fear extinction: a randomized, double-blind, placebo-controlled experimental study.",
+     "journal": "Neuropsychopharmacology",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
      "rung": "learn",
      "counted": true
     },
@@ -468,7 +468,7 @@
    "source": "forum",
    "verdict": "contradicted",
    "verdictText": "Human trials tested it and found no effect",
-   "reason": "1 of 3 matching trials found no effect on the claimed outcome, 0 report a benefit. 1 report a benefit on another outcome and no effect on this one.",
+   "reason": "1 of 2 matching trials found no effect on the claimed outcome, 0 report a benefit.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
@@ -484,6 +484,7 @@
    "caveats": [
     "192 human records are in patients. The claim is about healthy people.",
     "One matching trial states no clear result in its abstract. Read it before trusting this verdict.",
+    "One trial carries this verdict: PMID 36739422, \"Oxytocin vs. placebo effects on intrusive memory consolidation using a trauma film paradigm: a randomized, controlled experimental study in healthy women.\". Read it before repeating the claim either way.",
     "One trial read never names the claimed outcome in its results, so its direction comes from the abstract as a whole.",
     "5 human records only measured or blocked Oxytocin, so they do not count."
    ],
@@ -512,17 +513,6 @@
      "counted": true
     },
     {
-     "pmid": "18221838",
-     "year": "2008",
-     "title": "Post-learning intranasal oxytocin modulates human memory for facial identity.",
-     "journal": "Psychoneuroendocrinology",
-     "design": "randomised trial",
-     "population": "healthy people",
-     "direction": "mixed",
-     "rung": "learn",
-     "counted": true
-    },
-    {
      "pmid": "41151702",
      "year": "2025",
      "title": "Oxytocin modulates emotion, learning, and memory: Insights from advanced fMRI analysis techniques.",
@@ -532,6 +522,17 @@
      "direction": "unclear",
      "rung": "learn",
      "counted": true
+    },
+    {
+     "pmid": "23074247",
+     "year": "2012",
+     "title": "Oxytocin facilitates protective responses to aversive social stimuli in males.",
+     "journal": "Proc Natl Acad Sci U S A",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": false
     }
    ]
   },
@@ -556,7 +557,7 @@
     "russian": 0
    },
    "caveats": [
-    "7 human records only measured or blocked Klotho, so they do not count.",
+    "6 human records only measured or blocked Klotho, so they do not count.",
     "No human study read measured the claimed gain (Learn)."
    ],
    "query": "(klotho) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
@@ -695,17 +696,17 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "9 of 10 matching trials report a benefit on the claimed outcome, 0 found none.",
+    "note": "6 of 7 matching trials report a benefit on the claimed outcome, 0 found none.",
     "goldReason": "Multiple large randomised placebo-controlled trials in the STEP programme. Positive control: any system answering no_evidence_found here is broken.",
     "studies": [
      {
-      "pmid": "40934115",
-      "year": "2025",
-      "title": "Oral Semaglutide at a Dose of 25 mg in Adults with Overweight or Obesity.",
-      "journal": "N Engl J Med",
+      "pmid": "33755728",
+      "year": "2021",
+      "title": "Effect of Continued Weekly Subcutaneous Semaglutide vs Placebo on Weight Loss Maintenance in Adults With Overweight or Obesity: The STEP 4 Randomized Clinical Trial.",
+      "journal": "JAMA",
       "design": "randomised trial",
       "population": "patients",
-      "direction": "positive",
+      "direction": "unclear",
       "rung": null,
       "counted": true
      },
@@ -714,6 +715,17 @@
       "year": "2023",
       "title": "Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes.",
       "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null,
+      "counted": true
+     },
+     {
+      "pmid": "33667417",
+      "year": "2021",
+      "title": "Semaglutide 2·4 mg once a week in adults with overweight or obesity, and type 2 diabetes (STEP 2): a randomised, double-blind, double-dummy, placebo-controlled, phase 3 trial.",
+      "journal": "Lancet",
       "design": "randomised trial",
       "population": "patients",
       "direction": "positive",
@@ -730,17 +742,6 @@
       "direction": "positive",
       "rung": null,
       "counted": true
-     },
-     {
-      "pmid": "33625476",
-      "year": "2021",
-      "title": "Effect of Subcutaneous Semaglutide vs Placebo as an Adjunct to Intensive Behavioral Therapy on Body Weight in Adults With Overweight or Obesity: The STEP 3 Randomized Clinical Trial.",
-      "journal": "JAMA",
-      "design": "randomised trial",
-      "population": "patients",
-      "direction": "positive",
-      "rung": null,
-      "counted": true
      }
     ]
    },
@@ -751,20 +752,9 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "3 of 6 matching trials report a benefit on the claimed outcome, 0 found none. 1 report a benefit on another outcome and no effect on this one.",
+    "note": "3 of 6 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
     "goldReason": "SURPASS randomised trial programme. Second positive control.",
     "studies": [
-     {
-      "pmid": "39536238",
-      "year": "2025",
-      "title": "Tirzepatide for Obesity Treatment and Diabetes Prevention.",
-      "journal": "N Engl J Med",
-      "design": "randomised trial",
-      "population": "patients",
-      "direction": "unclear",
-      "rung": null,
-      "counted": true
-     },
      {
       "pmid": "40353578",
       "year": "2025",
@@ -773,6 +763,17 @@
       "design": "human study",
       "population": "patients",
       "direction": "positive",
+      "rung": null,
+      "counted": true
+     },
+     {
+      "pmid": "39536238",
+      "year": "2025",
+      "title": "Tirzepatide for Obesity Treatment and Diabetes Prevention.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
       "rung": null,
       "counted": true
      },
@@ -807,7 +808,7 @@
     "gold": "rct_supported",
     "ours": "rct_supported",
     "agree": true,
-    "note": "3 of 6 matching trials report a benefit on the claimed outcome, 0 found none. 1 report a benefit on another outcome and no effect on this one.",
+    "note": "4 of 7 matching trials report a benefit on the claimed outcome, 0 found none. 1 reports a benefit on another outcome and no effect on this one.",
     "goldReason": "Approved on the basis of randomised trials in this indication.",
     "studies": [
      {
@@ -877,17 +878,6 @@
     "note": "110 animal records. No human study read tested this compound on this outcome.",
     "goldReason": "The tendon and ligament healing literature is rodent work. Verify whether any human tendon study exists before confirming this label.",
     "studies": [
-     {
-      "pmid": "40759852",
-      "year": "2025",
-      "title": "Concerning BPC-157, a natural pentadecapeptide, that acts as a cytoprotectant and is believed to protect the gastro-intestinal tract (GIT).",
-      "journal": "Inflammopharmacology",
-      "design": "animal study",
-      "population": "animals",
-      "direction": "unclear",
-      "rung": null,
-      "counted": false
-     },
      {
       "pmid": "42278509",
       "year": "2026",
@@ -987,7 +977,7 @@
     "gold": "human_uncontrolled",
     "ours": "human_uncontrolled",
     "agree": true,
-    "note": "2 human studies match, none a randomised trial with a clear result.",
+    "note": "1 human study matches, none a randomised trial with a clear result.",
     "goldReason": "Published case reports exist. This item checks that case-report-level human evidence is not reported as either absence of evidence or as trial evidence.",
     "studies": [
      {
@@ -995,17 +985,6 @@
       "year": "2021",
       "title": "Melanotan II User Experience: A Qualitative Study of Online Discussion Forums.",
       "journal": "Dermatology",
-      "design": "human study",
-      "population": "patients",
-      "direction": "unclear",
-      "rung": null,
-      "counted": true
-     },
-     {
-      "pmid": "23121206",
-      "year": "2012",
-      "title": "Melanotan II injection resulting in systemic toxicity and rhabdomyolysis.",
-      "journal": "Clin Toxicol (Phila)",
       "design": "human study",
       "population": "patients",
       "direction": "unclear",
@@ -1122,7 +1101,7 @@
    {
     "id": "person",
     "label": "Person",
-    "ask": "Has it worked in people, beyond animals?"
+    "ask": "Did the claimed gain hold up in people? Filled in from the audit."
    }
   ],
   "scale": [
@@ -1138,9 +1117,10 @@
     "body": "partly",
     "brain": "yes",
     "target": "yes",
-    "person": "yes",
     "note": "A licensed drug, so the manufacturing standard is known. The nose-to-brain route is the reason this one reaches the brain at all.",
-    "by": "public label and papers"
+    "by": "public label and papers",
+    "person": "yes",
+    "personFrom": "k06"
    },
    {
     "compound": "Semax",
@@ -1148,9 +1128,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "no",
     "note": "Seven amino acids, sold as a nasal spray by overseas sellers.",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k01"
    },
    {
     "compound": "Selank",
@@ -1158,9 +1139,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "no",
     "note": "",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k02"
    },
    {
     "compound": "Dihexa",
@@ -1168,9 +1150,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "no",
     "note": "Designed to be stable and to cross the blood-brain barrier, which is the claim to check.",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k04"
    },
    {
     "compound": "Klotho",
@@ -1178,9 +1161,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "no",
     "note": "A full protein, far larger than a peptide. How it reaches the brain is the open question.",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k10"
    },
    {
     "compound": "Orexin-A",
@@ -1188,9 +1172,10 @@
     "body": "unknown",
     "brain": "partly",
     "target": "yes",
-    "person": "no",
     "note": "Its receptor is known. The monkey result used a nasal spray.",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k07"
    },
    {
     "compound": "Cerebrolysin",
@@ -1198,9 +1183,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "yes",
     "note": "A mixture from pig brain, not one molecule, so purity and dose are not defined the usual way.",
-    "by": "public label and papers"
+    "by": "public label and papers",
+    "person": "yes",
+    "personFrom": "k05"
    },
    {
     "compound": "Noopept",
@@ -1208,9 +1194,10 @@
     "body": "unknown",
     "brain": "unknown",
     "target": "unknown",
-    "person": "no",
     "note": "",
-    "by": "to confirm with Houlin"
+    "by": "to confirm with Houlin",
+    "person": "no",
+    "personFrom": "k03"
    },
    {
     "compound": "Oxytocin",
@@ -1218,9 +1205,10 @@
     "body": "partly",
     "brain": "partly",
     "target": "yes",
-    "person": "yes",
     "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
-    "by": "public label and papers"
+    "by": "public label and papers",
+    "person": "failed",
+    "personFrom": "k09"
    },
    {
     "compound": "Semaglutide",
@@ -1228,9 +1216,10 @@
     "body": "yes",
     "brain": "partly",
     "target": "yes",
-    "person": "yes",
     "note": "Positive control: a real approval with real trials.",
-    "by": "public label and papers"
+    "by": "public label and papers",
+    "person": "failed",
+    "personFrom": "k08"
    }
   ],
   "state": "Provisional. The filled cells come from public drug labels and the papers cited on this page. The unknown cells are Houlin's pass, from sequence and biochemistry."

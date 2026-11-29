@@ -50,11 +50,11 @@ Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontro
 
 ## What the runs found
 
-Twelve cognitive claims: two supported in people, two tested in people and failed, one with uncontrolled human data, six with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa, have no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people, from a 2004 double-blind study in 38 adults, where delayed recall was 6.2 words against 2.9 on placebo and mood also improved.
+Twelve cognitive claims: two supported in people, two tested in people and failed, seven with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa, have no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people, from a 2004 double-blind study in 38 adults, where delayed recall was 6.2 words against 2.9 on placebo and mood also improved.
 
-On the organisers' own twelve labelled claims, our auditor agrees with 9, macro F1 0.610 against 0.067 for their counting baseline, and 75% on the approved-drug controls. The three disagreements are interesting rather than embarrassing: the gold labels ship unconfirmed and checking them is part of the task. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
+On the organisers' own twelve labelled claims, our auditor agrees with 9. Its macro F1 is 0.61, against 0.25 for the same searches with counting in place of reading and 0.07 for always answering animal_only. It gets 3 of 4 controls: all 3 approved drugs, and not the failed one. The gold labels ship unconfirmed and checking them is part of the task, so the three disagreements are worth reading. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
 
-## How the auditor decides, and the five mistakes it was taught to avoid
+## How the auditor decides, and the mistakes it was taught to avoid
 
 Each of these was a wrong answer first, then a test:
 
