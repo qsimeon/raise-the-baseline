@@ -17,7 +17,7 @@ Two things make the answer sharper than "is there evidence".
 | `site/index.html` | The demo: who is already taking these and on what evidence, the drop (each claim from its promise down to what studies in people show), a step-by-step walk through any claim, the molecule table with structure cards, a live checker you can type a claim into, and the score against the organisers' answers |
 | `site/img/mol/` | Structure drawings from PubChem, shown on the molecule cards |
 | `site/structure.html` | Has anyone seen it bind? For each molecule, the solved Protein Data Bank structure of it in what it acts on, turnable in 3D, or the fact that none exists ([live](https://qsimeon.github.io/raise-the-baseline/site/structure.html)). Data in `evidence/structures.json` |
-| `site/slides.html` | Fifteen slides on the same data ([live](https://qsimeon.github.io/raise-the-baseline/site/slides.html), [PDF](site/raise-the-baseline-slides.pdf)) |
+| `site/slides.html` | Ten slides on the same data ([live](https://qsimeon.github.io/raise-the-baseline/site/slides.html), [PDF](site/raise-the-baseline-slides.pdf)) |
 | `src/audit.js` | The auditor. A claim goes in, an evidence card comes out: verdict, studies read, caveats |
 | `src/cli.js` | Audit one claim, or a whole labelled file in the official scorer's format |
 | `scripts/baseline.js` | The same auditor deciding from record counts instead of reading abstracts |
