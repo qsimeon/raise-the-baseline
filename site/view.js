@@ -1,6 +1,5 @@
-// What the page and the slides both draw: the ladder, the drop, the evidence
-// map, an evidence card, the molecule cards, the biology table, the scoreboard,
-// and the live checker.
+// What the page and the slides both draw: the ladder, the drop, an evidence
+// card, the molecule cards, the biology table, the scoreboard, and the live checker.
 import { auditClaim, compoundsFromCsv, pubmedClient, RUNGS } from "../src/audit.js";
 
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -13,30 +12,6 @@ export function ladderHtml(data) {
   return [...data.rungs].reverse().map(r =>
     `<div class="rung${HIGH.has(r.id) ? " high" : ""}"><b>${esc(r.label)}</b><span>${esc(r.text)}</span></div>`).join("");
 }
-
-// Evidence map: claimed gain down the side, strength of evidence in people across the top.
-export function mapHtml(data) {
-  const tierIds = data.tiers.map(t => t.id);
-  const cell = (rungId, tierId) => data.claims.filter(c => (c.rung ?? "none") === rungId && c.tier === tierId);
-  const chip = c => `<button class="chip ${c.standing}" data-claim="${c.id}" aria-pressed="false"><span class="dot"></span>${esc(c.compound)}</button>`;
-  const rows = [...data.rungs].reverse().map(r => {
-    const cells = tierIds.map(t => cell(r.id, t));
-    const empty = cells.every(c => !c.length);
-    return `<tr class="${empty ? "empty" : ""}"><td class="rung-label">${esc(r.label)}</td>` +
-      (empty ? `<td colspan="${tierIds.length}">no claim asserted this</td>`
-        : cells.map(cs => `<td>${cs.map(chip).join("")}</td>`).join("")) + "</tr>";
-  }).join("");
-  const unnamed = cell("none", "none").length
-    ? `<tr><td class="rung-label">No gain named</td>${tierIds.map(t => `<td>${cell("none", t).map(chip).join("")}</td>`).join("")}</tr>` : "";
-  return `<div class="scroller"><table><thead><tr><th>Claimed gain</th>${data.tiers.map(t => `<th>${esc(t.label)}</th>`).join("")}</tr></thead>` +
-    `<tbody>${rows}${unnamed}</tbody></table></div><div class="mobile">${data.claims.map(chip).join("")}</div>`;
-}
-
-export const LEGEND = `
-  <span><i style="background:var(--good)"></i>supported in people</span>
-  <span><i style="background:var(--bad)"></i>tested in people and failed</span>
-  <span><i style="background:#c9ced8"></i>not established in people</span>
-  <span><i style="background:transparent;border:1px dashed var(--faint)"></i>too vague to check</span>`;
 
 const QUERY_LABEL = { humanRct: "randomised trials in people", human: "studies in people",
   humanAnyPopulation: "people, any population", animal: "animal studies", all: "every record",
@@ -157,19 +132,6 @@ export function wireWalk(root, start = 0) {
   return ctl;
 }
 
-// Clicking a chip on the map shows that claim's card.
-export function wireMap(data, mapEl, detailEl, first) {
-  const byId = Object.fromEntries(data.claims.map(c => [c.id, c]));
-  const select = id => {
-    mapEl.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.claim === id)));
-    detailEl.innerHTML = cardHtml(data, byId[id]);
-  };
-  mapEl.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) select(b.dataset.claim); });
-  // Open on the strongest result: a claim supported by a trial in healthy people.
-  select(first ?? (data.claims.find(c => c.standing === "supported" && c.tier === "healthy")
-    ?? data.claims.find(c => c.standing === "supported") ?? data.claims[0]).id);
-}
-
 const mark = (v, scope = "") => ({ yes: '<span class="y">yes</span>', no: '<span class="n">no</span>', failed: '<span class="n">failed</span>',
   partly: '<span class="pp">partly</span>', unclear: '<span class="pp">unclear</span>', "not shown": '<span class="u">not shown</span>' }[v]
   ?? '<span class="u">unknown</span>') + (scope ? ` <small class="u">${esc(scope)}</small>` : "");
@@ -274,7 +236,7 @@ export const MOLECULES = {
   "Intranasal insulin": { kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
     status: "Approved in the US for diabetes, by injection. Not approved as a nasal spray, or for memory." },
   "Orexin-A": { kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
-    status: "No approved product. The approved orexin drugs block it, to treat insomnia." },
+    status: "Orexin-A itself is not approved. Drugs that act on its receptors are: blockers for insomnia and, since November 2026, an activator for narcolepsy." },
   "Semaglutide": { kind: "Peptide, 31 amino acids with a fatty-acid tail", img: "semaglutide", link: PUBCHEM(56843331),
     status: "Approved in the US for diabetes and weight loss (Ozempic, Wegovy), not for memory." },
   "Oxytocin": { kind: "Peptide hormone, 9 amino acids", img: "oxytocin", link: PUBCHEM(439302),
@@ -317,18 +279,26 @@ export function wireCards(data, root = document) {
     card.style.left = `${left + scrollX}px`;
     card.style.top = `${top + scrollY}px`;
   };
-  const hide = () => { card.hidden = true; at = null; };
-  root.addEventListener("pointerover", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && el !== at) show(el); });
+  // A short delay lets the pointer cross the gap into the card, to reach its link.
+  let timer = 0;
+  const hide = () => { clearTimeout(timer); timer = setTimeout(() => { card.hidden = true; at = null; }, 180); };
+  const keep = () => clearTimeout(timer);
+  // On a touch screen a tap on a drop column selects the claim; a card would only cover the columns.
+  let touch = false;
+  root.addEventListener("pointerdown", e => { touch = e.pointerType !== "mouse"; }, true);
+  const wanted = el => el && !(touch && el.matches(".dcol"));
+  root.addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const el = e.target.closest("[data-mol],[data-claim]"); if (el) { keep(); if (el !== at) show(el); } });
   root.addEventListener("pointerout", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el && !el.contains(e.relatedTarget) && !card.contains(e.relatedTarget)) hide(); });
+  card.addEventListener("pointerenter", keep);
   card.addEventListener("pointerleave", hide);
-  root.addEventListener("focusin", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (el) show(el); });
+  root.addEventListener("focusin", e => { const el = e.target.closest("[data-mol],[data-claim]"); if (wanted(el)) { keep(); show(el); } });
   root.addEventListener("focusout", e => { if (!card.contains(e.relatedTarget)) hide(); });
-  addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") { card.hidden = true; at = null; } });
   addEventListener("scroll", () => { if (at) show(at); }, { passive: true });
 }
 
 // The drop: each claim starts at what it promises and falls to what studies in people show.
-export const LANDINGS = ["What the claim promises", "A randomised trial in people supports it", "Studies in people, none controlled", "Only animal or lab studies", "Tested in people, no benefit"];
+export const LANDINGS = ["What the claim promises", "A randomised trial in people supports it", "Studies in people, no clear trial result", "Only animal or lab studies", "Tested in people, no benefit"];
 const landing = c => ({ rct_supported: 1, human_uncontrolled: 2, contradicted: 4 })[c.verdict] ?? 3;
 
 export function dropHtml(data) {
@@ -337,7 +307,7 @@ export function dropHtml(data) {
   const rung = id => data.rungs.find(r => r.id === id)?.label ?? id;
   const who = c => c.population === "healthy" ? "healthy" : c.population === "any" ? "" : popLabel(c.population);
   return `<div class="drop" style="--n:${claims.length}">
-    <div class="dlevels">${LANDINGS.map((l, i) => `<span style="--y:${i}">${esc(l)}</span>`).join("")}</div>
+    <div class="dlevels">${LANDINGS.map((l, i) => `<span style="--y:${i}"><em>${esc(l)}</em></span>`).join("")}</div>
     ${claims.map(({ c, to }, j) => `<button type="button" class="dcol l${to}" data-claim="${c.id}" aria-pressed="false" style="--to:${to};--i:${j};grid-column:${j + 2}">
       <span class="dpromise">${esc(rung(c.rung))}${who(c) ? `<small>${esc(who(c))}</small>` : ""}</span>
       <i class="dtop"></i><i class="dstem"></i><i class="dend"></i>

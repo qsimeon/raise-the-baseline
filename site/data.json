@@ -864,7 +864,7 @@
    "claim": "Oxytocin nasal spray improves learning in healthy adults.",
    "source": "forum",
    "verdict": "human_uncontrolled",
-   "verdictText": "Human data exists, without a control group",
+   "verdictText": "Studies in people, no clear trial result",
    "reason": "1 human study matches, none a randomised trial with a clear result.",
    "rung": "learn",
    "population": "healthy",
