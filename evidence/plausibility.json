@@ -1,0 +1,32 @@
+{
+  "owner": "Houlin Yu",
+  "question": "Could the molecule do what the claim says, before any study is counted?",
+  "steps": [
+    { "id": "vial", "label": "Vial", "ask": "Is it pure, at the dose on the label?" },
+    { "id": "body", "label": "Body", "ask": "Does it survive enzymes long enough to matter?" },
+    { "id": "brain", "label": "Brain", "ask": "Can it cross into the brain?" },
+    { "id": "target", "label": "Target", "ask": "Does it bind what the claim says it binds?" },
+    { "id": "person", "label": "Person", "ask": "Has it worked in people, beyond animals?" }
+  ],
+  "scale": ["yes", "partly", "no", "unknown"],
+  "rows": [
+    { "compound": "Intranasal insulin", "vial": "yes", "body": "partly", "brain": "yes", "target": "yes", "person": "yes",
+      "note": "A licensed drug, so purity is known. The nose-to-brain route is the reason this one reaches the brain at all.", "by": "seed, confirm" },
+    { "compound": "Semax", "vial": "unknown", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "no",
+      "note": "Seven amino acids, sold as a nasal spray by overseas sellers.", "by": "Houlin" },
+    { "compound": "Selank", "vial": "unknown", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "no", "note": "", "by": "Houlin" },
+    { "compound": "Dihexa", "vial": "unknown", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "no",
+      "note": "Designed to be stable and to cross the blood-brain barrier, which is the claim to check.", "by": "Houlin" },
+    { "compound": "Klotho", "vial": "unknown", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "no",
+      "note": "A full protein, far larger than a peptide. How it reaches the brain is the open question.", "by": "Houlin" },
+    { "compound": "Orexin-A", "vial": "unknown", "body": "unknown", "brain": "partly", "target": "yes", "person": "no",
+      "note": "Its receptor is known. The monkey result used a nasal spray.", "by": "Houlin" },
+    { "compound": "Cerebrolysin", "vial": "no", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "yes",
+      "note": "A mixture from pig brain, not one molecule, so purity and dose are not defined the usual way.", "by": "Houlin" },
+    { "compound": "Noopept", "vial": "unknown", "body": "unknown", "brain": "unknown", "target": "unknown", "person": "no", "note": "", "by": "Houlin" },
+    { "compound": "Oxytocin", "vial": "yes", "body": "partly", "brain": "partly", "target": "yes", "person": "yes",
+      "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.", "by": "Houlin" },
+    { "compound": "Semaglutide", "vial": "yes", "body": "yes", "brain": "partly", "target": "yes", "person": "yes",
+      "note": "Positive control: a real approval with real trials.", "by": "seed, confirm" }
+  ]
+}

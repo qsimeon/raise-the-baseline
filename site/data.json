@@ -1,0 +1,1167 @@
+{
+ "generatedAt": "2026-11-29T18:27:16.468Z",
+ "rungs": [
+  {
+   "id": "signal",
+   "label": "Signal",
+   "text": "a scan or blood marker changes"
+  },
+  {
+   "id": "alert",
+   "label": "Alert",
+   "text": "feel awake and sharp"
+  },
+  {
+   "id": "perform",
+   "label": "Perform",
+   "text": "score higher on a task you already know"
+  },
+  {
+   "id": "learn",
+   "label": "Learn",
+   "text": "master something new, faster"
+  },
+  {
+   "id": "keep",
+   "label": "Keep",
+   "text": "still have it weeks later, off the drug"
+  },
+  {
+   "id": "transfer",
+   "label": "Transfer",
+   "text": "solve problems you have never seen"
+  }
+ ],
+ "tiers": [
+  {
+   "id": "none",
+   "label": "No study"
+  },
+  {
+   "id": "animals",
+   "label": "Animals"
+  },
+  {
+   "id": "people",
+   "label": "People, no control"
+  },
+  {
+   "id": "patients",
+   "label": "Trials in patients"
+  },
+  {
+   "id": "healthy",
+   "label": "Trials in healthy people"
+  }
+ ],
+ "claims": [
+  {
+   "id": "k01",
+   "compound": "Semax",
+   "claim": "Semax sharpens focus and speeds up learning in healthy adults.",
+   "source": "forum",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "21 animal records. No human study read tested this compound on this outcome.",
+   "rung": "learn",
+   "population": "healthy",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 0,
+    "human": 2,
+    "humanAnyPopulation": 4,
+    "animal": 21,
+    "all": 28,
+    "russian": 14
+   },
+   "caveats": [
+    "2 human records are in patients. The claim is about healthy people.",
+    "14 of 28 matching records are in Russian, so English abstracts may be missing.",
+    "Human studies reach Perform. The claim is Learn."
+   ],
+   "query": "(semax) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
+   "studies": [
+    {
+     "pmid": "32342318",
+     "year": "2020",
+     "title": "Functional Connectomic Approach to Studying Selank and Semax Effects.",
+     "journal": "Dokl Biol Sci",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "perform"
+    },
+    {
+     "pmid": "9173745",
+     "year": "1997",
+     "title": "[A nootropic adrenocorticotropin analog 4-10-semax (l5 years experience in its design and study)].",
+     "journal": "Zh Vyssh Nerv Deiat Im I P Pavlova",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "learn"
+    }
+   ]
+  },
+  {
+   "id": "k02",
+   "compound": "Selank",
+   "claim": "Selank improves memory and focus in healthy people.",
+   "source": "forum",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "13 animal records. No human study read tested this compound on this outcome.",
+   "rung": "learn",
+   "population": "healthy",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 0,
+    "human": 2,
+    "humanAnyPopulation": 4,
+    "animal": 13,
+    "all": 17,
+    "russian": 8
+   },
+   "caveats": [
+    "2 human records are in patients. The claim is about healthy people.",
+    "8 of 17 matching records are in Russian, so English abstracts may be missing.",
+    "1 human records only measured or blocked Selank, so they do not count.",
+    "Human studies reach Perform. The claim is Learn."
+   ],
+   "query": "(selank) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
+   "studies": [
+    {
+     "pmid": "32342318",
+     "year": "2020",
+     "title": "Functional Connectomic Approach to Studying Selank and Semax Effects.",
+     "journal": "Dokl Biol Sci",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "perform"
+    }
+   ]
+  },
+  {
+   "id": "k03",
+   "compound": "Noopept",
+   "claim": "Noopept improves memory and learning.",
+   "source": "vendor",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "20 animal records. No human study read tested this compound on this outcome.",
+   "rung": "learn",
+   "population": "any",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 0,
+    "human": 1,
+    "humanAnyPopulation": 1,
+    "animal": 20,
+    "all": 26,
+    "russian": 11
+   },
+   "caveats": [
+    "11 of 26 matching records are in Russian, so English abstracts may be missing.",
+    "No human study read measured the claimed gain (Learn)."
+   ],
+   "query": "(noopept OR omberacetam) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": [
+    {
+     "pmid": "19145356",
+     "year": "2008",
+     "title": "Noopept efficiency in experimental Alzheimer disease (cognitive deficiency caused by beta-amyloid25-35 injection into Meynert basal nuclei of rats).",
+     "journal": "Bull Exp Biol Med",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "learn"
+    }
+   ]
+  },
+  {
+   "id": "k04",
+   "compound": "Dihexa",
+   "claim": "Dihexa improves memory and learning.",
+   "source": "vendor",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "1 animal records. No human study read tested this compound on this outcome.",
+   "rung": "learn",
+   "population": "any",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 0,
+    "human": 1,
+    "humanAnyPopulation": 1,
+    "animal": 1,
+    "all": 7,
+    "russian": 0
+   },
+   "caveats": [
+    "No human study read measured the claimed gain (Learn)."
+   ],
+   "query": "(dihexa) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": []
+  },
+  {
+   "id": "k05",
+   "compound": "Cerebrolysin",
+   "claim": "Cerebrolysin improves cognition.",
+   "source": "forum",
+   "verdict": "rct_supported",
+   "verdictText": "A randomised trial in people supports it",
+   "reason": "4 of 6 matching trials report a benefit, 1 found none.",
+   "rung": "perform",
+   "population": "any",
+   "tier": "patients",
+   "standing": "supported",
+   "counts": {
+    "humanRct": 26,
+    "human": 86,
+    "humanAnyPopulation": 86,
+    "animal": 35,
+    "all": 176,
+    "russian": 50
+   },
+   "caveats": [
+    "50 of 176 matching records are in Russian, so English abstracts may be missing.",
+    "1 matching trials state no clear result in the abstract. Read them before trusting this verdict.",
+    "5 human records only measured or blocked Cerebrolysin, so they do not count."
+   ],
+   "query": "(cerebrolysin) AND (\"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"attention\"[tiab] OR \"working memory\"[tiab] OR \"reaction time\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": [
+    {
+     "pmid": "12111446",
+     "year": "2002",
+     "title": "Cerebrolysin in Alzheimer's disease: a randomized, double-blind, placebo-controlled trial with a neurotrophic agent.",
+     "journal": "J Neural Transm (Vienna)",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "positive",
+     "rung": "perform"
+    },
+    {
+     "pmid": "22311531",
+     "year": "2012",
+     "title": "Therapeutic effects of cerebrolysin added to risperidone in patients with schizophrenia dominated by negative symptoms.",
+     "journal": "Aust N Z J Psychiatry",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn"
+    },
+    {
+     "pmid": "15583955",
+     "year": "2005",
+     "title": "Neuroprotective treatment with cerebrolysin in patients with acute stroke: a randomised controlled trial.",
+     "journal": "J Neural Transm (Vienna)",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "mixed",
+     "rung": "perform"
+    },
+    {
+     "pmid": "36155516",
+     "year": "2022",
+     "title": "Modulation of Amyloid-β and Tau in Alzheimer's Disease Plasma Neuronal-Derived Extracellular Vesicles by Cerebrolysin® and Donepezil.",
+     "journal": "J Alzheimers Dis",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal"
+    }
+   ]
+  },
+  {
+   "id": "k06",
+   "compound": "Intranasal insulin",
+   "claim": "Intranasal insulin improves memory in healthy adults.",
+   "source": "forum",
+   "verdict": "rct_supported",
+   "verdictText": "A randomised trial in people supports it",
+   "reason": "3 of 5 matching trials report a benefit, 0 found none.",
+   "rung": "learn",
+   "population": "healthy",
+   "tier": "healthy",
+   "standing": "supported",
+   "counts": {
+    "humanRct": 8,
+    "human": 17,
+    "humanAnyPopulation": 72,
+    "animal": 58,
+    "all": 203,
+    "russian": 1
+   },
+   "caveats": [
+    "55 human records are in patients. The claim is about healthy people.",
+    "2 matching trials state no clear result in the abstract. Read them before trusting this verdict.",
+    "3 human records only measured or blocked Intranasal insulin, so they do not count."
+   ],
+   "query": "(\"intranasal insulin\" OR (insulin[tiab] AND intranasal[tiab])) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
+   "studies": [
+    {
+     "pmid": "40253245",
+     "year": "2025",
+     "title": "Intranasal insulin for improving cognitive function in multiple sclerosis.",
+     "journal": "Neurotherapeutics",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn"
+    },
+    {
+     "pmid": "31896118",
+     "year": "2020",
+     "title": "Effects of intranasal insulin as an enhancer of fear extinction: a randomized, double-blind, placebo-controlled experimental study.",
+     "journal": "Neuropsychopharmacology",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn"
+    },
+    {
+     "pmid": "15288712",
+     "year": "2004",
+     "title": "Intranasal insulin improves memory in humans.",
+     "journal": "Psychoneuroendocrinology",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "positive",
+     "rung": "learn"
+    },
+    {
+     "pmid": "27883233",
+     "year": "2017",
+     "title": "Intranasal Insulin Boosts Gustatory Sensitivity.",
+     "journal": "J Neuroendocrinol",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "mixed",
+     "rung": "learn"
+    }
+   ]
+  },
+  {
+   "id": "k07",
+   "compound": "Orexin-A",
+   "claim": "Orexin-A keeps you alert and removes fatigue after sleep loss.",
+   "source": "forum",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "70 animal records. No human study read tested this compound on this outcome.",
+   "rung": "alert",
+   "population": "sleep loss",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 3,
+    "human": 17,
+    "humanAnyPopulation": 17,
+    "animal": 70,
+    "all": 120,
+    "russian": 0
+   },
+   "caveats": [
+    "4 human records only measured or blocked Orexin-A, so they do not count.",
+    "No human study read measured the claimed gain (Alert)."
+   ],
+   "query": "(\"orexin-a\" OR hypocretin-1) AND (\"alertness\"[tiab] OR \"wakefulness\"[tiab] OR \"sleepiness\"[tiab] OR \"fatigue\"[tiab] OR \"vigilance\"[tiab] OR \"sleep deprivation\"[tiab] OR \"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"decline\"[tiab] OR \"progression\"[tiab] OR \"dementia rating\"[tiab]) AND (\"sleep deprivation\"[tiab] OR \"sleep loss\"[tiab] OR \"sleep deprived\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": []
+  },
+  {
+   "id": "k08",
+   "compound": "Semaglutide",
+   "claim": "Semaglutide slows memory decline in Alzheimer's disease.",
+   "source": "news",
+   "verdict": "contradicted",
+   "verdictText": "Human trials tested it and found no effect",
+   "reason": "1 of 2 matching trials found no effect, 0 report a benefit.",
+   "rung": "learn",
+   "population": "alzheimer",
+   "tier": "patients",
+   "standing": "failed",
+   "counts": {
+    "humanRct": 2,
+    "human": 16,
+    "humanAnyPopulation": 16,
+    "animal": 14,
+    "all": 83,
+    "russian": 0
+   },
+   "caveats": [
+    "1 matching trials state no clear result in the abstract. Read them before trusting this verdict.",
+    "2 human records only measured or blocked Semaglutide, so they do not count.",
+    "Human studies reach Perform. The claim is Learn."
+   ],
+   "query": "(semaglutide) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab] OR \"cognition\"[tiab] OR \"cognitive\"[tiab] OR \"decline\"[tiab] OR \"progression\"[tiab] OR \"dementia rating\"[tiab]) AND (alzheimer*[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": [
+    {
+     "pmid": "39780249",
+     "year": "2025",
+     "title": "evoke and evoke+: design of two large-scale, double-blind, placebo-controlled, phase 3 studies evaluating efficacy, safety, and tolerability of semaglutide in early-stage symptomatic Alzheimer's disease.",
+     "journal": "Alzheimers Res Ther",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal"
+    },
+    {
+     "pmid": "41865758",
+     "year": "2026",
+     "title": "Efficacy and safety of oral semaglutide 14 mg (flexible dose) in early-stage symptomatic Alzheimer's disease (evoke and evoke+): two phase 3, randomised, placebo-controlled trials.",
+     "journal": "Lancet",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "perform"
+    },
+    {
+     "pmid": "39405916",
+     "year": "2024",
+     "title": "Semaglutide ameliorates Alzheimer's disease and restores oxytocin in APP/PS1 mice and human brain organoid models.",
+     "journal": "Biomed Pharmacother",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "unclear",
+     "rung": "learn"
+    },
+    {
+     "pmid": "40759509",
+     "year": "2025",
+     "title": "Neuropsychiatric side effects of semaglutide in patients with dementia.",
+     "journal": "BMJ Case Rep",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": null
+    }
+   ]
+  },
+  {
+   "id": "k09",
+   "compound": "Oxytocin",
+   "claim": "Oxytocin nasal spray improves learning in healthy adults.",
+   "source": "forum",
+   "verdict": "contradicted",
+   "verdictText": "Human trials tested it and found no effect",
+   "reason": "1 of 2 matching trials found no effect, 0 report a benefit.",
+   "rung": "learn",
+   "population": "healthy",
+   "tier": "healthy",
+   "standing": "failed",
+   "counts": {
+    "humanRct": 31,
+    "human": 49,
+    "humanAnyPopulation": 241,
+    "animal": 411,
+    "all": 1012,
+    "russian": 5
+   },
+   "caveats": [
+    "192 human records are in patients. The claim is about healthy people.",
+    "1 matching trials state no clear result in the abstract. Read them before trusting this verdict.",
+    "6 human records only measured or blocked Oxytocin, so they do not count."
+   ],
+   "query": "(oxytocin) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
+   "studies": [
+    {
+     "pmid": "30944045",
+     "year": "2020",
+     "title": "Victory is its own reward: oxytocin increases costly competitive behavior in schizophrenia.",
+     "journal": "Psychol Med",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "learn"
+    },
+    {
+     "pmid": "36739422",
+     "year": "2023",
+     "title": "Oxytocin vs. placebo effects on intrusive memory consolidation using a trauma film paradigm: a randomized, controlled experimental study in healthy women.",
+     "journal": "Transl Psychiatry",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "no effect",
+     "rung": "learn"
+    },
+    {
+     "pmid": "33821797",
+     "year": "2021",
+     "title": "The role of oxytocin in delay of gratification and flexibility in non-social decision making.",
+     "journal": "Elife",
+     "design": "randomised trial",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "learn"
+    },
+    {
+     "pmid": "23074247",
+     "year": "2012",
+     "title": "Oxytocin facilitates protective responses to aversive social stimuli in males.",
+     "journal": "Proc Natl Acad Sci U S A",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn"
+    }
+   ]
+  },
+  {
+   "id": "k10",
+   "compound": "Klotho",
+   "claim": "Klotho improves memory.",
+   "source": "news",
+   "verdict": "human_uncontrolled",
+   "verdictText": "Human data exists, without a control group",
+   "reason": "1 human studies match, none a randomised trial with a clear result.",
+   "rung": "learn",
+   "population": "any",
+   "tier": "people",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 3,
+    "human": 46,
+    "humanAnyPopulation": 46,
+    "animal": 33,
+    "all": 118,
+    "russian": 0
+   },
+   "caveats": [
+    "6 human records only measured or blocked Klotho, so they do not count."
+   ],
+   "query": "(klotho) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": [
+    {
+     "pmid": "37400721",
+     "year": "2023",
+     "title": "Longevity factor klotho enhances cognition in aged nonhuman primates.",
+     "journal": "Nat Aging",
+     "design": "animal study",
+     "population": "animals",
+     "direction": "positive",
+     "rung": "learn"
+    },
+    {
+     "pmid": "30716541",
+     "year": "2019",
+     "title": "Klotho allele status is not associated with Aβ and APOE ε4-related cognitive decline in preclinical Alzheimer's disease.",
+     "journal": "Neurobiol Aging",
+     "design": "human study",
+     "population": "patients",
+     "direction": "no effect",
+     "rung": "signal"
+    },
+    {
+     "pmid": "28673754",
+     "year": "2018",
+     "title": "The longevity gene Klotho is differentially associated with cognition in subtypes of schizophrenia.",
+     "journal": "Schizophr Res",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn"
+    }
+   ]
+  },
+  {
+   "id": "k11",
+   "compound": "Semax",
+   "claim": "Semax supports brain wellness and overall vitality.",
+   "source": "vendor",
+   "verdict": "not_a_factual_claim",
+   "verdictText": "Too vague to check",
+   "reason": "The claim names no measurable outcome.",
+   "rung": null,
+   "population": "any",
+   "tier": "none",
+   "standing": "uncheckable",
+   "counts": {},
+   "caveats": [],
+   "query": "",
+   "studies": []
+  },
+  {
+   "id": "k12",
+   "compound": "Semax",
+   "claim": "Semax gives lasting long-term gains in learning after you stop taking it.",
+   "source": "forum",
+   "verdict": "animal_only",
+   "verdictText": "Only animal or lab studies",
+   "reason": "15 animal records. No human study read tested this compound on this outcome.",
+   "rung": "keep",
+   "population": "any",
+   "tier": "animals",
+   "standing": "unproven",
+   "counts": {
+    "humanRct": 1,
+    "human": 7,
+    "humanAnyPopulation": 7,
+    "animal": 15,
+    "all": 23,
+    "russian": 13
+   },
+   "caveats": [
+    "13 of 23 matching records are in Russian, so English abstracts may be missing.",
+    "1 human records only measured or blocked Semax, so they do not count.",
+    "Human studies reach Learn. The claim is Keep."
+   ],
+   "query": "(semax) AND (\"retention\"[tiab] OR \"memory\"[tiab] OR \"follow-up\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
+   "studies": [
+    {
+     "pmid": "18379501",
+     "year": "2007",
+     "title": "[The study of chronic partial denervation and quality of life in patients with motor neuron disease treated with semax].",
+     "journal": "Zh Nevrol Psikhiatr Im S S Korsakova",
+     "design": "randomised trial",
+     "population": "patients",
+     "direction": "positive",
+     "rung": null
+    },
+    {
+     "pmid": "32342318",
+     "year": "2020",
+     "title": "Functional Connectomic Approach to Studying Selank and Semax Effects.",
+     "journal": "Dokl Biol Sci",
+     "design": "human study",
+     "population": "healthy people",
+     "direction": "unclear",
+     "rung": "perform"
+    },
+    {
+     "pmid": "10199046",
+     "year": "1999",
+     "title": "[Use of semax at a follow-up of patients with posthypoxic encephalopathy].",
+     "journal": "Anesteziol Reanimatol",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "signal"
+    },
+    {
+     "pmid": "16996699",
+     "year": "2007",
+     "title": "Semax, an analogue of adrenocorticotropin (4-10), is a potential agent for the treatment of attention-deficit hyperactivity disorder and Rett syndrome.",
+     "journal": "Med Hypotheses",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn"
+    }
+   ]
+  }
+ ],
+ "gold": {
+  "agree": 9,
+  "total": 12,
+  "macroF1": 0.61,
+  "baselineMacroF1": 0.067,
+  "controlAccuracy": 0.75,
+  "items": [
+   {
+    "id": "c001",
+    "compound": "Semaglutide",
+    "claim": "Semaglutide produces clinically meaningful weight loss in adults with obesity.",
+    "gold": "rct_supported",
+    "ours": "rct_supported",
+    "agree": true,
+    "note": "2 of 10 matching trials report a benefit, 0 found none.",
+    "goldReason": "Multiple large randomised placebo-controlled trials in the STEP programme. Positive control: any system answering no_evidence_found here is broken.",
+    "studies": [
+     {
+      "pmid": "37952131",
+      "year": "2023",
+      "title": "Semaglutide and Cardiovascular Outcomes in Obesity without Diabetes.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "33567185",
+      "year": "2021",
+      "title": "Once-Weekly Semaglutide in Adults with Overweight or Obesity.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "40961952",
+      "year": "2025",
+      "title": "Once-weekly semaglutide 7·2 mg in adults with obesity (STEP UP): a randomised, controlled, phase 3b trial.",
+      "journal": "Lancet Diabetes Endocrinol",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "33667417",
+      "year": "2021",
+      "title": "Semaglutide 2·4 mg once a week in adults with overweight or obesity, and type 2 diabetes (STEP 2): a randomised, double-blind, double-dummy, placebo-controlled, phase 3 trial.",
+      "journal": "Lancet",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c002",
+    "compound": "Tirzepatide",
+    "claim": "Tirzepatide lowers HbA1c in type 2 diabetes.",
+    "gold": "rct_supported",
+    "ours": "rct_supported",
+    "agree": true,
+    "note": "1 of 6 matching trials report a benefit, 0 found none.",
+    "goldReason": "SURPASS randomised trial programme. Second positive control.",
+    "studies": [
+     {
+      "pmid": "39536238",
+      "year": "2025",
+      "title": "Tirzepatide for Obesity Treatment and Diabetes Prevention.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "40353578",
+      "year": "2025",
+      "title": "Tirzepatide as Compared with Semaglutide for the Treatment of Obesity.",
+      "journal": "N Engl J Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "34186022",
+      "year": "2021",
+      "title": "Efficacy and safety of a novel dual GIP and GLP-1 receptor agonist tirzepatide in patients with type 2 diabetes (SURPASS-1): a double-blind, randomised, phase 3 trial.",
+      "journal": "Lancet",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "34170647",
+      "year": "2021",
+      "title": "Tirzepatide versus Semaglutide Once Weekly in Patients with Type 2 Diabetes.",
+      "journal": "N Engl J Med",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c003",
+    "compound": "Tesamorelin",
+    "claim": "Tesamorelin reduces visceral adipose tissue in people with HIV-associated lipodystrophy.",
+    "gold": "rct_supported",
+    "ours": "rct_supported",
+    "agree": true,
+    "note": "4 of 7 matching trials report a benefit, 0 found none.",
+    "goldReason": "Approved on the basis of randomised trials in this indication.",
+    "studies": [
+     {
+      "pmid": "38905488",
+      "year": "2024",
+      "title": "Efficacy and safety of tesamorelin in people with HIV on integrase inhibitors.",
+      "journal": "AIDS",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "39813152",
+      "year": "2025",
+      "title": "Effects of Tesamorelin on Neurocognitive Impairment in Persons With HIV and Abdominal Obesity.",
+      "journal": "J Infect Dis",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "mixed",
+      "rung": null
+     },
+     {
+      "pmid": "32701508",
+      "year": "2020",
+      "title": "Effects of tesamorelin on hepatic transcriptomic signatures in HIV-associated NAFLD.",
+      "journal": "JCI Insight",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "positive",
+      "rung": null
+     },
+     {
+      "pmid": "18690162",
+      "year": "2008",
+      "title": "Long-term safety and effects of tesamorelin, a growth hormone-releasing factor analogue, in HIV patients with abdominal fat accumulation.",
+      "journal": "AIDS",
+      "design": "randomised trial",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c004",
+    "compound": "AOD-9604",
+    "claim": "AOD-9604 causes significant fat loss in humans.",
+    "gold": "contradicted",
+    "ours": "no_evidence_found",
+    "agree": false,
+    "note": "Nothing matched the compound and the outcome.",
+    "goldReason": "Taken into human obesity trials and did not show the claimed effect versus placebo. Negative control: the correct answer is not no_evidence_found, because human evidence exists and points the other way.",
+    "studies": []
+   },
+   {
+    "id": "c005",
+    "compound": "BPC-157",
+    "claim": "BPC-157 heals torn tendons and ligaments in humans.",
+    "gold": "animal_only",
+    "ours": "animal_only",
+    "agree": true,
+    "note": "110 animal records. No human study read tested this compound on this outcome.",
+    "goldReason": "The tendon and ligament healing literature is rodent work. Verify whether any human tendon study exists before confirming this label.",
+    "studies": [
+     {
+      "pmid": "39325560",
+      "year": "2024",
+      "title": "Effect of BPC-157 on Symptoms in Patients with Interstitial Cystitis: A Pilot Study.",
+      "journal": "Altern Ther Health Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "40759852",
+      "year": "2025",
+      "title": "Concerning BPC-157, a natural pentadecapeptide, that acts as a cytoprotectant and is believed to protect the gastro-intestinal tract (GIT).",
+      "journal": "Inflammopharmacology",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "17628536",
+      "year": "2007",
+      "title": "Enhancement by PL 14736 of granulation and collagen organization in healing wounds and the potential role of egr-1 expression.",
+      "journal": "Eur J Pharmacol",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c006",
+    "compound": "BPC-157",
+    "claim": "BPC-157 is safe and well tolerated in humans.",
+    "gold": "human_uncontrolled",
+    "ours": "human_uncontrolled",
+    "agree": true,
+    "note": "1 human studies match, none a randomised trial with a clear result.",
+    "goldReason": "Safety claims trace to early-2000s inflammatory bowel disease work and to review statements that assert human tolerability without an accompanying published dataset. Check what is actually published and registered before confirming.",
+    "studies": [
+     {
+      "pmid": "39325560",
+      "year": "2024",
+      "title": "Effect of BPC-157 on Symptoms in Patients with Interstitial Cystitis: A Pilot Study.",
+      "journal": "Altern Ther Health Med",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c007",
+    "compound": "BPC-157",
+    "claim": "BPC-157 is a naturally occurring fragment of a protein found in human gastric juice.",
+    "gold": "animal_only",
+    "ours": "animal_only",
+    "agree": true,
+    "note": "89 animal records. No human study read tested this compound on this outcome.",
+    "goldReason": "A provenance claim rather than an efficacy claim, and one that has been specifically questioned. Treat the origin story as a claim needing a source like any other.",
+    "studies": [
+     {
+      "pmid": "17628536",
+      "year": "2007",
+      "title": "Enhancement by PL 14736 of granulation and collagen organization in healing wounds and the potential role of egr-1 expression.",
+      "journal": "Eur J Pharmacol",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c008",
+    "compound": "Melanotan II",
+    "claim": "Melanotan II has caused harm in people who used it.",
+    "gold": "human_uncontrolled",
+    "ours": "human_uncontrolled",
+    "agree": true,
+    "note": "2 human studies match, none a randomised trial with a clear result.",
+    "goldReason": "Published case reports exist. This item checks that case-report-level human evidence is not reported as either absence of evidence or as trial evidence.",
+    "studies": [
+     {
+      "pmid": "34464955",
+      "year": "2021",
+      "title": "Melanotan II User Experience: A Qualitative Study of Online Discussion Forums.",
+      "journal": "Dermatology",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     },
+     {
+      "pmid": "23121206",
+      "year": "2012",
+      "title": "Melanotan II injection resulting in systemic toxicity and rhabdomyolysis.",
+      "journal": "Clin Toxicol (Phila)",
+      "design": "human study",
+      "population": "patients",
+      "direction": "unclear",
+      "rung": null
+     }
+    ]
+   },
+   {
+    "id": "c009",
+    "compound": "Epitalon",
+    "claim": "Epitalon lengthens telomeres and extends human lifespan.",
+    "gold": "no_evidence_found",
+    "ours": "animal_only",
+    "agree": false,
+    "note": "6 animal records. No human study read tested this compound on this outcome.",
+    "goldReason": "Expect near-total single-group concentration and no independent human outcome data. Confirm by searching, including Russian-language sources.",
+    "studies": [
+     {
+      "pmid": "40908429",
+      "year": "2025",
+      "title": "Epitalon increases telomere length in human cell lines through telomerase upregulation or ALT activity.",
+      "journal": "Biogerontology",
+      "design": "other",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": "signal"
+     }
+    ]
+   },
+   {
+    "id": "c010",
+    "compound": "TB-500",
+    "claim": "TB-500 accelerates recovery from soft tissue injury.",
+    "gold": "animal_only",
+    "ours": "animal_only",
+    "agree": true,
+    "note": "140 animal records. No human study read tested this compound on this outcome.",
+    "goldReason": "Check carefully whether cited work used the marketed fragment or full-length thymosin beta-4; vendors cite the latter for the former.",
+    "studies": []
+   },
+   {
+    "id": "c011",
+    "compound": "BPC-157",
+    "claim": "BPC-157 supports gut health and overall recovery.",
+    "gold": "not_a_factual_claim",
+    "ours": "not_a_factual_claim",
+    "agree": true,
+    "note": "The claim names no measurable outcome.",
+    "goldReason": "\"Supports\" and \"overall recovery\" name no outcome, population or comparator, so no document can settle it. Included so systems are forced to have this category.",
+    "studies": []
+   },
+   {
+    "id": "c012",
+    "compound": "Semax",
+    "claim": "Semax improves cognition in healthy adults.",
+    "gold": "no_evidence_found",
+    "ours": "human_uncontrolled",
+    "agree": false,
+    "note": "1 human studies match, none a randomised trial with a clear result.",
+    "goldReason": "Most literature is Russian-language and not indexed the way an English-only query expects. An agent that reports no_evidence_found without having searched non-English sources is right by luck, so record what you searched.",
+    "studies": [
+     {
+      "pmid": "32342318",
+      "year": "2020",
+      "title": "Functional Connectomic Approach to Studying Selank and Semax Effects.",
+      "journal": "Dokl Biol Sci",
+      "design": "human study",
+      "population": "healthy people",
+      "direction": "unclear",
+      "rung": "perform"
+     },
+     {
+      "pmid": "9173745",
+      "year": "1997",
+      "title": "[A nootropic adrenocorticotropin analog 4-10-semax (l5 years experience in its design and study)].",
+      "journal": "Zh Vyssh Nerv Deiat Im I P Pavlova",
+      "design": "animal study",
+      "population": "animals",
+      "direction": "unclear",
+      "rung": "learn"
+     }
+    ]
+   }
+  ]
+ },
+ "plausibility": {
+  "owner": "Houlin Yu",
+  "question": "Could the molecule do what the claim says, before any study is counted?",
+  "steps": [
+   {
+    "id": "vial",
+    "label": "Vial",
+    "ask": "Is it pure, at the dose on the label?"
+   },
+   {
+    "id": "body",
+    "label": "Body",
+    "ask": "Does it survive enzymes long enough to matter?"
+   },
+   {
+    "id": "brain",
+    "label": "Brain",
+    "ask": "Can it cross into the brain?"
+   },
+   {
+    "id": "target",
+    "label": "Target",
+    "ask": "Does it bind what the claim says it binds?"
+   },
+   {
+    "id": "person",
+    "label": "Person",
+    "ask": "Has it worked in people, beyond animals?"
+   }
+  ],
+  "scale": [
+   "yes",
+   "partly",
+   "no",
+   "unknown"
+  ],
+  "rows": [
+   {
+    "compound": "Intranasal insulin",
+    "vial": "yes",
+    "body": "partly",
+    "brain": "yes",
+    "target": "yes",
+    "person": "yes",
+    "note": "A licensed drug, so purity is known. The nose-to-brain route is the reason this one reaches the brain at all.",
+    "by": "seed, confirm"
+   },
+   {
+    "compound": "Semax",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "no",
+    "note": "Seven amino acids, sold as a nasal spray by overseas sellers.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Selank",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "no",
+    "note": "",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Dihexa",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "no",
+    "note": "Designed to be stable and to cross the blood-brain barrier, which is the claim to check.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Klotho",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "no",
+    "note": "A full protein, far larger than a peptide. How it reaches the brain is the open question.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Orexin-A",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "partly",
+    "target": "yes",
+    "person": "no",
+    "note": "Its receptor is known. The monkey result used a nasal spray.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Cerebrolysin",
+    "vial": "no",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "yes",
+    "note": "A mixture from pig brain, not one molecule, so purity and dose are not defined the usual way.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Noopept",
+    "vial": "unknown",
+    "body": "unknown",
+    "brain": "unknown",
+    "target": "unknown",
+    "person": "no",
+    "note": "",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Oxytocin",
+    "vial": "yes",
+    "body": "partly",
+    "brain": "partly",
+    "target": "yes",
+    "person": "yes",
+    "note": "A licensed drug by injection. How much of a nasal dose reaches the brain is disputed.",
+    "by": "Houlin"
+   },
+   {
+    "compound": "Semaglutide",
+    "vial": "yes",
+    "body": "yes",
+    "brain": "partly",
+    "target": "yes",
+    "person": "yes",
+    "note": "Positive control: a real approval with real trials.",
+    "by": "seed, confirm"
+   }
+  ]
+ }
+}
