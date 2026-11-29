@@ -3,16 +3,17 @@
 <title>Raise the Baseline</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
 <script>if(!/[?&]still\b/.test(location.search)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("motion")</script>
 
 <main>
 <section class="hero">
   <nav class="top"><a href="slides.html">Slides</a><a href="raise-the-baseline-slides.pdf">Slides as PDF</a><a href="https://github.com/qsimeon/raise-the-baseline">Code</a></nav>
   <h1>Raise the Baseline</h1>
-  <p class="lede">Machines get smarter every year. The brain steering them is the one humans have had for tens of thousands of years. Neuralink works on bandwidth, the width of the connection between a brain and a machine. We work on the other end of it: how fast a person learns, how long they stay sharp, how much they keep.</p>
-  <p class="ask">A lot of people are already betting on peptides to do exactly this, mostly on themselves. So we checked: has any of these molecules ever made a healthy person learn faster?</p>
+  <p class="lede">Today's hack is called RSI, for recursive self-improvement. For AI it is already happening: each model helps build the next. For people, one of the most popular attempts right now is peptides, injected or sprayed up the nose, bought online and chosen from videos.</p>
+  <p class="ask">Do peptides sold for learning help healthy people learn faster? We took twelve public claims and checked each one against the studies indexed in PubMed.</p>
   <figure class="gap-chart">
-    <svg viewBox="0 0 800 300" role="img" aria-label="Machine capability rises steeply while human capability stays flat. The space between them is the steering gap.">
+    <svg viewBox="0 0 800 300" role="img" aria-label="Machine capability rises steeply while human capability stays flat.">
       <defs><clipPath id="clipAbove"><rect x="0" y="0" width="800" height="214"/></clipPath></defs>
       <path d="M60,262 C380,258 600,224 780,32 L780,214 L60,214 Z" fill="var(--accent-soft)" clip-path="url(#clipAbove)"/>
       <line x1="60" y1="270" x2="780" y2="270" stroke="var(--line)" stroke-width="2"/>
@@ -21,48 +22,65 @@
       <path d="M60,262 C380,258 600,224 780,32" fill="none" stroke="var(--accent)" stroke-width="5"/>
       <text x="70" y="201" font-size="19" font-weight="600" fill="currentColor">Human capability</text>
       <text x="548" y="72" font-size="19" font-weight="600" fill="var(--accent)">Machine capability</text>
-      <text x="772" y="197" font-size="16" text-anchor="end" fill="var(--mid)">the steering gap</text>
       <text x="780" y="293" font-size="13" text-anchor="end" fill="var(--faint)">time</text>
     </svg>
-    <figcaption>Illustrative. The shape of the argument, not measured data.</figcaption>
+    <figcaption>Illustrative: the shape of the worry, not measured data.</figcaption>
   </figure>
   <p class="by">A Sundai hack project. Quilee Simeon and Houlin Yu, November 29, 2026.</p>
 </section>
 
 <section>
-  <h3>The question nobody asks precisely</h3>
-  <h2>Six different things get called “smarter”</h2>
-  <p>Vendors, forums and most papers slide between them. The top three are what a higher baseline would actually mean. Brain-peptide claims usually promise one of them, and the evidence behind them is mostly in animals, or in people on a lower rung.</p>
-  <div class="ladder" id="ladder"></div>
-  <p class="rung-note">We score every claim on which of these six it asserts, and which one its studies actually measured. A study only reaches a rung if it measured that rung, and for a claim about healthy people a study on a lower rung cannot support a higher one. For a claim about a disease, any cognitive measure counts, because the claim is about slowing or repairing it. Delayed recall of a word list is the usual stand-in for Learn. Our searches found no study testing whether a person masters a new skill faster.</p>
+  <h3>Who is trying, and on what</h3>
+  <h2>People are already taking these, mostly on the strength of videos</h2>
+  <div class="tiles">
+    <div class="tile"><b>206 of 209</b><span>citations on the California Peptide Club wiki point to videos or social posts. Two point to a study.</span><a href="https://californiapeptide.club/wiki/" target="_blank" rel="noopener">The wiki</a></div>
+    <div class="tile"><b>0</b><span>registered trials of Semax, Selank, Noopept, Dihexa or Cerebrolysin that enrol healthy volunteers and measure memory or thinking.</span><a href="https://clinicaltrials.gov/search?intr=Semax&amp;term=memory%20OR%20cognition" target="_blank" rel="noopener">ClinicalTrials.gov</a></div>
+    <div class="tile"><b>1 in 3</b><span>Semax papers share one author, N. F. Myasoedov, of the Moscow institute where it was developed: 66 of 210. For Selank it is 21 of 70.</span><a href="https://europepmc.org/search?query=TITLE_ABS%3Asemax%20AND%20AUTHOR%3AMyasoedov" target="_blank" rel="noopener">Europe PMC</a></div>
+    <div class="tile"><b>Oct 30</b><span>Federal regulators said that, for now, they will not act against pharmacies that compound Semax, BPC-157 and four other peptides. That lets pharmacies make them. It says nothing about whether they work.</span><a href="https://www.venable.com/insights/publications/2026/11/hhs-announces-interim-enforcement-discretion" target="_blank" rel="noopener">The policy, explained</a></div>
+  </div>
+  <p class="foot">Searched November 29, 2026.</p>
 </section>
 
 <section>
-  <h3>How the auditor decides</h3>
-  <h2>Follow one claim from the sentence to the verdict</h2>
-  <p>This is a real run, kept from today. Pick a claim and step through what the auditor did with it: the search it sent, the abstracts it read, the ones it threw out and why.</p>
+  <h3>What "smarter" means</h3>
+  <h2>Smarter means six different things</h2>
+  <p>Vendors, forums and many papers slide between them. The top three are what raising the baseline would mean. Each claim promises one of the six, and a study only supports it if it measured that one, in the same kind of people.</p>
+  <div class="ladder" id="ladder"></div>
+  <p class="rung-note">Delayed recall of a word list is the usual stand-in for Learn. Our searches found no study testing whether a person masters a new skill faster.</p>
+</section>
+
+<section>
+  <h3>Where the evidence ends</h3>
+  <h2>Each claim starts at its promise and drops to what studies in people show</h2>
+  <p>Eleven of the twelve claims name a gain we can check. Seven land on animal studies. One holds in healthy adults: intranasal insulin, where 38 people given it for eight weeks recalled 6.2 newly learned words after a delay, against 2.9 on placebo. Hover a claim to see the molecule. Click it to follow that claim step by step below.</p>
+  <div id="drop"></div>
+  <p class="foot">Cerebrolysin's supporting trials are in patients, not healthy people. Semaglutide's two trials were in early Alzheimer's disease. The twelfth claim, that Semax "supports brain wellness and overall vitality", names nothing a study could measure.</p>
+</section>
+
+<section id="upclose">
+  <h3>One claim, up close</h3>
+  <h2>Follow a claim from the sentence to what the studies show</h2>
+  <p>A real run from today. Pick a claim and step through it: the searches, the abstracts, which ones fit and why the rest were set aside.</p>
   <div class="picker" id="walkPick"></div>
   <div id="walk"></div>
 </section>
 
 <section>
-  <h3>What the evidence says</h3>
-  <h2>Twelve claims about brain peptides, each placed where its own studies land</h2>
-  <p>Each claim was audited against PubMed: find the studies, keep the ones that gave this compound to people and measured this kind of gain, read whether the result was positive or null. Click any claim to see what it rests on.</p>
-  <p>Read the columns as a question: how far right does a claim get? Of the twelve, one asserts a gain that lasts after you stop taking it, and the studies behind it are in animals. None of the twelve asserts transfer, so that row is empty because no vendor or forum claimed it, not because a search came back empty.</p>
-  <div class="map" id="map"></div>
-  <div class="legend" id="legend"></div>
-  <div class="detail" id="detail"></div>
+  <h3>The other half of the question</h3>
+  <h2>Could the molecule even get there?</h2>
+  <p>A peptide also has to be the molecule the label says, be made to a standard, last in the body, reach the brain and act on a known target. Houlin set out these six steps. Where no trial in people exists, they are the best guide to whether one would work. A trial in people outranks them all, because it can show an effect before anyone knows how it works. The Person column is our own result from the claims above. Unknown means we found no paper that measured it, and no cell describes a particular seller's vial.</p>
+  <p>Are they all peptides? Seven of the ten are. Noopept and Dihexa are small molecules built from peptides, klotho is a whole protein, and Cerebrolysin is a mixture taken from pig brain. Hover a name to see the molecule.</p>
+  <div id="plaus"></div>
 </section>
 
 <section>
   <h3>Try it</h3>
-  <h2>Audit a claim now</h2>
-  <p>Paste what a vendor or a forum actually says. This runs live against PubMed in your browser, so it takes a few seconds and shows every search it ran.</p>
+  <h2>Check a claim yourself</h2>
+  <p>Paste what a vendor or a forum actually says. This runs live against PubMed in your browser, takes a few seconds, and shows every search it ran.</p>
   <form id="auditForm">
     <input type="text" id="claimInput" autocomplete="off" aria-label="A claim about a peptide"
       value="Semax sharpens focus and speeds up learning in healthy adults">
-    <button type="submit" id="runBtn">Audit</button>
+    <button type="submit" id="runBtn">Check</button>
     <button type="button" class="ghost" id="clearBtn">Clear</button>
   </form>
   <p class="examples" id="examples"></p>
@@ -71,48 +89,48 @@
 </section>
 
 <section>
-  <h3>Three results worth saying out loud</h3>
-  <h2>What we found</h2>
-  <div class="cols">
-    <div class="col"><b>One claim held up in healthy people</b><span>Intranasal insulin: 38 healthy adults, eight weeks, double blind. They recalled 6.2 newly learned words after a delay against 2.9 on placebo. Mood improved too, so which one did the work is still open. A 2016 study found that one dose before sleep made the next day's new learning worse.</span><cite>Psychoneuroendocrinology, 2004 &middot; Neuropsychopharmacology, 2016</cite></div>
-    <div class="col"><b>The famous brain peptides are animal results</b><span>Semax, Selank, Noopept and Dihexa are sold for focus and learning. For those four claims our searches found no randomised trial in people that measured the gain being claimed.</span><cite>Audited today, see the map above</cite></div>
-    <div class="col"><b>Nothing was supported at the top of the ladder</b><span>Only one of the twelve promised a gain that outlasts the drug, and our searches found only animal studies behind it. None promised transfer to new problems. So the two things a higher baseline would actually mean went untested here.</span><cite>12 claims: one Keep, no Transfer</cite></div>
-  </div>
-</section>
-
-<section>
-  <h3>The other half of the question</h3>
-  <h2>Could the molecule even get there?</h2>
-  <p>Evidence is not the only way a claim fails. A peptide also has to be what the vial says, last long enough in the body, and reach whatever it acts on, which is usually the brain. Houlin set out these six steps. Where no trial in people exists, they are the best guide to whether one would work, and a weak step is a reason to doubt the claim. A trial in people outranks them all, because it can show an effect before anyone knows how it works. Each row is filled from public drug labels and the papers linked beside it, and the Person column is the audit's own verdict, so the two halves of the page cannot disagree. Unknown means we found no paper that measured it. No cell is a measurement of a particular seller's vial.</p>
-  <div id="plaus"></div>
-</section>
-
-<section>
-  <h3>Does the auditor work?</h3>
-  <h2>Scored against the hack's own twelve labelled claims</h2>
-  <p>The organisers ship twelve claims with expected answers and a scorer. We score twice: once reading abstracts, and once from record counts alone, with the same searches and the same claim parsing. The gap between the two is what reading buys.</p>
+  <h3>How much does reading add?</h3>
+  <h2>Reading the abstracts, against counting them</h2>
+  <p>The organisers wrote twelve claims with known answers, and the scorer. We wrote neither. We run the same searches twice, once reading the abstracts and once from record counts alone. The gap between the two is what reading adds.</p>
   <div class="score" id="score"></div>
-  <p>The three disagreements are not all losses. The gold labels ship unconfirmed, and checking them is part of the task.</p>
+  <p>Where we differ from the organisers' answers:</p>
   <ul class="disagree" id="disagree"></ul>
 </section>
 
 <section>
-  <h3>Where this goes</h3>
-  <h2>If we want to steer what we are building, we have to raise the people doing the steering</h2>
-  <p>Next we build the missing measurement: how fast someone masters something genuinely new, what they still have a week later, and whether it carries to problems they have never seen. Any intervention can be scored on it, a peptide, a tutor, a new way to study. Today's result is that these searches found that number for none of the twelve claims, the licensed drugs included.</p>
+  <h3>What would settle it</h3>
+  <h2>The experiment that asks our question has already run</h2>
+  <div class="settle">
+    <p>In 2024, Oxford gave 70 healthy volunteers one dose of semaglutide or a placebo, randomised and triple-blind, and measured how well they learned from reward. The study finished on December 11, 2024. We found no posted results, and no paper in PubMed or Europe PMC.</p>
+    <a href="https://clinicaltrials.gov/study/NCT06363487" target="_blank" rel="noopener">The registration, NCT06363487</a>
+  </div>
+  <p>It asks whether a drug millions of people already take changes how healthy people learn. Publishing it would answer that for one molecule. For the rest, the measurement nobody has made is the one we would build next: how fast someone masters something new, what they still have a week later, and whether it carries to problems they have not seen. Any intervention could be scored on it, a peptide, a tutor or a new way to study.</p>
+  <p class="aside">For scale: in healthy adults, modafinil and methylphenidate, the best-studied study drugs, improve test scores by about a tenth to a fifth of a standard deviation across 47 studies (<a href="https://pubmed.ncbi.nlm.nih.gov/32709551/" target="_blank" rel="noopener">Roberts et al., 2020</a>). Psychedelic microdosing has already been through this test: 191 people blinded themselves with placebo capsules, and both groups improved by the same amount (<a href="https://pubmed.ncbi.nlm.nih.gov/33648632/" target="_blank" rel="noopener">Szigeti et al., 2021</a>).</p>
+</section>
+
+<section>
+  <h3>Against the hack's own checklist</h3>
+  <h2>Do peptides work? The guide's five questions</h2>
+  <p>Today's guide asks five questions of any peptide, from the California Peptide Club's slides. This is how far the page gets on each.</p>
+  <ol class="qs">
+    <li><b>Is there a viable mechanism?</b><span>The six-step table, per molecule.</span><i class="part">partly</i></li>
+    <li><b>Is there evidence it works in healthy humans?</b><span>Twelve claims checked. One holds.</span><i class="yes">answered</i></li>
+    <li><b>Is there safety data?</b><span>Not covered. Next: FDA adverse-event reports.</span><i class="no">not yet</i></li>
+    <li><b>Do the benefits outweigh the risks?</b><span>Needs the two above.</span><i class="no">not yet</i></li>
+    <li><b>Is there a legitimate, approved alternative?</b><span>Each molecule card names the approved product, where one exists.</span><i class="part">partly</i></li>
+  </ol>
   <p class="foot" id="foot"></p>
 </section>
 </main>
 
 <script type="module">
-import { loadData, ladderHtml, mapHtml, LEGEND, wireMap, plausHtml, scoreHtml, disagreeHtml, esc, mountAuditor, walkHtml, wireWalk, canWalk } from "./view.js";
+import { loadData, ladderHtml, dropHtml, wireDrop, wireCards, plausHtml, scoreHtml, disagreeHtml, esc, mountAuditor, walkHtml, wireWalk, canWalk } from "./view.js";
 
 const data = await loadData();
 const el = id => document.getElementById(id);
 el("ladder").innerHTML = ladderHtml(data);
-el("map").innerHTML = mapHtml(data);
-el("legend").innerHTML = LEGEND;
-wireMap(data, el("map"), el("detail"));
+el("drop").innerHTML = dropHtml(data);
+wireCards(data);
 const walkable = data.claims.filter(canWalk);
 const pickWalk = id => {
   el("walkPick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
@@ -122,11 +140,12 @@ const pickWalk = id => {
 el("walkPick").innerHTML = walkable.map(c => `<button type="button" class="ghost" data-id="${c.id}">${esc(c.compound)}${c.rung === "keep" ? " (lasting)" : ""}</button>`).join("");
 el("walkPick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pickWalk(b.dataset.id); });
 pickWalk("k06");
+wireDrop(data, el("drop"), id => { pickWalk(id); el("upclose").scrollIntoView({ behavior: "smooth" }); });
 el("plaus").innerHTML = plausHtml(data.plausibility)
   + `<p class="foot">${data.plausibility.steps.map(s => `<b>${esc(s.label)}</b> ${esc(s.ask)}`).join(" &nbsp; ")}</p>`;
 el("score").innerHTML = scoreHtml(data.gold);
 el("disagree").innerHTML = disagreeHtml(data.gold);
-el("foot").textContent = `Evidence audited ${new Date(data.generatedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })} against PubMed. Every verdict above is reproducible from this repository.`;
+el("foot").textContent = `Claims checked ${new Date(data.generatedAt).toLocaleString("en-US", { dateStyle: "long", timeStyle: "short" })} against PubMed. Structures from PubChem and AlphaFold, trials from ClinicalTrials.gov. Every result on this page can be rerun from the repository.`;
 await mountAuditor(data, { form: el("auditForm"), input: el("claimInput"), runBtn: el("runBtn"),
   clearBtn: el("clearBtn"), steps: el("steps"), detail: el("liveDetail"), examples: el("examples") });
 </script>
