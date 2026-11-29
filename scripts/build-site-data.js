@@ -26,13 +26,23 @@ const slim = card => ({
 });
 
 // Read by hand after review, where the automatic reading of an abstract was wrong or too thin.
+// Each entry can replace the reason, rewrite a caveat, set a study's direction, or change the verdict.
 const BY_HAND = {
   k08: { reason: "One paper reports two phase 3 trials in 3,808 people with early Alzheimer's disease, evoke and evoke+. Over two years, decline on the clinical dementia rating was no different on semaglutide than on placebo." },
-  k09: { reason: "One trial in healthy people matches: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task. That is switching to a rule that has changed, not taking in new material faster, so the learning claim stays unproven.", caveat: ["One matching trial states no clear result in its abstract. Read it before trusting this verdict.", "Our reader marked this trial unclear; its abstract reports the reversal-learning benefit (PMID 33821797)."] },
+  k09: {
+    verdict: "rct_supported",
+    reason: "One randomised trial in healthy people matches, read by hand: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task, adapting faster when a learned rule flipped. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
+    caveat: ["One matching trial states no clear result in its abstract. Read it before trusting this verdict.", "Read by hand: our reader marked the reversal-learning trial unclear, and its abstract reports a benefit (PMID 33821797). The 2004 trial is PMID 15501488."],
+    direction: { "33821797": "positive" },
+  },
 };
 const byHand = c => {
   const h = BY_HAND[c.id]; if (!h) return c;
-  return { ...c, reason: h.reason ?? c.reason, caveats: h.caveat ? c.caveats.map(x => x === h.caveat[0] ? h.caveat[1] : x) : c.caveats };
+  const verdict = h.verdict ?? c.verdict;
+  return { ...c, verdict, verdictText: VERDICT_TEXT[verdict], standing: STANDING[verdict], byHand: true,
+    reason: h.reason ?? c.reason,
+    caveats: h.caveat ? c.caveats.map(x => x === h.caveat[0] ? h.caveat[1] : x) : c.caveats,
+    studies: h.direction ? c.studies.map(s => h.direction[s.pmid] ? { ...s, direction: h.direction[s.pmid] } : s) : c.studies };
 };
 
 const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim).map(byHand);
@@ -86,7 +96,7 @@ const controls = {
 };
 
 const data = {
-  generatedAt: new Date().toISOString(),
+  generatedAt: (await read("out/cognitive-cards.json")).ranAt ?? new Date().toISOString(),
   rungs: RUNGS.map(({ id, label, text }) => ({ id, label, text })),
   tiers: TIERS,
   claims: cognitive,

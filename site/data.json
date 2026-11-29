@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T20:31:51.378Z",
+ "generatedAt": "2026-11-29T20:31:36.722Z",
  "rungs": [
   {
    "id": "signal",
@@ -856,20 +856,21 @@
      "counted": false,
      "why": "describes how a trial will run, with no results"
     }
-   ]
+   ],
+   "byHand": true
   },
   {
    "id": "k09",
    "compound": "Oxytocin",
    "claim": "Oxytocin nasal spray improves learning in healthy adults.",
    "source": "forum",
-   "verdict": "human_uncontrolled",
-   "verdictText": "Studies in people, no clear trial of the claim",
-   "reason": "One trial in healthy people matches: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task. That is switching to a rule that has changed, not taking in new material faster, so the learning claim stays unproven.",
+   "verdict": "rct_supported",
+   "verdictText": "A randomised trial in people supports it",
+   "reason": "One randomised trial in healthy people matches, read by hand: 49 volunteers, each given one dose and a placebo, were more flexible on a reversal-learning task, adapting faster when a learned rule flipped. One small trial on one task; a 2004 trial in 38 healthy men, which our search did not reach, found a dose made recall of some words worse.",
    "rung": "learn",
    "population": "healthy",
    "tier": "healthy",
-   "standing": "unproven",
+   "standing": "supported",
    "counts": {
     "humanRct": 31,
     "human": 49,
@@ -880,7 +881,7 @@
    },
    "caveats": [
     "192 human records are in patients. The claim is about healthy people.",
-    "Our reader marked this trial unclear; its abstract reports the reversal-learning benefit (PMID 33821797).",
+    "Read by hand: our reader marked the reversal-learning trial unclear, and its abstract reports a benefit (PMID 33821797). The 2004 trial is PMID 15501488.",
     "5 human records did not give Oxytocin as the treatment, so they do not count."
    ],
    "query": "(oxytocin) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt]) AND (\"healthy volunteers\"[mh] OR healthy[tiab])",
@@ -892,7 +893,7 @@
      "journal": "Elife",
      "design": "randomised trial",
      "population": "healthy people",
-     "direction": "unclear",
+     "direction": "positive",
      "rung": "learn",
      "counted": true,
      "why": null
@@ -1041,7 +1042,8 @@
      "counted": false,
      "why": "in patients, and the claim is about healthy people"
     }
-   ]
+   ],
+   "byHand": true
   },
   {
    "id": "k10",
@@ -2646,7 +2648,7 @@
     "sources": [
      "24310737"
     ],
-    "person": "unclear",
+    "person": "yes",
     "personFrom": "k09",
     "personScope": ""
    },
@@ -2657,7 +2659,7 @@
     "body": "yes",
     "brain": "partly",
     "target": "yes",
-    "note": "Positive control: a real approval with real trials.",
+    "note": "An approved drug with large trials behind it, for diabetes and weight loss.",
     "by": "public label and papers",
     "sources": [
      "41865758"

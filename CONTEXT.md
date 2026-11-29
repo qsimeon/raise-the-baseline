@@ -53,7 +53,11 @@ Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontro
 
 ## What the runs found
 
-Twelve cognitive claims: two supported by trials in people, one tested in people and failed, one with human studies but no trial with a clear result, seven with only animal evidence, one too vague to check. The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa: our searches found no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin is the single claim supported in healthy people: two double-blind trials found better recall of learned words. In the 2004 study of 38 adults, delayed recall was 6.2 words against 2.9 on placebo, and mood also improved. A 2016 study found that one dose before sleep made the next day's new learning worse, and the card shows it.
+Twelve cognitive claims: three supported by trials in people (insulin and oxytocin in healthy adults, Cerebrolysin in patients), one tested in people and failed, seven with only animal evidence, one too vague to check. Oxytocin was moved up by hand on Quilee's call: its one matching trial (PMID 33821797, 49 healthy volunteers, crossover) found faster reversal learning, which our reader had marked unclear. A 2004 trial our search missed (PMID 15501488) found a dose impaired recall of some words, and the card says so. Every hand reading is in `BY_HAND` in `scripts/build-site-data.js`.
+
+Of the ten compounds, six are single peptides. Noopept and Dihexa are small molecules, Cerebrolysin is a peptide mixture, klotho is a protein; the page marks each under its name.
+
+The four compounds the forums talk about most for focus and learning, Semax, Selank, Noopept and Dihexa: our searches found no randomised trial in people measuring the gain claimed. The one claim that asserted a lasting gain after stopping has animal evidence only. Intranasal insulin has the most behind it in healthy people: two double-blind trials found better recall of learned words. In the 2004 study of 38 adults, delayed recall was 6.2 words against 2.9 on placebo, and mood also improved. A 2016 study found that one dose before sleep made the next day's new learning worse, and the card shows it.
 
 Around the claims, from the organisers' sources (searched November 29, 2026):
 

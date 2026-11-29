@@ -142,7 +142,7 @@ export function plausHtml(p, { notes = true } = {}) {
     ? r.sources.map((id, i) => `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(id)}/" target="_blank" rel="noopener" title="PMID ${esc(id)}">${notes ? esc(id) : i + 1}</a>`).join(" ")
     : "";
   return `<div class="scroller"><table class="plain"><thead><tr><th>Compound</th>${p.steps.map(s => `<th title="${esc(s.ask)}">${esc(s.label)}</th>`).join("")}${notes ? "<th>Note</th>" : ""}<th>Papers</th></tr></thead><tbody>`
-    + p.rows.map(r => `<tr><td class="cmp">${MOLECULES[r.compound]?.img ? `<img class="thumb" src="img/mol/${MOLECULES[r.compound].img}.png" alt="" width="56" height="56" loading="lazy">` : `<span class="thumb none">${r.compound === "Klotho" ? "protein" : "mixture"}</span>`}<button type="button" class="molname" data-mol="${esc(r.compound)}">${esc(r.compound)}</button></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${sources(r)}${/label/.test(r.by ?? "") ? `${r.sources?.length ? " " : ""}<small>and the drug label</small>` : ""}</td></tr>`).join("")
+    + p.rows.map(r => `<tr><td class="cmp">${MOLECULES[r.compound]?.img ? `<img class="thumb" src="img/mol/${MOLECULES[r.compound].img}.png" alt="" width="56" height="56" loading="lazy">` : `<span class="thumb none">${r.compound === "Klotho" ? "protein" : "mixture"}</span>`}<span class="cname"><button type="button" class="molname" data-mol="${esc(r.compound)}">${esc(r.compound)}</button><small class="${notPeptide(r.compound) ? "np" : ""}">${esc(MOLECULES[r.compound]?.type ?? "")}</small></span></td>${p.steps.map(s => `<td class="c">${mark(r[s.id], s.id === "person" ? r.personScope : "")}</td>`).join("")}${notes ? `<td style="color:var(--mid)">${esc(r.note)}</td>` : ""}<td class="from">${sources(r)}${/label/.test(r.by ?? "") ? `${r.sources?.length ? " " : ""}<small>and the drug label</small>` : ""}</td></tr>`).join("")
     + `</tbody></table></div>`;
 }
 
@@ -221,35 +221,37 @@ export async function mountAuditor(data, { form, input, runBtn, clearBtn, steps,
   });
 }
 
-// What each molecule is. Structures from PubChem; klotho is a protein, so it links to AlphaFold.
+// What each molecule is. Six are single peptides; the other four are marked wherever they appear.
+// Structures from PubChem; klotho is a protein, so it links to AlphaFold.
+export const notPeptide = name => { const t = MOLECULES[name]?.type; return t && t !== "peptide" ? t : ""; };
 const PUBCHEM = cid => `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}`;
 export const MOLECULES = {
-  "Semax": { kind: "Peptide, 7 amino acids", seq: "Met-Glu-His-Phe-Pro-Gly-Pro", img: "semax", link: PUBCHEM(9811102),
+  "Semax": { type: "peptide", kind: "Peptide, 7 amino acids", seq: "Met-Glu-His-Phe-Pro-Gly-Pro", img: "semax", link: PUBCHEM(9811102),
     status: "A registered medicine in Russia, not approved in the US. Since October 2026, federal regulators say they do not intend, under set conditions, to act against pharmacies that compound it. That is not an approval." },
-  "Selank": { kind: "Peptide, 7 amino acids", seq: "Thr-Lys-Pro-Arg-Pro-Gly-Pro", img: "selank", link: PUBCHEM(11765600),
+  "Selank": { type: "peptide", kind: "Peptide, 7 amino acids", seq: "Thr-Lys-Pro-Arg-Pro-Gly-Pro", img: "selank", link: PUBCHEM(11765600),
     status: "A registered medicine in Russia, not approved in the US." },
-  "Noopept": { kind: "Small molecule built from a two-amino-acid peptide", img: "noopept", link: PUBCHEM(180496),
+  "Noopept": { type: "small molecule", kind: "Small molecule built from a two-amino-acid peptide", img: "noopept", link: PUBCHEM(180496),
     status: "A registered medicine in Russia, not approved in the US." },
-  "Dihexa": { kind: "Small molecule made from a piece of angiotensin IV", img: "dihexa", link: PUBCHEM(129010512),
+  "Dihexa": { type: "small molecule", kind: "Small molecule made from a piece of angiotensin IV", img: "dihexa", link: PUBCHEM(129010512),
     status: "A research chemical, approved nowhere. The paper on how it works was retracted in 2025." },
-  "Cerebrolysin": { kind: "A mixture of peptides from pig brain, not one molecule",
+  "Cerebrolysin": { type: "peptide mixture", kind: "A mixture of peptides from pig brain, not one molecule",
     status: "Sold as a medicine in parts of Europe and Asia, not approved in the US." },
-  "Intranasal insulin": { kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
+  "Intranasal insulin": { type: "peptide", kind: "Peptide hormone, 51 amino acids in two chains", img: "insulin-human", link: PUBCHEM(118984375),
     status: "Approved in the US for diabetes, by injection. Not approved as a nasal spray, or for memory." },
-  "Orexin-A": { kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
+  "Orexin-A": { type: "peptide", kind: "Brain peptide, 33 amino acids", img: "orexin-A", link: PUBCHEM(56842143),
     status: "Orexin-A itself is not approved. Drugs that act on its receptors are: blockers for insomnia and, since August 2026, an activator for narcolepsy." },
-  "Semaglutide": { kind: "Peptide, 31 amino acids with a fatty-acid tail", img: "semaglutide", link: PUBCHEM(56843331),
+  "Semaglutide": { type: "peptide", kind: "Peptide, 31 amino acids with a fatty-acid tail", img: "semaglutide", link: PUBCHEM(56843331),
     status: "Approved in the US for diabetes and weight loss (Ozempic, Wegovy), not for memory." },
-  "Oxytocin": { kind: "Peptide hormone, 9 amino acids", img: "oxytocin", link: PUBCHEM(439302),
+  "Oxytocin": { type: "peptide", kind: "Peptide hormone, 9 amino acids", img: "oxytocin", link: PUBCHEM(439302),
     status: "Approved in the US as an injection to start labour (Pitocin), not as a nasal spray." },
-  "Klotho": { kind: "Protein, 1,012 amino acids, so not a peptide", link: "https://alphafold.ebi.ac.uk/entry/Q9UEF7",
+  "Klotho": { type: "protein", kind: "Protein, 1,012 amino acids, so not a peptide", link: "https://alphafold.ebi.ac.uk/entry/Q9UEF7",
     status: "A research reagent. No approved product." },
 };
 
 const molBody = name => {
   const m = MOLECULES[name]; if (!m) return "";
   return `${m.img ? `<img src="img/mol/${m.img}.png" alt="Structure of ${esc(name)}" width="200" height="200">` : `<div class="noimg">${name === "Klotho" ? "Too large to draw as a structure" : "No single structure"}</div>`}
-    <b>${esc(name)}</b><span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>
+    <b>${esc(name)}</b>${m.type !== "peptide" ? `<span class="np">Not a single peptide: ${esc(m.type)}</span>` : ""}<span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>
     ${m.link ? `<a href="${m.link}" target="_blank" rel="noopener">${m.link.includes("alphafold") ? "Predicted structure on AlphaFold" : "Structure on PubChem"}</a>` : ""}`;
 };
 
@@ -318,7 +320,7 @@ export function dropHtml(data) {
     ${claims.map(({ c, to }, j) => `<button type="button" class="dcol l${to}" data-claim="${c.id}" aria-pressed="false" style="--to:${to};--i:${j};grid-column:${j + 2}">
       <span class="dpromise">${esc(rung(c.rung))}${who(c) ? `<small>${esc(who(c))}</small>` : ""}</span>
       <i class="dtop"></i><i class="dstem"></i><i class="dend"></i>
-      <span class="dname">${esc(c.compound)}${c.rung === "keep" ? " (lasting)" : ""}</span></button>`).join("")}
+      <span class="dname">${esc(c.compound)}${c.rung === "keep" ? " (lasting)" : ""}${notPeptide(c.compound) ? `<small>${esc(notPeptide(c.compound))}</small>` : ""}</span></button>`).join("")}
   </div>`;
 }
 
