@@ -207,6 +207,17 @@ td.from a{color:var(--accent);font-size:12px}
 .float a{display:inline-block;margin-top:8px;font-weight:600;text-decoration:none}
 .float .fstruct{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .float .fstruct a{display:inline;margin:0}
+.float .ffold{display:flex;gap:10px;align-items:center;margin:8px 0 0}
+.float .ffold a{flex:none;margin:0}
+.float .ffold img{width:96px;height:96px;margin:0;border:1px solid var(--line)}
+.float .ffold figcaption{font-size:12px;line-height:1.4;color:var(--mid)}
+.ffold i,.foldkey i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.ffold i.r,.foldkey i.r{background:#d1495b}.ffold i.b,.foldkey i.b{background:#1f5fd0}
+.folds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 8px;max-width:600px}
+.folds a{display:block;text-decoration:none;color:var(--mid);font-size:13px;font-weight:600;text-align:center}
+.folds img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:5px}
+.folds a:hover img,.folds a:focus-visible img{border-color:var(--accent)}
+.foldkey{font-size:13px;color:var(--mid);margin-top:0}
 .fclaim{font-weight:600;margin:0 0 6px;font-size:14px}
 .fverdict{margin:0 0 10px}
 .fclaim+.fverdict+.fmol{border-top:1px solid var(--line);padding-top:10px}

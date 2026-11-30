@@ -54,7 +54,7 @@ Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontro
 
 ## What the runs found
 
-Twelve cognitive claims: three supported by trials in people (insulin and oxytocin in healthy adults, Cerebrolysin in patients), one tested in people and failed, seven with only animal evidence, one too vague to check. Oxytocin was moved up by hand on Quilee's call: its one matching trial (PMID 33821797, 49 healthy men, crossover) found more correct choices after a rule reversal, which our reader had marked unclear; the full text shows the gain was significant only in men with lower working memory. A 2004 trial our search missed (PMID 15501488) found a dose impaired recall of some words, and the card says so. Every hand reading is in `BY_HAND` in `scripts/build-site-data.js`.
+Twelve cognitive claims: three supported by trials in people (insulin and oxytocin in healthy adults, Cerebrolysin in patients), one tested in people and failed, one (Noopept) with only a study in patients, six with only animal evidence, one too vague to check. Oxytocin was moved up by hand on Quilee's call: its one matching trial (PMID 33821797, 49 healthy men, crossover) found more correct choices after a rule reversal, which our reader had marked unclear; the full text shows the gain was significant only in men with lower working memory. A 2004 trial our search missed (PMID 15501488) found a dose impaired recall of some words, and the card says so. Noopept was moved up by hand the same way: a 2009 study in patients with mild cognitive disorders compared it with piracetam (PMID 19234797). PubMed lists it as a comparison of two drugs, not a placebo trial, and holds no abstract, which is why our search missed it. Every hand reading is in `BY_HAND` in `scripts/build-site-data.js`.
 
 Of the ten compounds, six are single peptides. Noopept and Dihexa are small molecules, Cerebrolysin is a peptide mixture, klotho is a protein; the page marks each under its name.
 
@@ -77,15 +77,15 @@ Each rule below is pinned by a test, and every card says which rule threw a stud
 
 1. A compound that a paper only **measured** (serum klotho predicts memory), **blocked** (orexin receptor antagonists) or **genotyped** (the longevity gene klotho) is not that compound given as a treatment.
 2. **Reviews** talk about people without studying any, so they are left out of human counts.
-3. **Human cells in a dish** are not evidence in people. A record tagged both Humans and Animals, or tagged cultured cells, counts as preclinical.
+3. **Human cells in a dish** are not evidence in people. A record tagged both Humans and Animals, or tagged cultured cells or a cell line, counts as preclinical.
 4. A study on a **lower rung** than the claim cannot support it. A follow-up visit during treatment is not evidence that a gain lasted after stopping.
 5. A trial "in multiple sclerosis" is a trial **in patients**, however often its abstract says "healthy controls".
 6. A win on **another outcome** is not a win on the claimed one. Direction is read from the sentences that name the claimed outcome, so "memory did not improve, mood improved" is a null, and an outcome named only in the opening background sentence does not count.
-7. **Intrusive memories** after a trauma film are a symptom, not learning.
+7. **Intrusive memories** after a trauma film are a symptom, not learning, and a trial of trauma, threat or aversive memories is a model for anxiety.
 8. Smaller is good news only for **what the claim wants less of**. "Reduced decline" supports "slows decline"; "reduced cognition" supports nothing.
 9. A trial has to report a **benefit** on the claimed outcome. A mixed trial is not support, one positive trial does not outvote two null ones, and an even split is reported as disagreement.
 10. A **brain scan with no task** measures Signal, whatever regions it names. A paper describing **how a trial will run** has no results. A study of **learned fear** is a model for anxiety and does not count for a claim about everyday learning.
-11. A study whose title omits the compound still counts when the abstract says it was **given against placebo**, and "32 healthy, normal-weight subjects" are **healthy people**.
+11. A compound is found **however its name is spelled** (BPC-157, BPC 157, BPC157), and a claim's outcome word is found only as itself or an inflection of it: "heals" finds "healed", never "healthy". A study whose title omits the compound still counts when the abstract says it was **given against placebo**, and "32 healthy, normal-weight subjects" are **healthy people**.
 12. A **denial** ("does not", "doesn't", "has no benefit") and a claim naming **two compounds** are refused, because these verdicts say what evidence supports, not what it rules out, and two compounds have two answers.
 
 The counting baseline runs this same auditor with reading switched off, so the comparison on the page isolates what reading adds.
@@ -105,7 +105,8 @@ When a claim's own words find nothing in people, the search widens to the compou
 - Non-drug comparisons, spaced retrieval, sleep, exercise, as the honest baseline any molecule should have to beat.
 - Psychedelics, which we have not reviewed beyond one aside: the largest placebo-controlled microdosing study (Szigeti 2021) found no significant difference from placebo. Controlled studies with objective learning outcomes are what would settle it.
 - Safety, the guide's third question: openFDA adverse-event reports via the starter kit's `pephack/openfda.py`, with its warning that reports do not prove causation.
-- Houlin's open pull requests: #3 (flexible compound names) changes the organisers' BPC-157 tendon claim from animal_only to human_uncontrolled and the headline from 9/12 to 8/12; #1 and #2 started from earlier versions of main. Questions to him are in issue #4.
+- Run to run, PubMed's relevance ranking changes which abstracts the reader samples, even when the record counts match, so a fresh run can differ from the page on a card or two. The page holds one reviewed sample; re-reading it after a reader change, rather than searching again, isolates the change.
+- Houlin's pull requests #1 and #2 started from earlier versions of main, and their content is already in it. Questions to him are in issue #4.
 - Full-text reading with FutureHouse or Edison Scientific's Kosmos. Kosmos runs cost money (about $200 a run); ask Edison for academic credits through MIT, or Sam Rodriques directly, after the hack.
 - The learning-rate test itself: minutes or examples to a fixed mastery criterion on something unfamiliar, retention at one week, and transfer to unseen problems. This is what nobody has and what the whole project is pointing at.
 
@@ -133,4 +134,4 @@ The project card is https://www.sundai.club/projects/b9113c95-7ff3-4db1-80fc-a03
 
 ## Status
 
-Closed on November 29, 2026, the day of the hack. Two calls are open with Quilee: whether Noopept moves from animal-only to "studies in people, no clear trial" on the 2009 patient study our search missed (PMID 19234797, noted on its card), and whether PR #3 merges, which moves the organisers' score from 9/12 to 8/12. Resume from the open threads above. Houlin's `structure-page` branch is an earlier copy of the structure page that is already in main.
+Closed on November 29, 2026, the day of the hack, with no calls open. Houlin's flexible-name matching (PR #3) is merged, Noopept sits at "studies in people, no clear trial", and the solved structures appear as pictures on the molecule cards and under the biology table. Resume from the open threads above. Houlin's `structure-page` branch is an earlier copy of the structure page that is already in main.
