@@ -47,7 +47,7 @@ const WALK = [
   ["Search", "Every record that names the compound and the gain, then narrowed to people, to the claimed group, and to randomised trials."],
   ["Read", "For each paper, we read the results sentences about the claimed gain and mark what they found."],
   ["Which papers fit", "A paper fits only if the compound was given, to the claimed group, measuring the claimed gain. Each one set aside says why."],
-  ["What it shows", "The trials that fit decide it. One trial with a benefit does not outvote two that found none."],
+  ["Verdict", "The trials that fit decide it. One trial with a benefit does not outvote two that found none."],
 ];
 const DIRECTION = { positive: "benefit", "no effect": "no effect", worse: "worse", mixed: "mixed", unclear: "unclear" };
 const WHO = /\b(healthy (adults|people|volunteers)|alzheimer['’]s disease|older adults|after sleep loss|sleep[- ]deprived \w+|in people|in humans)\b/i;

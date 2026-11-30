@@ -1213,7 +1213,7 @@
    "source": "vendor",
    "verdict": "not_a_factual_claim",
    "verdictText": "Too vague to check",
-   "reason": "The claim names no measurable outcome.",
+   "reason": "The claim does not name a measurable outcome.",
    "rung": null,
    "population": "any",
    "tier": "none",
@@ -2423,7 +2423,7 @@
     "gold": "not_a_factual_claim",
     "ours": "not_a_factual_claim",
     "agree": true,
-    "note": "The claim names no measurable outcome.",
+    "note": "The claim does not name a measurable outcome.",
     "goldReason": "\"Supports\" and \"overall recovery\" name no outcome, population or comparator, so no document can settle it. Included so systems are forced to have this category.",
     "studies": []
    },

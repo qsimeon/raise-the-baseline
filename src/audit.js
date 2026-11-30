@@ -421,7 +421,7 @@ export function decideVerdict(parsed, counts, studies) {
     reason: "The claim is phrased as a denial. These verdicts say what the evidence supports, not what it rules out, so rewrite it as the positive claim." };
   if (parsed.extraCompounds?.length) return { verdict: "not_a_factual_claim", verdictText: NOT_SCOREABLE,
     reason: `The claim names more than one compound (${parsed.compound.name} and ${parsed.extraCompounds.join(", ")}). Audit one at a time.` };
-  if (parsed.vague) return { verdict: "not_a_factual_claim", reason: "The claim names no measurable outcome." };
+  if (parsed.vague) return { verdict: "not_a_factual_claim", reason: "The claim does not name a measurable outcome." };
   if (!parsed.compound) return { verdict: "no_evidence_found", verdictText: "No known compound in the claim",
     reason: "No compound on the list is named in the claim, so nothing was searched." };
   const relevant = relevantStudies(parsed, studies);

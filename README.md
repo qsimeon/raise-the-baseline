@@ -10,7 +10,7 @@ Two things make the answer sharper than "is there evidence".
 
 **The reading.** Searching is not reading. The auditor keeps only the studies that gave the compound to people, in the population the claim is about, and measured the claimed outcome. Then it reads whether the result on that outcome was positive, null or the other way. Every card says what was searched, what was read, and what was discarded.
 
-## What is here
+## Files
 
 | Path | What it is |
 |---|---|
@@ -38,7 +38,7 @@ bun src/cli.js "Semax sharpens focus and speeds up learning in healthy adults"
 python3 -m http.server 8799 --bind 127.0.0.1   # then open site/index.html
 ```
 
-Needs [Bun](https://bun.sh). PubMed's public API needs no key.
+Needs [Bun](https://bun.sh). PubMed's public API doesn't need a key.
 
 ## Reproduce the scored run
 
@@ -54,6 +54,6 @@ PEPHACK_DIR=$OFF bun scripts/build-site-data.js
 
 The scoreboard on the page is read from those two scorer files, so it cannot drift from the run.
 
-## What it does not do
+## Limits
 
 It reads abstracts, not papers, with keyword rules rather than a language model, which is why every card shows its work. It searches PubMed only, so trials that were never published there (AOD-9604) read as no evidence. A registry lookup is the next thing to add. The biology table is filled from drug labels and the papers listed in each row. Unknown means no paper we found measured it. No cell is a measurement of a particular vendor's vial.
