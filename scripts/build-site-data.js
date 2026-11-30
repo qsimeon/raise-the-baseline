@@ -12,6 +12,9 @@ const STANDING = {
   animal_only: "unproven", no_evidence_found: "unproven", not_a_factual_claim: "uncheckable",
 };
 
+// "Semaglutide, 31 residues" reads as "Semaglutide" in a caption.
+const plainName = n => n?.replace(/, [\d,]+ residues$/, "");
+
 const slim = card => ({
   id: card.id, compound: card.compound, claim: card.claim, source: card.source,
   verdict: card.verdict, verdictText: VERDICT_TEXT[card.verdict], reason: card.reason,
@@ -26,9 +29,14 @@ const slim = card => ({
 });
 
 // Read by hand after review, where the automatic reading of an abstract was wrong or too thin.
-// Each entry can replace the reason, rewrite a caveat, set a study's direction, or change the verdict.
+// Each entry can replace the reason, rewrite a caveat, set a study's direction, add a study the search missed, or change the verdict.
 const BY_HAND = {
-  k03: { caveat: ["No human study read measured the claimed gain (Learn).", "No human study read measured the claimed gain (Learn). Read by hand: our search missed a 2009 study comparing Noopept with piracetam in patients with mild cognitive disorders (PMID 19234797), so animal-only describes what the search reached, not everything published."] },
+  k03: {
+    verdict: "human_uncontrolled", tier: "people",
+    reason: "One study in people, read by hand: in 2009, patients with mild cognitive disorders after vascular disease or brain injury were treated with Noopept or with piracetam, an older memory drug (PMID 19234797). PubMed lists it as a comparison of two drugs, not a placebo trial, and holds no abstract for it, so it cannot show that Noopept itself helps. Our search found no trial in healthy people.",
+    caveat: ["No human study read measured the claimed gain (Learn).", "Read by hand: our search missed the 2009 study because its title says cognitive disorders, not memory, and PubMed holds no abstract for it (PMID 19234797)."],
+    add: [{ pmid: "19234797", year: "2009", title: "Comparative studies of Noopept and piracetam in the treatment of patients with mild cognitive disorders in organic brain diseases of vascular and traumatic origin.", journal: "Neurosci Behav Physiol", design: "human study", population: "patients", direction: "unclear", rung: "learn", counted: true, why: null }],
+  },
   k08: { reason: "One paper reports two phase 3 trials in 3,808 people with early Alzheimer's disease, evoke and evoke+. Over two years, decline on the clinical dementia rating was no different on semaglutide than on placebo." },
   k09: {
     verdict: "rct_supported",
@@ -41,9 +49,9 @@ const byHand = c => {
   const h = BY_HAND[c.id]; if (!h) return c;
   const verdict = h.verdict ?? c.verdict;
   return { ...c, verdict, verdictText: VERDICT_TEXT[verdict], standing: STANDING[verdict], byHand: true,
-    reason: h.reason ?? c.reason,
+    tier: h.tier ?? c.tier, reason: h.reason ?? c.reason,
     caveats: h.caveat ? c.caveats.map(x => x === h.caveat[0] ? h.caveat[1] : x) : c.caveats,
-    studies: h.direction ? c.studies.map(s => h.direction[s.pmid] ? { ...s, direction: h.direction[s.pmid] } : s) : c.studies };
+    studies: [...(h.add ?? []), ...(h.direction ? c.studies.map(s => h.direction[s.pmid] ? { ...s, direction: h.direction[s.pmid] } : s) : c.studies)] };
 };
 
 const cognitive = (await read("out/cognitive-cards.json")).cards.map(slim).map(byHand);
@@ -113,7 +121,9 @@ const data = {
   },
   plausibility: withAuditedPerson(await read("evidence/plausibility.json"), cognitive),
   // Houlin's Protein Data Bank lookups; the full cards are on site/structure.html.
-  structures: (await read("evidence/structures.json")).rows.map(({ compound, standing, pdb, method, resolution }) => ({ compound, standing, pdb, method, resolution })),
+  // fold: a still from the 3D page, molecule in red and what it binds in blue (site/img/fold/).
+  structures: await Promise.all((await read("evidence/structures.json")).rows.map(async ({ compound, standing, pdb, method, resolution, chains }) =>
+    ({ compound, standing, pdb, method, resolution, molName: plainName(chains?.molName), partnerName: plainName(chains?.partnerName), fold: !!pdb && await Bun.file(`${root}site/img/fold/${pdb}.png`).exists() }))),
 };
 await Bun.write(root + "site/data.json", JSON.stringify(data, null, 1));
 console.log(`site/data.json: ${data.claims.length} claims, gold ${data.gold.agree}/${data.gold.total}`);

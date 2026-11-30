@@ -167,12 +167,12 @@
    "compound": "Noopept",
    "claim": "Noopept improves memory and learning.",
    "source": "vendor",
-   "verdict": "animal_only",
-   "verdictText": "Only animal or lab studies",
-   "reason": "20 animal records. No human study read tested this compound on this outcome.",
+   "verdict": "human_uncontrolled",
+   "verdictText": "Studies in people, no clear trial of the claim",
+   "reason": "One study in people, read by hand: in 2009, patients with mild cognitive disorders after vascular disease or brain injury were treated with Noopept or with piracetam, an older memory drug (PMID 19234797). PubMed lists it as a comparison of two drugs, not a placebo trial, and holds no abstract for it, so it cannot show that Noopept itself helps. Our search found no trial in healthy people.",
    "rung": "learn",
    "population": "any",
-   "tier": "animals",
+   "tier": "people",
    "standing": "unproven",
    "counts": {
     "humanRct": 0,
@@ -184,10 +184,22 @@
    },
    "caveats": [
     "11 of 26 matching records are in Russian, so English abstracts may be missing.",
-    "No human study read measured the claimed gain (Learn). Read by hand: our search missed a 2009 study comparing Noopept with piracetam in patients with mild cognitive disorders (PMID 19234797), so animal-only describes what the search reached, not everything published."
+    "Read by hand: our search missed the 2009 study because its title says cognitive disorders, not memory, and PubMed holds no abstract for it (PMID 19234797)."
    ],
    "query": "(noopept OR omberacetam) AND (\"memory\"[tiab] OR \"learning\"[tiab] OR \"recall\"[tiab]) AND humans[mh] NOT (review[pt] OR systematic review[pt] OR editorial[pt] OR comment[pt] OR letter[pt] OR news[pt])",
    "studies": [
+    {
+     "pmid": "19234797",
+     "year": "2009",
+     "title": "Comparative studies of Noopept and piracetam in the treatment of patients with mild cognitive disorders in organic brain diseases of vascular and traumatic origin.",
+     "journal": "Neurosci Behav Physiol",
+     "design": "human study",
+     "population": "patients",
+     "direction": "unclear",
+     "rung": "learn",
+     "counted": true,
+     "why": null
+    },
     {
      "pmid": "19145356",
      "year": "2008",
@@ -238,7 +250,7 @@
      "direction": "unclear",
      "rung": "learn",
      "counted": false,
-     "why": "a study in animals"
+     "why": "cells in a dish"
     }
    ]
   },
@@ -1848,7 +1860,7 @@
       "direction": "mixed",
       "rung": null,
       "counted": false,
-      "why": "the title does not name BPC-157 as the treatment"
+      "why": "measured a different outcome"
      },
      {
       "pmid": "21030672",
@@ -1872,7 +1884,7 @@
       "direction": "unclear",
       "rung": "signal",
       "counted": false,
-      "why": "the title does not name BPC-157 as the treatment"
+      "why": "measured a different outcome"
      },
      {
       "pmid": "42278509",
@@ -1943,7 +1955,7 @@
     "gold": "human_uncontrolled",
     "ours": "human_uncontrolled",
     "agree": true,
-    "note": "1 human study matches, none a randomised trial with a clear result.",
+    "note": "2 human studies match, none a randomised trial with a clear result.",
     "goldReason": "Safety claims trace to early-2000s inflammatory bowel disease work and to review statements that assert human tolerability without an accompanying published dataset. Check what is actually published and registered before confirming.",
     "studies": [
      {
@@ -1967,8 +1979,8 @@
       "population": "healthy people",
       "direction": "unclear",
       "rung": "signal",
-      "counted": false,
-      "why": "the title does not name BPC-157 as the treatment"
+      "counted": true,
+      "why": null
      },
      {
       "pmid": "28839430",
@@ -2256,7 +2268,7 @@
       "direction": "unclear",
       "rung": "signal",
       "counted": false,
-      "why": "a study in animals"
+      "why": "cells in a dish"
      },
      {
       "pmid": "15314861",
@@ -2340,7 +2352,7 @@
       "direction": "unclear",
       "rung": null,
       "counted": false,
-      "why": "a study in animals"
+      "why": "cells in a dish"
      },
      {
       "pmid": "40143546",
@@ -2395,12 +2407,12 @@
       "year": "2017",
       "title": "A loss of profilin-1 in late-stage oral squamous cell carcinoma.",
       "journal": "J Oral Pathol Med",
-      "design": "human study",
-      "population": "patients",
+      "design": "other",
+      "population": "animals",
       "direction": "unclear",
       "rung": null,
       "counted": false,
-      "why": "the title does not name TB-500 as the treatment"
+      "why": "cells in a dish"
      }
     ]
    },
@@ -2633,7 +2645,7 @@
      "30378564",
      "36195298"
     ],
-    "person": "not shown",
+    "person": "unclear",
     "personFrom": "k03",
     "personScope": ""
    },
@@ -2678,88 +2690,120 @@
    "standing": "bound",
    "pdb": "7KI0",
    "method": "cryo-EM",
-   "resolution": 2.5
+   "resolution": 2.5,
+   "molName": "Semaglutide",
+   "partnerName": "GLP-1 receptor",
+   "fold": true
   },
   {
    "compound": "Oxytocin",
    "standing": "bound",
    "pdb": "7RYC",
    "method": "cryo-EM",
-   "resolution": 2.9
+   "resolution": 2.9,
+   "molName": "Oxytocin",
+   "partnerName": "Oxytocin receptor",
+   "fold": true
   },
   {
    "compound": "Intranasal insulin",
    "standing": "bound",
    "pdb": "6PXV",
    "method": "cryo-EM",
-   "resolution": 3.2
+   "resolution": 3.2,
+   "molName": "Insulin, four copies",
+   "partnerName": "Insulin receptor",
+   "fold": true
   },
   {
    "compound": "Orexin-A",
    "standing": "target only",
    "pdb": "7L1U",
    "method": "cryo-EM",
-   "resolution": 3.2
+   "resolution": 3.2,
+   "molName": "Orexin B",
+   "partnerName": "Orexin receptor 2",
+   "fold": true
   },
   {
    "compound": "Oveporexton",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Klotho",
    "standing": "bound",
    "pdb": "5W21",
    "method": "X-ray",
-   "resolution": 3
+   "resolution": 3,
+   "molName": "Klotho",
+   "partnerName": "FGF23 with its receptor FGFR1c",
+   "fold": true
   },
   {
    "compound": "PF4",
    "standing": "molecule only",
    "pdb": "4R9W",
    "method": "X-ray",
-   "resolution": 2.5
+   "resolution": 2.5,
+   "molName": "PF4",
+   "partnerName": "fondaparinux, a heparin analogue — not a receptor",
+   "fold": false
   },
   {
    "compound": "Irisin",
    "standing": "molecule only",
    "pdb": "4LSD",
    "method": "X-ray",
-   "resolution": 2.28
+   "resolution": 2.28,
+   "molName": "Irisin, a dimer of itself",
+   "partnerName": "nothing — no receptor in this structure",
+   "fold": false
   },
   {
    "compound": "ACTH, the parent of Semax",
    "standing": "bound",
    "pdb": "8GY7",
    "method": "cryo-EM",
-   "resolution": 3.3
+   "resolution": 3.3,
+   "molName": "ACTH",
+   "partnerName": "Melanocortin-2 receptor",
+   "fold": false
   },
   {
    "compound": "Semax",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Selank",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Noopept",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Dihexa",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "BPC-157",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Cerebrolysin",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   },
   {
    "compound": "Pinealon",
-   "standing": "none"
+   "standing": "none",
+   "fold": false
   }
  ]
 }

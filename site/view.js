@@ -256,7 +256,9 @@ const STAND = {
 };
 const molBody = (name, s) => {
   const m = MOLECULES[name]; if (!m) return "";
-  const st = s && STAND[s.standing] ? `<span class="fstruct">${esc(STAND[s.standing](s))} <a href="structure.html">See the structures</a></span>` : "";
+  const fold = s?.fold ? `<figure class="ffold"><a href="structure.html"><img src="img/fold/${s.pdb}.png" alt="${esc(s.molName)} in red, held by ${esc(s.partnerName)} in blue" width="96" height="96" loading="lazy"></a>
+    <figcaption><i class="r"></i>${esc(s.molName)}<br><i class="b"></i>${esc(s.partnerName)}</figcaption></figure>` : "";
+  const st = s && STAND[s.standing] ? `<div class="fstruct">${esc(STAND[s.standing](s))} <a href="structure.html">See the structures</a>${fold}</div>` : "";
   return `${m.img ? `<img src="img/mol/${m.img}.png" alt="Structure of ${esc(name)}" width="200" height="200">` : `<div class="noimg">${name === "Klotho" ? "Too large to draw as a structure" : "No single structure"}</div>`}
     <b>${esc(name)}</b>${m.type !== "peptide" ? `<span class="np">Not a single peptide: ${esc(m.type)}</span>` : ""}<span class="kind">${esc(m.kind)}</span>${m.seq ? `<code>${esc(m.seq)}</code>` : ""}<span>${esc(m.status)}</span>${st}
     ${m.link ? `<a href="${m.link}" target="_blank" rel="noopener">${m.link.includes("alphafold") ? "Predicted structure on AlphaFold" : "Structure on PubChem"}</a>` : ""}`;
