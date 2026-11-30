@@ -1,7 +1,7 @@
 import { test, expect } from "bun:test";
 import { parsePubmedXml, describeStudy, parseClaim, buildQueries, decideVerdict, caveats,
   auditClaim, parseCsv, compoundsFromCsv, rungOf, pubmedClient, isTreatment, relevantStudies, evidenceTier,
-  readDirection, mentionsOutcome, whyNotCounted } from "../src/audit.js";
+  readDirection, mentionsOutcome, whyNotCounted, matchesName, findCompound, findCompounds } from "../src/audit.js";
 
 const root = new URL("..", import.meta.url).pathname;
 const compounds = compoundsFromCsv(await Bun.file(`${root}evidence/compounds.csv`).text());
@@ -186,6 +186,12 @@ test("a study of the same compound on another outcome does not count", () => {
 test("human cells in a dish, or a study tagged both human and animal, are not evidence in people", () => {
   const dish = { pmid: "21030672", title: "BPC 157 on tendon healing involves tendon outgrowth", abstract: "cultured fibroblasts from human tendon explants", year: "2011", journal: "J", language: "eng", pubTypes: ["Journal Article"], mesh: ["Animals", "Cells, Cultured", "Fibroblasts", "Humans", "Rats"] };
   const s = describeStudy(dish, { name: "BPC-157", aliases: [], query: "x" });
+  expect([s.population, s.inVitro]).toEqual(["animals", true]);
+});
+
+test("a study tagged with a cell line is lab work, even when it is tagged Humans", () => {
+  const lab = { pmid: "30191288", title: "Engineering recombinant Lactococcus lactis as a delivery vehicle for BPC-157 peptide with antioxidant activities.", abstract: "we used lactococcus lactis as a vector to deliver bpc-157.", year: "2018", journal: "J", language: "eng", pubTypes: ["Journal Article"], mesh: ["Cell Line", "Fibroblasts", "Humans", "Lactococcus lactis"] };
+  const s = describeStudy(lab, { name: "BPC-157", aliases: [], query: "x" });
   expect([s.population, s.inVitro]).toEqual(["animals", true]);
 });
 
@@ -397,4 +403,80 @@ test("the label for human_uncontrolled does not claim there was no control group
   const { VERDICT_TEXT } = await import("../src/audit.js");
   expect(VERDICT_TEXT.human_uncontrolled).not.toMatch(/without a control group/i);
   expect(VERDICT_TEXT.human_uncontrolled).toMatch(/no clear trial/);
+});
+
+// --- How people actually spell these names --------------------------------
+// Literal substring matching found only the spelling we happened to list, so a
+// claim about "BPC 157" named no compound and nothing was searched at all.
+const spellings = [
+  ["BPC-157", "BPC-157"], ["BPC 157", "BPC-157"], ["BPC157", "BPC-157"],
+  ["bpc\u2011157", "BPC-157"],            // non-breaking hyphen, as pasted off a web page
+  ["Orexin-A", "Orexin-A"], ["Orexin A", "Orexin-A"], ["orexin a", "Orexin-A"],
+  ["hypocretin-1", "Orexin-A"], ["hypocretin 1", "Orexin-A"],
+  ["PF4", "PF4"], ["PF-4", "PF4"], ["PF 4", "PF4"], ["CXCL4", "PF4"], ["CXCL-4", "PF4"],
+  ["GVS-111", "Noopept"], ["GVS 111", "Noopept"],
+  ["TAK-861", "Oveporexton"], ["TAK 861", "Oveporexton"],
+  ["intranasal insulin", "Intranasal insulin"], ["intranasal-insulin", "Intranasal insulin"],
+  ["SEMAX", "Semax"],
+];
+
+for (const [written, expected] of spellings) {
+  test(`"${written}" names ${expected}`, () => {
+    expect(findCompound(`${written} improves memory in healthy adults`, compounds)?.name).toBe(expected);
+  });
+}
+
+test("a compound that is not on the list still matches nothing", () => {
+  expect(findCompound("TB-500 heals tendons", compounds)).toBeNull();
+  expect(findCompound("Creatine improves working memory", compounds)).toBeNull();
+});
+
+test("a longer number is not the same compound", () => {
+  expect(findCompound("bpc-1570 heals tendons", compounds)).toBeNull();
+});
+
+test("a name glued to a longer word is not a match", () => {
+  expect(findCompound("abpc-157 heals tendons", compounds)).toBeNull();
+  expect(matchesName("semaxolol improves memory", "semax")).toBe(false);
+});
+
+test("separators are interchangeable, not required", () => {
+  expect(matchesName("bpc 157", "bpc-157")).toBe(true);
+  expect(matchesName("bpc157", "bpc-157")).toBe(true);
+  expect(matchesName("bpc-157", "bpc157")).toBe(true);
+});
+
+test("a name under three characters is ignored", () => {
+  expect(matchesName("pf 4 and cognition", "pf")).toBe(false);
+});
+
+test("two compounds are still both found when both are named", () => {
+  const found = findCompounds("semax and selank improve memory", compounds).map(c => c.name);
+  expect(found).toContain("Semax");
+  expect(found).toContain("Selank");
+});
+
+test("the longer name wins when one contains the other", () => {
+  expect(findCompound("intranasal insulin improves memory", compounds).name).toBe("Intranasal insulin");
+});
+
+test("isTreatment reads whichever spelling the title used", () => {
+  expect(isTreatment("Effect of BPC 157 administration on tendon healing", find("BPC-157"))).toBe(true);
+  expect(isTreatment("Serum PF 4 levels are associated with cognition", find("PF4"))).toBe(false);
+});
+
+test("an outcome word matches its own inflections, not a longer word that starts the same", () => {
+  const heal = { terms: ["heals", "tendons"] };
+  expect(mentionsOutcome(heal, { outcomeText: "infusion was tolerated in 2 healthy adults." })).toBe(false);
+  expect(mentionsOutcome(heal, { outcomeText: "the torn tendon healed within six weeks." })).toBe(true);
+  expect(mentionsOutcome({ terms: ["cognitive"] }, { outcomeText: "neurocognitive scores improved." })).toBe(true);
+  expect(mentionsOutcome({ terms: ["learning"] }, { outcomeText: "participants learned the list faster." })).toBe(true);
+});
+
+test("a trial of trauma or aversive memories is set aside for a claim about learning", () => {
+  const p = parseClaim("Oxytocin improves learning in healthy adults", compounds);
+  const trial = title => ({ title, population: "healthy people", design: "randomised trial", treatment: true, rung: "learn", outcomeText: title.toLowerCase(), text: title.toLowerCase() });
+  for (const t of ["Intranasal oxytocin administration impacts the acquisition and consolidation of trauma-associated memories.",
+    "Effects of intranasal oxytocin on fear, pain and aversive memory."])
+    expect(whyNotCounted(p, trial(t))).toBe("measured learned fear, a model for anxiety, not the claimed gain");
 });
