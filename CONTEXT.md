@@ -106,7 +106,7 @@ When a claim's own words find nothing in people, the search widens to the compou
 - Psychedelics, which we have not reviewed beyond one aside: the largest placebo-controlled microdosing study (Szigeti 2021) found no significant difference from placebo. Controlled studies with objective learning outcomes are what would settle it.
 - Safety, the guide's third question: openFDA adverse-event reports via the starter kit's `pephack/openfda.py`, with its warning that reports do not prove causation.
 - Run to run, PubMed's relevance ranking changes which abstracts the reader samples, even when the record counts match, so a fresh run can differ from the page on a card or two. The page holds one reviewed sample; re-reading it after a reader change, rather than searching again, isolates the change.
-- Houlin's pull requests #1 and #2 started from earlier versions of main, and their content is already in it. Questions to him are in issue #4.
+- Houlin's pull requests #1 (harder-to-fool verdicts, with a 16-claim gold file) and #2 (weigh trials by sample size; keep new trials PubMed has not tagged yet) are open and not merged. Both change how trials are weighed, so merging either means rerunning both claim sets and re-reading every card the page shows. Questions to him are in issue #4.
 - Full-text reading with FutureHouse or Edison Scientific's Kosmos. Kosmos runs cost money (about $200 a run); ask Edison for academic credits through MIT, or Sam Rodriques directly, after the hack.
 - The learning-rate test itself: minutes or examples to a fixed mastery criterion on something unfamiliar, retention at one week, and transfer to unseen problems. This is what nobody has and what the whole project is pointing at.
 
@@ -134,4 +134,4 @@ The project card is https://www.sundai.club/projects/b9113c95-7ff3-4db1-80fc-a03
 
 ## Status
 
-Closed on November 29, 2026, the day of the hack, with no calls open. Houlin's flexible-name matching (PR #3) is merged, Noopept sits at "studies in people, no clear trial", and the solved structures appear as pictures on the molecule cards and under the biology table. Resume from the open threads above. Houlin's `structure-page` branch is an earlier copy of the structure page that is already in main.
+Closed on November 29, 2026, the day of the hack. The one call left is whether to merge Houlin's PRs #1 and #2 (open threads above). Houlin's flexible-name matching (PR #3) is merged, Noopept sits at "studies in people, no clear trial", and the solved structures appear as pictures on the molecule cards and under the biology table. Resume from the open threads above.
