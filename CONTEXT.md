@@ -38,7 +38,7 @@ The second half is Houlin's: a claim can also fail on biochemistry before any st
 
 The guide's own checklist ("Do peptides work?", from the California Peptide Club slides) asks five questions: a viable mechanism, evidence in healthy humans, safety data, risks against benefits, an approved alternative. The page answers the first two, names approved products for the fifth, and says plainly that safety and risk are not covered yet.
 
-## The build
+## What we built
 
 - `src/audit.js`, the auditor. A claim goes in. It finds the compound, works out the asserted rung and the population, builds PubMed queries, counts records, reads abstracts, and returns a verdict with the studies behind it, the caveats, and every query it ran.
 - `src/cli.js`, one claim or a whole file. Writes verdicts in the official scorer's format plus full cards.
@@ -52,7 +52,7 @@ The guide's own checklist ("Do peptides work?", from the California Peptide Club
 
 Verdict names come from the organisers' scorer: `rct_supported`, `human_uncontrolled`, `animal_only`, `contradicted`, `no_evidence_found`, `not_a_factual_claim`.
 
-## Results
+## What the runs found
 
 Twelve cognitive claims: three supported by trials in people (insulin and oxytocin in healthy adults, Cerebrolysin in patients), one tested in people and failed, one (Noopept) with only a study in patients, six with only animal evidence, one too vague to check. Oxytocin was moved up by hand on Quilee's call: its one matching trial (PMID 33821797, 49 healthy men, crossover) found more correct choices after a rule reversal, which our reader had marked unclear; the full text shows the gain was significant only in men with lower working memory. A 2004 trial our search missed (PMID 15501488) found a dose impaired recall of some words, and the card says so. Noopept was moved up by hand the same way: a 2009 study in patients with mild cognitive disorders compared it with piracetam (PMID 19234797). PubMed lists it as a comparison of two drugs, not a placebo trial, and holds no abstract, which is why our search missed it. Every hand reading is in `BY_HAND` in `scripts/build-site-data.js`.
 
@@ -71,7 +71,7 @@ Around the claims, from the organisers' sources (searched November 29, 2026):
 
 On the organisers' own twelve labelled claims, our auditor agrees with 9. Its macro F1 is 0.63, against 0.33 for the same auditor deciding from record counts instead of reading abstracts (same parsing, refusals, searches and widening) and 0.07 for always answering animal_only. It gets 3 of 4 controls: all 3 approved drugs, and not the failed one. The gold labels ship unconfirmed and checking them is part of the task, so the three disagreements are worth reading. The one real miss is AOD-9604, where human trials exist but were never published in PubMed, so a registry lookup is the fix.
 
-## Reading rules
+## How the auditor decides
 
 Each rule below is pinned by a test, and every card says which rule threw a study out.
 
