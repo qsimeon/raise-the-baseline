@@ -117,7 +117,7 @@ bun test                                                   # offline
 bun src/cli.js "Semax sharpens focus in healthy adults"    # one claim
 bun src/cli.js --gold evidence/cognitive-claims.jsonl --out out/cognitive.jsonl
 bun scripts/build-site-data.js                             # rebuild the page's data
-python3 -m http.server 8799 --bind 127.0.0.1 --directory . # then open site/index.html
+python3 -m http.server 8800 --bind 127.0.0.1 --directory . # then open site/index.html
 ```
 
 Scoring against the organisers' set needs their repository cloned, then their scorer:

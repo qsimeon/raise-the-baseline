@@ -35,7 +35,7 @@ bun install            # nothing to install, Bun runs it as is
 bun test               # offline, no network
 bun src/cli.js "Semax sharpens focus and speeds up learning in healthy adults"
 
-python3 -m http.server 8799 --bind 127.0.0.1   # then open site/index.html
+python3 -m http.server 8800 --bind 127.0.0.1   # then open site/index.html
 ```
 
 Needs [Bun](https://bun.sh). PubMed's public API needs no key.
